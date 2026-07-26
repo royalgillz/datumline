@@ -1,0 +1,1 @@
+import React from 'react'; export function Input({className='',...p}){return <input className={`w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm outline-none ${className}`} {...p}/>;}

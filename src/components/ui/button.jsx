@@ -1,0 +1,1 @@
+import React from 'react'; export function Button({className='',variant,size,...p}){return <button className={`inline-flex items-center justify-center gap-2 rounded-md border border-transparent px-3 py-2 text-sm font-semibold disabled:opacity-50 ${variant==='outline'?'border-slate-200 bg-white':''} ${className}`} {...p}/>;}

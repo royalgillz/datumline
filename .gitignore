@@ -1,0 +1,16 @@
+node_modules
+dist
+.env
+
+# Groundline build and test output
+dist-web/
+test-results/
+.e2e-store/
+playwright-report/
+coverage/
+
+# Groundline identity store (credentials and sessions): never pushed
+server/store/
+
+# Groundline record archive (runtime data, like the store): never pushed
+server/archive/

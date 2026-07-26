@@ -1,0 +1,1 @@
+import React from 'react'; const C=({className='',...p})=><div className={className} {...p}/>; export const Card=C; export const CardContent=C; export const CardHeader=C; export const CardTitle=C;
