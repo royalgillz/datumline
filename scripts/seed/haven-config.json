@@ -1,0 +1,279 @@
+{
+  "program": {
+    "code": "HAVEN",
+    "name": "Haven",
+    "description": "Haven Medication Management Program",
+    "timezone": "America/New_York",
+    "rubrics": [
+      {
+        "code": "L1",
+        "weight": 7
+      },
+      {
+        "code": "L2",
+        "weight": 7
+      },
+      {
+        "code": "L3",
+        "weight": 7
+      },
+      {
+        "code": "L4",
+        "weight": 7
+      },
+      {
+        "code": "L5",
+        "weight": 13
+      },
+      {
+        "code": "L6",
+        "weight": 13
+      },
+      {
+        "code": "L7",
+        "weight": 13
+      },
+      {
+        "code": "L8",
+        "weight": 13
+      },
+      {
+        "code": "L9",
+        "weight": 13
+      },
+      {
+        "code": "L10",
+        "weight": 7
+      }
+    ],
+    "classificationBands": [
+      {
+        "key": "meets_standard",
+        "minScore": 85
+      },
+      {
+        "key": "medium",
+        "minScore": 75
+      },
+      {
+        "key": "high",
+        "minScore": 65
+      },
+      {
+        "key": "critical",
+        "minScore": 0
+      }
+    ],
+    "encounterTypes": [
+      {
+        "label": "Follow"
+      },
+      {
+        "label": "Follow Up"
+      },
+      {
+        "label": "QV"
+      },
+      {
+        "label": "F/U"
+      }
+    ]
+  },
+  "rubrics": [
+    {
+      "code": "L1",
+      "name": "Professionalism",
+      "description": ""
+    },
+    {
+      "code": "L2",
+      "name": "Active Listening and Empathy",
+      "description": ""
+    },
+    {
+      "code": "L3",
+      "name": "Tone, Pacing and Health Literacy",
+      "description": ""
+    },
+    {
+      "code": "L4",
+      "name": "Audio and Video Quality",
+      "description": ""
+    },
+    {
+      "code": "L5",
+      "name": "Program Knowledge and Call Structure",
+      "description": ""
+    },
+    {
+      "code": "L6",
+      "name": "Prescription Confirmation",
+      "description": ""
+    },
+    {
+      "code": "L7",
+      "name": "Objection Handling",
+      "description": ""
+    },
+    {
+      "code": "L8",
+      "name": "Risk Recognition and Escalation Handling",
+      "description": ""
+    },
+    {
+      "code": "L9",
+      "name": "Medication Concerns Within Clinical Boundaries",
+      "description": ""
+    },
+    {
+      "code": "L10",
+      "name": "Follow-Up Planning and Care Coordination",
+      "description": ""
+    }
+  ],
+  "flags": [
+    {
+      "code": "RF-04",
+      "name": "Required confirmation incomplete",
+      "description": "Required confirmation incomplete",
+      "kind": "red_flag",
+      "severity": "medium"
+    },
+    {
+      "code": "RF-07",
+      "name": "Escalation or follow-up gap",
+      "description": "Escalation or follow-up gap",
+      "kind": "red_flag",
+      "severity": "medium"
+    },
+    {
+      "code": "CF-03",
+      "name": "Unauthorized medication instruction",
+      "description": "Unauthorized medication instruction",
+      "kind": "critical_failure",
+      "severity": "critical"
+    }
+  ],
+  "sla": {
+    "timezone": "America/New_York",
+    "businessStartLocal": "09:00",
+    "businessEndLocal": "18:00",
+    "workingDays": [
+      "mon",
+      "tue",
+      "wed",
+      "thu",
+      "fri"
+    ],
+    "allowancesBusinessHours": {
+      "qas_submission": 9,
+      "qas_rework": 9,
+      "qa_lead_review": {
+        "critical": 2,
+        "high": 9,
+        "medium": 18,
+        "meets_standard": 18
+      },
+      "ops_coaching": 9,
+      "qa_lead_verification": 9
+    }
+  },
+  "breachCategories": [
+    {
+      "label": "Workload / Queue Volume",
+      "kind": "standard"
+    },
+    {
+      "label": "Staffing / Coverage",
+      "kind": "standard"
+    },
+    {
+      "label": "Reassignment Delay",
+      "kind": "standard"
+    },
+    {
+      "label": "Missing Information",
+      "kind": "standard"
+    },
+    {
+      "label": "Technical / System Issue",
+      "kind": "standard"
+    },
+    {
+      "label": "Encounter or Recording Access Issue",
+      "kind": "standard"
+    },
+    {
+      "label": "Awaiting Internal Clarification",
+      "kind": "standard"
+    },
+    {
+      "label": "Process Error",
+      "kind": "standard"
+    },
+    {
+      "label": "Other",
+      "kind": "other"
+    }
+  ],
+  "organization": {
+    "name": "CARE NETWORK",
+    "endorsementLine": "CARE NETWORK · CALL QUALITY",
+    "supportContact": "",
+    "timezone": "America/New_York"
+  },
+  "users": [
+    {
+      "email": "qalead@test.local",
+      "name": "Test QA Lead",
+      "role": "qa_lead",
+      "programCodes": [
+        "HAVEN"
+      ],
+      "passwordHash": "$2b$10$MyNaHb56UXxfaUaNzYGv1exZRrE/uE6vgMw3xVO/JtjGh2kcs9NQC"
+    },
+    {
+      "email": "qas@test.local",
+      "name": "Test QAS",
+      "role": "qas",
+      "programCodes": [
+        "HAVEN"
+      ],
+      "passwordHash": "$2b$10$fuU/x92VBhyq4rwCU8RGkeCaEGQcEZwRN1uExhTs3YRqrV8fnUw2W"
+    },
+    {
+      "email": "operations@test.local",
+      "name": "Test Operations",
+      "role": "ops_personnel",
+      "programCodes": [
+        "HAVEN"
+      ],
+      "passwordHash": "$2b$10$ivkfkiPGHKB6wkdUaLEs9e9FSFPL.6QdSJRlPmea4lG4XcppppAy2"
+    },
+    {
+      "email": "opslead@test.local",
+      "name": "Test Operational Lead",
+      "role": "ops_lead",
+      "programCodes": [
+        "HAVEN"
+      ],
+      "passwordHash": "$2b$10$kgKd.erYgBH.RVEREc48durPbzWdz8nBmDR/5Aurmq.YzmyYthHAW"
+    },
+    {
+      "email": "director@test.local",
+      "name": "Test Program Director",
+      "role": "program_director",
+      "programCodes": [
+        "HAVEN"
+      ],
+      "passwordHash": "$2b$10$CRgdXMQ71nng3fXG.GcG8On5IFWE99Fz05B9RtvYZ8MwseylP46wq"
+    },
+    {
+      "email": "admin@test.local",
+      "name": "Test Administrator",
+      "role": "administrator",
+      "programCodes": [],
+      "passwordHash": "$2b$10$rU6R8HzEesMnGoIWxF7iD./S5qFX7wyoe3aaqMJkSLVl7XpUibV.i"
+    }
+  ]
+}
