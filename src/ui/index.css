@@ -1,0 +1,263 @@
+/*
+ * Groundline stylesheet: compiled Tailwind v4, the colour tokens and the
+ * base layer. Tailwind takes its sources only from the Groundline client:
+ * web/index.html and src/, without the V1.103 client files and server/.
+ *
+ * @spec UI-DS-BUILD-001, UI-DS-BUILD-007, UI-DS-BUILD-008, UI-DS-BUILD-009, UI-DS-BUILD-010, UI-DS-BUILD-024, UI-DS-TOKEN-002, UI-DS-STYLE-004, UI-DS-STYLE-021
+ */
+@import "tailwindcss" source(none);
+@import "./tokens.css";
+
+/* Sources: the Groundline HTML entry and src/, never the V1.103 client. */
+@source "../../web/index.html";
+@source "..";
+@source not "../App.jsx";
+@source not "../main.jsx";
+@source not "../components";
+@source not "../lib";
+@source not "../../server";
+
+@custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
+
+/* Token mappings: bg-surface, text-muted, border-control, text-brand, ... */
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-raised: var(--surface-raised);
+  --color-scrim: var(--scrim);
+  --color-border: var(--border);
+  --color-control: var(--border-control);
+  --color-text: var(--text);
+  --color-muted: var(--text-muted);
+  --color-disabled: var(--text-disabled);
+  --color-brand: var(--brand);
+  --color-brand-subtle: var(--brand-subtle);
+  --color-on-brand: var(--on-brand);
+  --color-accent: var(--accent);
+  --color-focus-ring: var(--focus-ring);
+
+  --color-status-success-fg: var(--status-success-fg);
+  --color-status-success-bg: var(--status-success-bg);
+  --color-status-warning-fg: var(--status-warning-fg);
+  --color-status-warning-fill: var(--status-warning-fill);
+  --color-status-warning-bg: var(--status-warning-bg);
+  --color-status-high-fg: var(--status-high-fg);
+  --color-status-high-bg: var(--status-high-bg);
+  --color-status-danger-fg: var(--status-danger-fg);
+  --color-status-danger-bg: var(--status-danger-bg);
+  --color-on-danger: var(--on-danger);
+  --color-status-info-fg: var(--status-info-fg);
+  --color-status-info-bg: var(--status-info-bg);
+
+  --color-neutral-pill-fg: var(--neutral-pill-fg);
+  --color-neutral-pill-bg: var(--neutral-pill-bg);
+
+  --color-viz-meets: var(--viz-meets);
+  --color-viz-medium: var(--viz-medium);
+  --color-viz-high: var(--viz-high);
+  --color-viz-critical: var(--viz-critical);
+  --color-viz-cat-1: var(--viz-cat-1);
+  --color-viz-cat-2: var(--viz-cat-2);
+  --color-viz-cat-3: var(--viz-cat-3);
+  --color-viz-cat-4: var(--viz-cat-4);
+  --color-viz-grid: var(--viz-grid);
+  --color-viz-band: var(--viz-band);
+  --color-band-critical: var(--band-critical);
+  --color-band-high: var(--band-high);
+  --color-band-medium: var(--band-medium);
+  --color-band-meets: var(--band-meets);
+  --color-viz-small-n: var(--viz-small-n);
+
+  --shadow-e0: var(--elevation-e0);
+  --shadow-e1: var(--elevation-e1);
+  --shadow-e2: var(--elevation-e2);
+  --shadow-e3: var(--elevation-e3);
+}
+
+/* Typography: Inter Variable (self-hosted), the ID font and the type scale
+   (size / line height / weight). Spacing (4 px base), radii (4, 6, 8, 12,
+   full), control heights (32, 36, 40) and breakpoints (640, 768, 1024,
+   1280, 1536) are Tailwind's defaults. */
+@theme {
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
+
+  --text-display: 30px;
+  --text-display--line-height: 36px;
+  --text-display--font-weight: 600;
+  --text-h1: 24px;
+  --text-h1--line-height: 32px;
+  --text-h1--font-weight: 600;
+  --text-h2: 18px;
+  --text-h2--line-height: 28px;
+  --text-h2--font-weight: 600;
+  --text-h3: 15px;
+  --text-h3--line-height: 22px;
+  --text-h3--font-weight: 600;
+  --text-body: 14px;
+  --text-body--line-height: 20px;
+  --text-body--font-weight: 400;
+  --text-body-strong: 14px;
+  --text-body-strong--line-height: 20px;
+  --text-body-strong--font-weight: 500;
+  --text-small: 13px;
+  --text-small--line-height: 18px;
+  --text-small--font-weight: 400;
+  --text-caption: 12px;
+  --text-caption--line-height: 16px;
+  --text-caption--font-weight: 500;
+  --text-overline: 11px;
+  --text-overline--line-height: 16px;
+  --text-overline--font-weight: 600;
+  --text-overline--letter-spacing: 0.04em;
+  --text-nav-label: 12px;
+  --text-nav-label--line-height: 16px;
+  --text-nav-label--font-weight: 500;
+  --text-nav-label--letter-spacing: 0.04em;
+}
+
+/* The nav label style (sidebar group labels only): 12/16/500, uppercase,
+   +0.04em, as one class so the sidebar applies the whole style at once. */
+/* @spec UI-DS-STYLE-021 */
+@utility nav-label {
+  font-size: var(--text-nav-label);
+  line-height: var(--text-nav-label--line-height);
+  font-weight: var(--text-nav-label--font-weight);
+  letter-spacing: var(--text-nav-label--letter-spacing);
+  text-transform: uppercase;
+}
+
+@layer base {
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: var(--border);
+  }
+
+  html {
+    color-scheme: light;
+    background-color: var(--bg);
+    color: var(--text);
+    /* Focus not obscured: the sticky top bar is 64 px tall. */
+    scroll-padding-top: 64px;
+  }
+
+  html[data-theme="dark"] {
+    color-scheme: dark;
+  }
+
+  body {
+    background-color: var(--bg);
+    color: var(--text);
+    font-family: var(--font-sans);
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+  }
+
+  /* Numbers line up: table cells and headers, KPI values (the display
+     style) and every Score and DateTime use tabular numbers. */
+  /* @spec UI-DS-STYLE-002 */
+  td,
+  th,
+  .text-display {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Placeholder-like text is a hint the user reads: --text-muted, which
+     passes 4.5:1 on the control fill. --text-disabled is for disabled
+     controls only. */
+  /* @spec UI-DS-TOKEN-051 */
+  input::placeholder,
+  textarea::placeholder {
+    color: var(--text-muted);
+    opacity: 1;
+  }
+
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]) {
+    cursor: pointer;
+  }
+
+  /* One focus ring for every focusable element, select and textarea included. */
+  :focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::after,
+    ::before {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+/* Printing: the shell's chrome (skip link, sidebar, top bar, banner slot) and
+   every other element outside the main region paint nothing, so the main
+   content region prints alone, from the left edge. Pages without a main
+   region (the sign-in screen) print as they are. */
+/* @spec UI-NAV-SHELL-031, UI-PAGE-PRINT-005 */
+@media print {
+  body:has(#main-content) *:not(:has(#main-content), #main-content, #main-content *) {
+    display: none !important;
+  }
+
+  #main-content {
+    padding: 0 !important;
+  }
+}
+
+/* The print stylesheet every printable page shares (design-system Page
+   patterns, Print): buttons and banners paint nothing, a table row never
+   splits across pages and a section heading stays with what follows it.
+   Layout is the page's own. The evaluation print view's footer repeats on
+   every page through fixed positioning, and page numbers sit in a page
+   margin box where the browser supports one. */
+/* @spec UI-DS-PAGE-013, UI-DS-PAGE-014, UI-DS-PAGE-015, UI-PAGE-PRINT-018, UI-PAGE-PRINT-021, UI-PAGE-PRINT-022, UI-PAGE-PRINT-023, UI-PAGE-PRINT-024 */
+@media print {
+  button,
+  [role="alert"],
+  [role="status"] {
+    display: none !important;
+  }
+
+  tr {
+    break-inside: avoid;
+  }
+
+  h2,
+  h3 {
+    break-after: avoid;
+  }
+
+  [data-print-section="footer"] {
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    left: 0;
+  }
+
+  [data-print-view] {
+    padding-bottom: 3rem;
+  }
+
+  /* The evaluation print view prints black text, muted labels included (UI-PAGE-PRINT-022). */
+  [data-print-view],
+  [data-print-view] * {
+    color: var(--text) !important;
+  }
+}
+
+@page {
+  margin: 16mm 14mm 20mm;
+
+  @bottom-right {
+    content: counter(page);
+  }
+}
