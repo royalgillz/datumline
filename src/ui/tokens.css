@@ -1,0 +1,163 @@
+/*
+ * Groundline colour and elevation tokens (UI-DS Tokens).
+ *
+ * The only file in the Groundline client that holds raw colour values.
+ * Light theme on :root, dark theme on :root[data-theme="dark"]; the dark
+ * block overrides the light declarations it names and inherits the rest.
+ * Derived tokens (--brand-subtle and the --status-*-bg tints) are stored as
+ * the opaque hex value of their mix, never as a CSS mixing function, with the
+ * derivation named beside each, so the token contrast test measures the
+ * colour the browser paints. Every declared pair is listed in tokenPairs.js.
+ *
+ * @spec UI-DS-TOKEN-001, UI-DS-TOKEN-004, UI-DS-TOKEN-005, UI-DS-TOKEN-006, UI-DS-TOKEN-007, UI-DS-TOKEN-008, UI-DS-TOKEN-009, UI-DS-TOKEN-010, UI-DS-TOKEN-011, UI-DS-TOKEN-012, UI-DS-TOKEN-013, UI-DS-TOKEN-015, UI-DS-TOKEN-016, UI-DS-TOKEN-017, UI-DS-TOKEN-018, UI-DS-TOKEN-019, UI-DS-TOKEN-020, UI-DS-TOKEN-021, UI-DS-TOKEN-022, UI-DS-TOKEN-023
+ * @spec UI-DS-TOKEN-024, UI-DS-TOKEN-025, UI-DS-TOKEN-026, UI-DS-TOKEN-027, UI-DS-TOKEN-028, UI-DS-TOKEN-029, UI-DS-TOKEN-030, UI-DS-TOKEN-031, UI-DS-TOKEN-032, UI-DS-TOKEN-033, UI-DS-TOKEN-039, UI-DS-TOKEN-041
+ * @spec UI-DS-TOKEN-042, UI-DS-TOKEN-043, UI-DS-TOKEN-044, UI-DS-TOKEN-045, UI-DS-TOKEN-046, UI-DS-TOKEN-047, UI-DS-TOKEN-048
+ * @spec UI-DS-PAGE-012, UI-DS-TOKEN-052, UI-DS-VIZ-001, UI-DS-VIZ-002, UI-DS-VIZ-003, UI-DS-VIZ-004, UI-DS-VIZ-006, UI-DS-VIZ-007, UI-DS-VIZ-012
+ */
+
+:root {
+  /* Surfaces and text */
+  --bg: #F5F7F8;
+  --surface: #FFFFFF;
+  --surface-raised: #FFFFFF; /* e2 and e3 layers; in the light theme the shadow carries elevation */
+  --border: #E2E8EB; /* decorative dividers only */
+  --border-control: #7C8798; /* input, select and checkbox boundaries */
+  --text: #13212B;
+  --text-muted: #5A6872; /* labels, metadata, timestamps and every placeholder-like text */
+  --text-disabled: #7F8C95; /* disabled controls only; placeholders use --text-muted */
+
+  /* Brand */
+  --brand: #0F5E6E;
+  --brand-subtle: #E7EFF1; /* --brand #0F5E6E at 10% over white #FFFFFF */
+  --on-brand: #FFFFFF; /* text and icons on a --brand fill */
+  --accent: #E0773C; /* logo ground line only; never text, never status */
+  --focus-ring: var(--brand); /* drawn as a 2px solid outline with a 2px offset */
+
+  /* Status */
+  --status-success-fg: #1E7A4C;
+  --status-success-bg: #E9F2ED; /* --status-success-fg #1E7A4C at 10% over white #FFFFFF */
+  --status-warning-fg: #8F5B00;
+  --status-warning-fill: #F0A21A; /* warning badge fill, with --text as its ink */
+  --status-warning-bg: #F4EFE6; /* --status-warning-fg #8F5B00 at 10% over white #FFFFFF */
+  --status-high-fg: #9A3412;
+  --status-high-bg: #FFEDD5; /* High tint, fixed value from the brand study */
+  --status-danger-fg: #B3261E;
+  --status-danger-bg: #F7E9E9; /* --status-danger-fg #B3261E at 10% over white #FFFFFF */
+  --on-danger: #FFFFFF; /* text and icons on a --status-danger-fg fill */
+  --status-info-fg: #1B61C9;
+  --status-info-bg: #E8EFFA; /* --status-info-fg #1B61C9 at 10% over white #FFFFFF */
+
+  /* Workflow status pills */
+  --neutral-pill-fg: var(--text-muted);
+  --neutral-pill-bg: var(--bg);
+
+  /* Scrim behind modal dialogs and sheets: #13212B (light --text, dark --bg)
+     at 48% opacity, the same in both themes. Translucent, so it forms no
+     contrast pair. */
+  --scrim: #13212B7A;
+
+  /* Classification chart fills (non-text, 3:1 on --surface) */
+  --viz-meets: #16A34A;
+  --viz-medium: #A16207;
+  --viz-high: #EA580C;
+  --viz-critical: #DC2626;
+
+  /* Categorical series fills (programs, Care Navigators), taken in series
+     order: teal, blue, purple, grey. Adjacent pairs stay apart under protan
+     and deutan simulation (dataviz colour-blindness check); each is at least
+     4.09:1 on --surface. */
+  --viz-cat-1: #0F766E;
+  --viz-cat-2: #2B7FD8;
+  --viz-cat-3: #5B21B6;
+  --viz-cat-4: #6B7280;
+
+  /* Chart chrome (decorative): gridlines, the first bullet-graph band and the
+     SlaChip allowance meter track; the second bullet-graph band */
+  --viz-grid: #EDF1F3;
+  --viz-band: #CDD5DB;
+
+  /* Threshold band fills (ThresholdBand; non-text, 3:1 on --surface), one per
+     classification band, the hues of the classification chart fills */
+  --band-critical: #DC2626;
+  --band-high: #EA580C;
+  --band-medium: #A16207;
+  --band-meets: #16A34A;
+
+  /* Small-sample marker (the heatmap's corner triangle): a hue outside the
+     categorical and severity families, 6.04:1 on --surface */
+  --viz-small-n: #475569;
+
+  /* Elevation: e0 border only, e1 hover and sticky header, e2 popover, menu
+     and palette, e3 dialog and sheet */
+  --elevation-e0: none;
+  --elevation-e1: 0 1px 2px 0 rgb(19 33 43 / 0.08);
+  --elevation-e2: 0 4px 12px -2px rgb(19 33 43 / 0.14), 0 2px 4px -2px rgb(19 33 43 / 0.08);
+  --elevation-e3: 0 16px 32px -8px rgb(19 33 43 / 0.24), 0 4px 8px -4px rgb(19 33 43 / 0.10);
+}
+
+/* The dark block applies on screen only, so a printed page always takes the light
+   values whatever theme is chosen (UI-DS-PAGE-012). */
+@media screen {
+  :root[data-theme="dark"] {
+    /* Surfaces and text */
+    --bg: #13212B;
+    --surface: #1C2C38; /* lighter than --bg: dark elevation is a lighter surface */
+    --surface-raised: #243642; /* e2 and e3 layers: lighter than --surface */
+    --border: #2C3E4B; /* decorative dividers only */
+    --border-control: #728595; /* 3.75:1 on the dark --surface */
+    --text: #E6EDF0;
+    --text-muted: #9FB0BA;
+    --text-disabled: #6E7F8A; /* disabled controls only; placeholders use --text-muted */
+
+    /* Brand */
+    --brand: #5FC1CF;
+    --brand-subtle: #25414D; /* --brand #5FC1CF at 14% over dark --surface #1C2C38 */
+    --on-brand: var(--bg); /* primary buttons: --brand fill with --bg text */
+    --accent: #F29A62;
+
+    /* Status */
+    --status-success-fg: #4CC38A;
+    --status-success-bg: #234143; /* --status-success-fg #4CC38A at 14% over dark --surface #1C2C38 */
+    --status-warning-fg: #F5B342;
+    --status-warning-bg: #3A3F39; /* --status-warning-fg #F5B342 at 14% over dark --surface #1C2C38 */
+    --status-high-fg: #FB923C; /* orange between dark warning #F5B342 and dark danger #FF7B72 */
+    --status-high-bg: #3B3A39; /* --status-high-fg #FB923C at 14% over dark --surface #1C2C38 */
+    --status-danger-fg: #FF7B72;
+    --status-danger-bg: #3C3740; /* --status-danger-fg #FF7B72 at 14% over dark --surface #1C2C38 */
+    --on-danger: var(--bg); /* destructive buttons: danger fill with --bg text */
+    --status-info-fg: #6EA8FE;
+    --status-info-bg: #273D54; /* --status-info-fg #6EA8FE at 14% over dark --surface #1C2C38 */
+
+    /* Classification chart fills */
+    --viz-meets: #22C55E;
+    --viz-medium: #FACC15;
+    --viz-high: #FB923C;
+    --viz-critical: #EF4444;
+
+    /* Categorical series fills: teal, blue, purple, grey; each at least
+       4.40:1 on the dark --surface */
+    --viz-cat-1: #2DD4BF;
+    --viz-cat-2: #4F8FEA;
+    --viz-cat-3: #C9B6FB;
+    --viz-cat-4: #8A949E;
+
+    /* Chart chrome (decorative) */
+    --viz-grid: #253744;
+    --viz-band: #3D5262;
+
+    /* Threshold band fills */
+    --band-critical: #EF4444;
+    --band-high: #FB923C;
+    --band-medium: #FACC15;
+    --band-meets: #22C55E;
+
+    /* Small-sample marker: 5.41:1 on the dark --surface */
+    --viz-small-n: #94A3B8;
+
+    /* Elevation is a lighter surface in the dark theme, never a shadow */
+    --elevation-e0: none;
+    --elevation-e1: none;
+    --elevation-e2: none;
+    --elevation-e3: none;
+  }
+}
