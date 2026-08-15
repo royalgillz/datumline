@@ -30,7 +30,7 @@
 // CLI: node scripts/store-restore.mjs <backup file>; the store directory comes
 // from GL_DATA_PATH. Exits 0 on success and 1 with the message on refusal.
 // @spec DATA-BACKUP-006, DATA-BACKUP-011, DATA-BACKUP-012, DATA-BACKUP-013, DATA-BACKUP-014, DATA-BACKUP-015, DATA-BACKUP-016, DATA-BACKUP-017, DATA-BACKUP-018, DATA-BACKUP-019, DATA-BACKUP-020, DATA-BACKUP-021
-// @spec DATA-BUILD-020, DATA-MIGRATE-002, DATA-ID-005, DATA-STORE-004, IAM-STORE-020, IAM-STORE-021, EVAL-INV-020, SLA-INV-030
+// @spec DATA-BUILD-020, DATA-MIGRATE-002, DATA-ID-005, DATA-STORE-004, DATA-LOCK-003, IAM-STORE-020, IAM-STORE-021, EVAL-INV-020, SLA-INV-030
 
 import * as nodeFs from 'node:fs/promises';
 import { hostname } from 'node:os';

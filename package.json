@@ -24,7 +24,8 @@
     "iam:admin": "node --env-file-if-exists=.env scripts/iam-admin.mjs",
     "seed": "node --env-file-if-exists=.env scripts/seed/generate.mjs",
     "seed:extract": "node scripts/seed/extract.mjs",
-    "store:restore": "node --env-file-if-exists=.env scripts/store-restore.mjs"
+    "store:restore": "node --env-file-if-exists=.env scripts/store-restore.mjs",
+    "store:migrate": "node --env-file-if-exists=.env scripts/store-migrate.mjs"
   },
   "dependencies": {
     "@fontsource-variable/inter": "5.3.0",
