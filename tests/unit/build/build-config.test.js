@@ -167,16 +167,14 @@ describe('package.json', () => {
   });
 
   // @spec UI-DS-BUILD-020, DATA-BUILD-003
-  it('keeps npm run dev and npm run build on the V1.103 app and starts the Groundline server and client with npm run dev:app', () => {
-    expect(pkg.scripts.dev).toBe('concurrently -k "npm:server" "npm:client"');
-    expect(pkg.scripts.client).toBe('vite');
-    expect(pkg.scripts.server).toBe('node server/index.cjs');
-    expect(pkg.scripts.build).toBe('vite build');
+  it('starts the Groundline server and client with npm run dev, builds the client with npm run build:app and keeps no V1.103 script', () => {
     // The Groundline server and the client dev server together (workspace-ui
     // design, Commands; data-platform design, Two apps side by side).
-    expect(pkg.scripts['dev:app']).toBe('concurrently -k -n server,client "node --env-file-if-exists=.env server/main.js" "vite --config vite.web.config.js"');
-    // The V1.103 Vite config is untouched: root ".", its own proxy to :3001.
-    expect(readRepoFile('vite.config.js')).toContain("'/api':'http://localhost:3001'");
+    expect(pkg.scripts.dev).toBe('concurrently -k -n server,client "node --env-file-if-exists=.env server/main.js" "vite --config vite.web.config.js"');
+    expect(pkg.scripts['build:app']).toBe('vite build --config vite.web.config.js');
+    // The V1.103 scripts and its Vite config left with the switch (DATA-BUILD-016).
+    for (const name of ['client', 'server', 'build', 'setup', 'dev:app']) expect(pkg.scripts[name], `scripts.${name}`).toBeUndefined();
+    expect(repoFileExists('vite.config.js')).toBe(false);
   });
 });
 

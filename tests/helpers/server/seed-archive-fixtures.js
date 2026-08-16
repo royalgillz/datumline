@@ -58,10 +58,14 @@ function findRepoRoot(start) {
   throw new Error(`Could not find the repository root above ${start}`);
 }
 
-/** Paths of the real V1.103 source files (read only, never written). */
+/**
+ * The V1.103 source files the temporary tree copies (read only, never
+ * written): the archive files, byte copies of server/data.json and
+ * server/test-users.json, which the switch deleted (DATA-BUILD-016, 019).
+ */
 export const REAL_SOURCES = Object.freeze({
-  dataPath: path.join(REPO_ROOT, 'server', 'data.json'),
-  usersPath: path.join(REPO_ROOT, 'server', 'test-users.json'),
+  dataPath: path.join(REPO_ROOT, 'server', 'archive', 'data-v1.103.json'),
+  usersPath: path.join(REPO_ROOT, 'server', 'archive', 'test-users-v1.103.json'),
 });
 
 /**

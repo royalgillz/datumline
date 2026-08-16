@@ -59,7 +59,7 @@ async function unreadCountOf(page) {
   return match ? Number(match[1]) : null;
 }
 
-// @spec DATA-BUILD-010, DATA-BUILD-023, NOTIF-WF-007, NOTIF-LINK-003
+// @spec DATA-BUILD-010, DATA-BUILD-023, NOTIF-WF-007, NOTIF-LINK-003, DATA-BUILD-012
 test('the evaluation_returned_for_rework notification opens the returned evaluation at the rework banner with the frozen reason labels', async ({ browser }) => {
   test.setTimeout(180_000);
   const qas = await signInAs(browser, 'qas', { viewport: VIEWPORT });

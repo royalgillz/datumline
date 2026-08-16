@@ -86,12 +86,13 @@ export function seededAppComponents({ env, extra = [] } = {}) {
 
 /**
  * Starts the whole assembly on a copy of a seed run's store and credentials.
- * @param {{ run?: object, clockIso?: string, env?: object, extra?: object[] }} [options]
+ * @param {{ run?: object, clockIso?: string, env?: object, extra?: object[], timings?: object }} [options]
  *   run: a seed run (seed-runner.js masterSeed or fullSeed; default masterSeed());
  *   clockIso: the manual clock's start (default SEEDED_SERVER_START_ISO);
- *   extra: test components assembled after the production ones.
+ *   extra: test components assembled after the production ones;
+ *   timings: createServer timings (default the shortened TEST_TIMINGS).
  */
-export async function startSeededAppServer({ run, clockIso = SEEDED_SERVER_START_ISO, env, extra } = {}) {
+export async function startSeededAppServer({ run, clockIso = SEEDED_SERVER_START_ISO, env, extra, timings } = {}) {
   const seed = run ?? (await masterSeed());
   const credentials = typeof seed.credentialsText === 'string' ? seed.credentialsText : structuredClone(seed.credentials);
   const server = await startTestServer({
@@ -100,6 +101,7 @@ export async function startSeededAppServer({ run, clockIso = SEEDED_SERVER_START
     store: structuredClone(seed.document),
     siblingFiles: { 'credentials.json': credentials },
     config: { jobsEnabled: false },
+    timings,
   });
 
   async function signInAs(roleKey) {

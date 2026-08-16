@@ -69,7 +69,7 @@ describe('full seed: the same seed, anchor, planVersion and code twice', () => {
     cleanups.push(fresh.cleanup);
   }, 2 * SEED_HOOK_TIMEOUT_MS);
 
-  // @spec DATA-SEED-029
+  // @spec DATA-SEED-029, DATA-BUILD-015
   it('writes data.json files with equal sha256 once meta.storeEpoch is replaced by a fixed token', () => {
     const cachedEpoch = cached.document.meta.storeEpoch;
     const freshEpoch = fresh.document.meta.storeEpoch;
@@ -82,7 +82,7 @@ describe('full seed: the same seed, anchor, planVersion and code twice', () => {
     expect(epochFreeSha256(fresh.text, freshEpoch)).toBe(epochFreeSha256(cached.text, cachedEpoch));
   });
 
-  // @spec DATA-SEED-029
+  // @spec DATA-SEED-029, DATA-BUILD-015
   it('writes byte-identical credentials.json files', () => {
     expect(fresh.credentialsText.length).toBeGreaterThan(0);
     expect(sha256Hex(fresh.credentialsText)).toBe(sha256Hex(cached.credentialsText));

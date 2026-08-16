@@ -192,7 +192,7 @@ function expectActiveSeconds(body, what) {
 
 // ---------------------------------------------------------------------------
 
-// @spec DATA-BUILD-010, DATA-BUILD-023, NOTIF-WF-004, NOTIF-WF-010
+// @spec DATA-BUILD-010, DATA-BUILD-023, NOTIF-WF-004, NOTIF-WF-010, DATA-BUILD-012
 test('the QA Lead returns a submitted evaluation with two reason codes on two targets, the QAS resubmits it, the QA Lead reads the version diff and assigns it to Operations, and the Operational Lead is notified', async ({ browser }) => {
   test.setTimeout(360_000);
   const qas = await signInAs(browser, 'qas', { viewport: VIEWPORT });

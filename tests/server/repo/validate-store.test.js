@@ -26,7 +26,7 @@ import { createLogger } from '../../../server/logger.js';
 import { createRegistry } from '../../../server/registry.js';
 import { emptyDocument } from '../../../server/repo/memory-store.js';
 import { CURRENT_SCHEMA_VERSION, MIGRATIONS } from '../../../server/repo/migrations/index.js';
-import { runValidation, structuralFindings } from '../../../server/repo/validate-store.js';
+import { olderSchemaMessage, runValidation, structuralFindings } from '../../../server/repo/validate-store.js';
 import { createServer } from '../../../server/server.js';
 import { createFaultyFs } from '../../helpers/server/faulty-fs.js';
 import { createFixtureComponent, createStubIam, createStubNotify, FIXTURE_OWNER } from '../../helpers/server/fixture-component.js';
@@ -278,7 +278,7 @@ describe('schemaVersion at startup', () => {
   });
 
   // @spec DATA-START-005
-  it('enters unavailable mode for an older schemaVersion and names the re-seed command before the switch', async () => {
+  it('enters unavailable mode for a schemaVersion older than the baseline and names the re-seed command', async () => {
     const server = await startTestServer({ store: corruptDocument('oldSchema') });
     const health = await healthOf(server);
     expect(health.status).toBe('unavailable');
@@ -299,6 +299,17 @@ describe('schemaVersion at startup', () => {
     expect(onDisk.schemaVersion).toBe(CURRENT_SCHEMA_VERSION - 1);
     expect(onDisk.migrations).toEqual([]);
     expect(await listBackups(server.dir)).toEqual([]);
+  });
+
+  // @spec DATA-START-005, DATA-START-014
+  it('names npm run store:migrate for an older store at or above the baseline and the re-seed command below it', () => {
+    expect(stripBackticks(olderSchemaMessage(CURRENT_SCHEMA_VERSION - 1))).toContain('Stop the server, then run npm run seed -- --force');
+    expect(stripBackticks(olderSchemaMessage(1, 2))).toContain('Stop the server, then run npm run seed -- --force');
+    for (const [version, baseline] of [[2, 2], [3, 2]]) {
+      const message = stripBackticks(olderSchemaMessage(version, baseline));
+      expect(message, `schemaVersion ${version}`).toContain('Stop the server, then run npm run store:migrate');
+      expect(message, `schemaVersion ${version}`).not.toContain('seed');
+    }
   });
 
   // @spec DATA-START-006

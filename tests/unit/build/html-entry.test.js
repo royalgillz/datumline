@@ -1,5 +1,5 @@
 // @vitest-environment node
-// web/index.html, the Groundline HTML entry, beside the V1.103 index.html.
+// web/index.html, the Groundline HTML entry and the only one in the repository.
 import { describe, it, expect, beforeAll } from 'vitest';
 import { JSDOM } from 'jsdom';
 import { readFileSync } from 'node:fs';
@@ -89,11 +89,8 @@ describe('web/index.html', () => {
   });
 
   // @spec UI-DS-BUILD-003
-  it('sits beside the V1.103 index.html, which still loads the V1.103 app', () => {
-    expect(repoFileExists('index.html')).toBe(true);
-    const v1 = readRepoFile('index.html');
-    expect(v1).toContain("src='/src/main.jsx'");
-    expect(v1).toContain('CARE NETWORK QA Local Test');
+  it('is the only HTML entry: no index.html sits at the repository root', () => {
+    expect(repoFileExists('index.html')).toBe(false);
     expect(source).not.toContain('/src/main.jsx');
   });
 });

@@ -26,7 +26,7 @@ import {
   REQUIRED_COLLECTIONS,
   valuesAtPath,
 } from './catalog.js';
-import { CURRENT_SCHEMA_VERSION } from './migrations/index.js';
+import { BASELINE_SCHEMA_VERSION, CURRENT_SCHEMA_VERSION } from './migrations/index.js';
 
 const ULID_RE = /^[0-7][0-9A-HJKMNP-TV-Z]{25}$/;
 
@@ -67,10 +67,20 @@ export function corruptStoreMessage(backup) {
   return `The data store file is not valid JSON. The newest backup that parses is ${name}. Stop the server, then run \`npm run store:restore -- ${name}\` to restore it.`;
 }
 
-/** DATA-START-005; before the switch an older store is re-seeded, never migrated (DATA-MIGRATE-002, G274). */
-// @spec DATA-MIGRATE-002
-export const OLDER_SCHEMA_MESSAGE =
-  'The data store uses an older schema version than this code requires. Stop the server, then run `npm run seed -- --force`.';
+/**
+ * The command an older store needs: `npm run store:migrate` from the
+ * baseline on, the re-seed below it, which no migration step reaches
+ * (DATA-MIGRATE-012). The server's reason and `store:restore` both use it.
+ */
+// @spec DATA-START-005, DATA-START-014
+export function olderSchemaCommand(version, baselineVersion = BASELINE_SCHEMA_VERSION) {
+  return version < baselineVersion ? '`npm run seed -- --force`' : '`npm run store:migrate`';
+}
+
+/** DATA-START-005: the finding message for a store older than the code requires. */
+export function olderSchemaMessage(version, baselineVersion = BASELINE_SCHEMA_VERSION) {
+  return `The data store uses an older schema version than this code requires. Stop the server, then run ${olderSchemaCommand(version, baselineVersion)}.`;
+}
 
 /** DATA-START-006. */
 export const NEWER_SCHEMA_MESSAGE =
@@ -122,7 +132,7 @@ function schemaVersionFinding(document) {
   if (!Number.isInteger(version)) {
     return finding('DATA_SCHEMA_VERSION', 'The data store has no valid schemaVersion.', { key: 'schemaVersion' });
   }
-  if (version < CURRENT_SCHEMA_VERSION) return finding('DATA_SCHEMA_VERSION', OLDER_SCHEMA_MESSAGE, { key: 'schemaVersion' });
+  if (version < CURRENT_SCHEMA_VERSION) return finding('DATA_SCHEMA_VERSION', olderSchemaMessage(version), { key: 'schemaVersion' });
   if (version > CURRENT_SCHEMA_VERSION) return finding('DATA_SCHEMA_VERSION', NEWER_SCHEMA_MESSAGE, { key: 'schemaVersion' });
   return null;
 }

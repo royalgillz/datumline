@@ -43,7 +43,7 @@ import { acquireLock, releaseLock } from './repo/lockfile.js';
 import { CURRENT_SCHEMA_VERSION } from './repo/migrations/index.js';
 import { createRepository } from './repo/repository.js';
 import { createUlid } from './repo/ulid.js';
-import { MISSING_STORE_DISPLAY_MESSAGE, runValidation } from './repo/validate-store.js';
+import { MISSING_STORE_DISPLAY_MESSAGE, olderSchemaCommand, runValidation } from './repo/validate-store.js';
 import { createWriterQueue } from './repo/writer-queue.js';
 import { createActionEntry } from './services/action-entry.js';
 
@@ -226,14 +226,14 @@ async function openStore({ jsonStore, dataPath, storeDir, registry, fs }) {
   }
 
   const version = document.schemaVersion;
-  // Before the switch an older store is re-seeded, never migrated (G274).
-  // @spec DATA-MIGRATE-002
+  // An older store is never migrated at startup; the reason names the command
+  // (store:migrate, or the re-seed below the baseline).
   if (Number.isInteger(version) && version < CURRENT_SCHEMA_VERSION) {
     return {
       unavailable: {
         reasonKey: 'schema_outdated',
-        reason: `The data store at ${dataPath} uses schemaVersion ${version}, and this Groundline needs ${CURRENT_SCHEMA_VERSION}. Stop the server, then run \`npm run seed -- --force\`.`,
-        message: `The data store uses schemaVersion ${version}, and this Groundline needs ${CURRENT_SCHEMA_VERSION}. Stop the server, then run \`npm run seed -- --force\`.`,
+        reason: `The data store at ${dataPath} uses schemaVersion ${version}, and this Groundline needs ${CURRENT_SCHEMA_VERSION}. Stop the server, then run ${olderSchemaCommand(version)}.`,
+        message: `The data store uses schemaVersion ${version}, and this Groundline needs ${CURRENT_SCHEMA_VERSION}. Stop the server, then run ${olderSchemaCommand(version)}.`,
       },
     };
   }

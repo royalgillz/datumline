@@ -141,7 +141,7 @@ const byId = (page, id) => page.locator(`[id="${id}"]`);
 
 // ---------------------------------------------------------------------------
 
-// @spec DATA-BUILD-010, DATA-BUILD-011, DATA-BUILD-022, UI-PAGE-LINK-021, UI-PAGE-RECORD-027
+// @spec DATA-BUILD-010, DATA-BUILD-011, DATA-BUILD-022, UI-PAGE-LINK-021, UI-PAGE-RECORD-027, DATA-BUILD-012
 test('the QAS creates, saves, reviews and submits a High or Critical evaluation using a snippet past the duplicate warning, and the QA Lead receives it in the bell, the evaluation page and My Work', async ({ browser }, testInfo) => {
   test.setTimeout(300_000);
   const lead = await signInAs(browser, 'qa_lead', { viewport: { width: 1440, height: 900 } });

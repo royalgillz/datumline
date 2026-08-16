@@ -1,5 +1,5 @@
 // Groundline client Vite configuration (build slice 1 onward).
-// The V1.103 app keeps its own vite.config.js; this file never touches it.
+// The only Vite configuration since the switch; `npm run dev` and `npm run build:app` use it.
 // @spec UI-DS-BUILD-018, UI-DS-BUILD-019, UI-DS-BUILD-021, UI-DS-BUILD-022, UI-DS-THEME-004, DATA-BUILD-025, DATA-BUILD-002, UI-DS-BUILD-014
 import { readFileSync, existsSync } from 'node:fs';
 import http from 'node:http';
@@ -63,8 +63,8 @@ function repoSrcEntry() {
 export default defineConfig({
   root: path.resolve(repoRoot, 'web'),
   publicDir: path.resolve(repoRoot, 'web/public'),
-  // Own dependency cache, so this dev server never rewrites the optimized
-  // deps a running V1.103 dev server (vite.config.js) is serving.
+  // Own dependency cache folder, kept from the build-alongside period so the
+  // optimized deps of existing checkouts stay valid.
   cacheDir: path.resolve(repoRoot, 'node_modules/.vite-web'),
   plugins: [repoSrcEntry(), react(), tailwindcss(), darkThemeGateHtml()],
   resolve: {

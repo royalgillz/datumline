@@ -1,12 +1,10 @@
 // The Groundline production build (npm run build:app into dist-web/), built
-// once per run through the shared helper, plus the check that the V1.103 app
-// still builds and serves unchanged. Shared with area 6, which adds its own
+// once per run through the shared helper. Shared with area 6, which adds its own
 // describe blocks over the same build.
 import { test, expect } from '@playwright/test';
-import { spawn, execFileSync } from 'node:child_process';
-import { existsSync, readFileSync, mkdtempSync, rmSync } from 'node:fs';
+import { spawn } from 'node:child_process';
+import { existsSync, readFileSync } from 'node:fs';
 import net from 'node:net';
-import os from 'node:os';
 import path from 'node:path';
 import { JSDOM } from 'jsdom';
 import { ensureAppBuild, readDist, distFiles, DIST_DIR, REPO_ROOT } from './helpers/production-build.js';
@@ -151,55 +149,6 @@ function freePort() {
     });
   });
 }
-
-test.describe('V1.103 app unchanged (area 1)', () => {
-  // @spec UI-DS-BUILD-020
-  test('npm run build still builds the V1.103 app from the root index.html', () => {
-    test.setTimeout(240_000);
-    const outDir = mkdtempSync(path.join(os.tmpdir(), 'v1103-build-'));
-    try {
-      execFileSync(process.execPath, [path.join(REPO_ROOT, 'node_modules/vite/bin/vite.js'), 'build', '--outDir', outDir, '--emptyOutDir'], {
-        cwd: REPO_ROOT,
-        stdio: 'pipe',
-        timeout: 200_000,
-      });
-      const html = readFileSync(path.join(outDir, 'index.html'), 'utf8');
-      expect(html).toContain('CARE NETWORK QA Local Test');
-      expect(html).not.toContain('data-dark-theme-gate');
-    } finally {
-      rmSync(outDir, { recursive: true, force: true });
-    }
-  });
-
-  // @spec UI-DS-BUILD-020
-  test('the V1.103 Vite dev server (npm run client) still serves the V1.103 app', async ({ request }) => {
-    test.setTimeout(120_000);
-    const port = await freePort();
-    const child = spawn(process.execPath, [path.join(REPO_ROOT, 'node_modules/vite/bin/vite.js'), '--host', '127.0.0.1', '--port', String(port), '--strictPort'], {
-      cwd: REPO_ROOT,
-      stdio: 'pipe',
-    });
-    try {
-      const base = `http://127.0.0.1:${port}`;
-      await expect
-        .poll(async () => {
-          try {
-            return (await request.get(`${base}/`)).status();
-          } catch {
-            return 0;
-          }
-        }, { timeout: 60_000 })
-        .toBe(200);
-      const html = await (await request.get(`${base}/`)).text();
-      expect(html).toContain('CARE NETWORK QA Local Test');
-      expect(html).toContain('/src/main.jsx');
-      expect(html).not.toContain('data-dark-theme-gate');
-      expect((await request.get(`${base}/src/main.jsx`)).status()).toBe(200);
-    } finally {
-      child.kill();
-    }
-  });
-});
 
 // ---------------------------------------------------------------------------
 // Area 6: the development-only gallery and shell preview are absent from the

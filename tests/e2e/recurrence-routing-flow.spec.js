@@ -192,12 +192,12 @@ async function figuresOf(session, keys) {
 
 test.setTimeout(300000);
 
-// @spec DATA-BUILD-010, DATA-BUILD-012, RECUR-UI-021, UI-WORK-SOURCE-021
+// @spec DATA-BUILD-010, RECUR-UI-021, UI-WORK-SOURCE-021
 // @spec NOTIF-RECUR-013, NOTIF-RECUR-014, NOTIF-RECUR-015, NOTIF-RECUR-017
 // @spec NOTIF-TEXT-036, NOTIF-TEXT-037, NOTIF-TEXT-038, NOTIF-TEXT-039
 // @spec RECUR-NOTIF-013, RECUR-NOTIF-014, RECUR-NOTIF-015, RECUR-NOTIF-016
 // @spec RPT-WORK-020, RPT-CASES-002, RPT-CASES-003, RPT-BRIEF-008
-// @spec UI-NAV-CENTER-003, NOTIF-BELL-009, RECUR-VIS-011
+// @spec UI-NAV-CENTER-003, NOTIF-BELL-009, RECUR-VIS-011, DATA-BUILD-012
 // @irreversible: it closes three new evaluations and opens and resolves a recurrence case on a Care Navigator and flag pair, which no later scenario can restore, so it runs in chromium-last (DATA-SEAM-021, G197).
 test('QA Lead, Operational Lead and Program Director take a fresh case through log, route, completion evidence and resolve', { tag: '@irreversible' }, async ({ browser }, testInfo) => {
   const lead = await signInAs(browser, 'qa_lead');

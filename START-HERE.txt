@@ -1,13 +1,17 @@
-CARE NETWORK QA LOCAL TEST - START HERE
+GROUNDLINE (CARE NETWORK QA) LOCAL PILOT - START HERE
 
-1. Extract this ZIP to a normal folder such as Documents\CARE-NETWORK-QA-Local-Test.
+1. Extract this ZIP (or copy the folder) to a normal folder such as Documents\Groundline.
 2. Open VS Code.
-3. File > Open Folder and choose the extracted folder.
+3. File > Open Folder and choose the folder.
 4. Terminal > New Terminal. Make sure you are using Command Prompt, not PowerShell.
 5. Type: npm install
-6. After it finishes, type: npm run setup
-7. Then type: npm run dev
-8. Two local services start. Open the Vite address shown in the terminal, normally http://localhost:5173
+6. Once only, type: npm run iam:init-env
+   (writes the session secret to .env; the server will not start without it)
+7. Once only, type: npm run seed
+   (creates server\store\data.json with about three months of synthetic history)
+8. Then type: npm run dev
+   Two local services start: the Groundline server on 127.0.0.1:3101 and the app.
+9. Open http://localhost:5174 and sign in with a test account below.
 
 FIRST LOGIN
 Email: admin@test.local
@@ -20,17 +24,17 @@ Operations: operations@test.local / OpsTest2026!
 Operational Lead: opslead@test.local / OpsLeadTest2026!
 Program Director: director@test.local / DirectorTest2026!
 
-GROUNDLINE APP (the new app, run beside the one above)
-1. Once: npm run iam:init-env   (writes the session secret to .env)
-2. Then: npm run seed           (creates server/store/data.json with about three months of synthetic history)
-   To replace an existing store, stop the Groundline server and type: npm run seed -- --force
-   A store made before the reports update is refused at startup; re-seed it the same way.
-3. Then: npm run dev:app        (starts the Groundline server on 127.0.0.1:3101 and the app)
-4. Open http://localhost:5174 and sign in with the test accounts above.
-To put back an earlier store from server\store\backups, stop the server and type: npm run store:restore -- <backup file>
+IF SOMETHING IS MISSING
+- "GL_SESSION_SECRET" error when the server starts: stop it (Ctrl+C), type npm run iam:init-env, then npm run dev again.
+- "No data store" on the sign-in page: stop the server, type npm run seed, then npm run dev again.
+- To start over with a fresh store, stop the server and type: npm run seed -- --force
+  (the old store is kept as a backup in server\store\backups first)
+- To put back an earlier store from server\store\backups, stop the server and type: npm run store:restore -- <backup file>
+- When a Groundline update changes the store's shape, the server says so; stop it and type: npm run store:migrate
+  (a dry run that writes nothing), then npm run store:migrate -- --apply
 
 IMPORTANT
 - Test data only. NO real patient information or PHI.
-- This is a local functional test backend, not the final production backend.
-- Data is shared through server\data.json for all local test accounts.
+- This is a local pilot on one computer, not the final production system.
+- All local test accounts share the one store in server\store\data.json.
 - Keep the terminal running while testing.

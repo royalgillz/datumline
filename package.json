@@ -7,12 +7,7 @@
     "node": ">=24.16.0"
   },
   "scripts": {
-    "dev": "concurrently -k \"npm:server\" \"npm:client\"",
-    "client": "vite",
-    "server": "node server/index.cjs",
-    "build": "vite build",
-    "setup": "node scripts/hash-users.cjs",
-    "dev:app": "concurrently -k -n server,client \"node --env-file-if-exists=.env server/main.js\" \"vite --config vite.web.config.js\"",
+    "dev": "concurrently -k -n server,client \"node --env-file-if-exists=.env server/main.js\" \"vite --config vite.web.config.js\"",
     "build:app": "vite build --config vite.web.config.js",
     "test:unit": "vitest run --project ui",
     "test:server": "vitest run --project server",

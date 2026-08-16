@@ -2,10 +2,9 @@
 // Build isolation from the V1.103 app (sub-slice 2a; data-platform design:
 // Building Alongside and Switching Over, Two apps side by side).
 //
-// Until the switch the Groundline build edits no V1.103 file (checked against
-// the SHA-256 values stored below), Groundline code never imports from
-// src/App.jsx, src/main.jsx, src/lib/, src/components/ or server/index.cjs,
-// and the two apps share no data: Groundline keeps its own store path
+// Groundline code never imports from src/App.jsx, src/main.jsx, src/lib/,
+// src/components/ or server/index.cjs (the switch deleted them; switch.test.js
+// checks they stay gone), and the two apps share no data: Groundline keeps its own store path
 // (server/store/), its own ports (3101 and 5174) and its own session cookie
 // name, and serves no transitional legacy API (the V1.103 GET and PUT
 // /api/state).
@@ -21,8 +20,7 @@
 //     paths relative to the repository root.
 // Test data only: no record holds PHI.
 
-import { createHash } from 'node:crypto';
-import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, extname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -38,31 +36,6 @@ const REPO_ROOT = fileURLToPath(new URL('../../../', import.meta.url));
 const THIS_FILE = fileURLToPath(import.meta.url);
 const CASE_INSENSITIVE = process.platform === 'win32';
 
-/**
- * SHA-256 of every V1.103 source file, recorded from the untouched V1.103
- * tree. server/data.json and server/test-users.json are excluded because the
- * V1.103 server and its setup script write them at run time, and package.json
- * because Groundline adds dependencies and scripts to it under DATA-BUILD-007.
- */
-const V1103_SHA256 = Object.freeze({
-  'index.html': '8f4b790ef44c8403660a837b3419db9d6bdefcf2001296e1778469206b052f96',
-  'vite.config.js': '0245f00c5f51f151805ea699a6ab9f233e9593379194a24f4e98c05724b31259',
-  'server/index.cjs': 'b4a2498f045a55d1fb3305f4fa59bf265f43922137cea352233f54d3d6f5cd1c',
-  'scripts/hash-users.cjs': '67e320f87eee138b6ab024c56d021edc46c1b81cdd28f8601f126af1cc8fe74b',
-  'src/main.jsx': '040cea3d63045fbe76ad9cb163c8faa9bb81831ea544f70302a5761509c31429',
-  'src/App.jsx': '067bb82f687bdb09ccf9f35dad0f9a82ef9ccfb67ed8a5274cc3018c13908859',
-  'src/lib/api.js': 'a1ca88d06bfce2241d193c087c8b30c8cee7ce905eda50f3f36d13a26bce2d2d',
-  'src/components/ui/badge.jsx': '37d810124a08b8fb9de72c5a10cceda798402252bbdc65392c8e4b3e2586a549',
-  'src/components/ui/button.jsx': '79654e16ff386259da7d5031adb14ad9fd9d51937c0bd646a39b72d07448a612',
-  'src/components/ui/card.jsx': 'c4b9a2715a057ce2f8143f55cbeda29487b69aa81ee623ec28e2fc835dbc4198',
-  'src/components/ui/input.jsx': '06c7021b2cfe524dbeeb4bf6e3b6c44962753d5a6b2a0a1a30b22ca57a08704a',
-  'src/components/ui/label.jsx': '13ba345c8144a980fa99fdec93fd52928b89373882c47ecba6a0bc3e81c2627d',
-  'src/components/ui/select.jsx': '72b975b25646e2bf0465a5eaa4d67bfca19ea15017552d87f412b5876f658790',
-});
-
-/** V1.103 folders whose whole content is V1.103 code. */
-const V1103_DIRS = ['src/lib', 'src/components'];
-
 /** Import targets Groundline code must never reach (DATA-BUILD-006). */
 const FORBIDDEN_FILES = ['src/App.jsx', 'src/main.jsx', 'server/index.cjs'];
 const FORBIDDEN_DIRS = ['src/lib', 'src/components'];
@@ -71,8 +44,7 @@ const FORBIDDEN_DIRS = ['src/lib', 'src/components'];
 const GROUNDLINE_ROOTS = ['server', 'src', 'web', 'scripts', 'tests'];
 const GROUNDLINE_ROOT_FILES = ['vite.web.config.js', 'vitest.config.js', 'playwright.config.js'];
 const SKIPPED_DIRS = new Set(['node_modules', '.git', '.vite', '.vite-web', 'dist', 'dist-web', 'coverage', 'test-results', 'playwright-report']);
-const V1103_RUNTIME_FILES = ['server/data.json', 'server/test-users.json'];
-const SKIPPED_PATHS = ['server/archive', 'server/store', ...Object.keys(V1103_SHA256), ...V1103_DIRS, ...V1103_RUNTIME_FILES];
+const SKIPPED_PATHS = ['server/archive', 'server/store'];
 const CODE_EXTENSIONS = new Set(['.js', '.jsx', '.mjs', '.cjs', '.ts', '.tsx', '.html']);
 const RESOLVE_EXTENSIONS = ['.js', '.jsx', '.mjs', '.cjs', '.ts', '.tsx'];
 
@@ -100,10 +72,6 @@ function samePath(a, b) {
 
 function underDir(rel, dir) {
   return samePath(rel, dir) || (CASE_INSENSITIVE ? rel.toLowerCase().startsWith(`${dir.toLowerCase()}/`) : rel.startsWith(`${dir}/`));
-}
-
-function sha256(abs) {
-  return createHash('sha256').update(readFileSync(abs)).digest('hex');
 }
 
 function walkFiles(relDir) {
@@ -184,32 +152,6 @@ function serverSourceFiles() {
 
 // ---------------------------------------------------------------------------
 
-describe('V1.103 files are not edited', () => {
-  // @spec DATA-BUILD-005
-  it('keeps every V1.103 file byte for byte as recorded', () => {
-    const changed = [];
-    for (const [rel, expected] of Object.entries(V1103_SHA256)) {
-      const abs = join(REPO_ROOT, rel);
-      if (!existsSync(abs)) changed.push(`${rel}: missing`);
-      else if (sha256(abs) !== expected) changed.push(`${rel}: changed`);
-    }
-    expect(changed).toEqual([]);
-  });
-
-  // @spec DATA-BUILD-005
-  it('adds no file to and removes none from src/lib and src/components', () => {
-    const recorded = Object.keys(V1103_SHA256).filter((rel) => V1103_DIRS.some((dir) => rel.startsWith(`${dir}/`)));
-    const onDisk = V1103_DIRS.flatMap((dir) => walkFiles(dir));
-    expect(onDisk.sort()).toEqual(recorded.sort());
-  });
-
-  // @spec DATA-BUILD-005
-  it('keeps the V1.103 data and credentials files where the V1.103 server reads them', () => {
-    for (const rel of V1103_RUNTIME_FILES) expect(existsSync(join(REPO_ROOT, rel)), rel).toBe(true);
-    expect(statSync(join(REPO_ROOT, 'server', 'data.json')).size).toBeGreaterThan(0);
-  });
-});
-
 describe('no Groundline import from V1.103 code', () => {
   // @spec DATA-BUILD-006
   it('recognizes V1.103 imports in every import form and passes Groundline imports', () => {
@@ -266,19 +208,15 @@ describe('the two apps share no data', () => {
   // @spec DATA-BUILD-008, DATA-BUILD-002
   it('uses ports 3101 and 5174, apart from the V1.103 ports 3001 and 5173', () => {
     expect(loadConfig({}).port).toBe(3101);
-    const v1103Server = readFileSync(join(REPO_ROOT, 'server', 'index.cjs'), 'utf8');
-    expect(v1103Server).toMatch(/\.listen\(\s*3001\b/);
 
     const groundlineVite = readFileSync(join(REPO_ROOT, 'vite.web.config.js'), 'utf8');
     expect(groundlineVite).toMatch(/\bport:\s*5174\b/);
     // The proxy entry is a target string or an options object whose target names 3101 (DATA-BUILD-025 adds an agent).
     expect(groundlineVite).toMatch(/['"]\/api['"]\s*:\s*(?:\{\s*target:\s*)?['"]http:\/\/(?:127\.0\.0\.1|localhost):3101['"]/);
     expect(groundlineVite).not.toMatch(/\b(?:3001|5173)\b/);
-
-    // The V1.103 Vite config sets no port, so Vite serves it on its default 5173.
-    const v1103Vite = readFileSync(join(REPO_ROOT, 'vite.config.js'), 'utf8');
-    expect(v1103Vite).not.toMatch(/\bport\s*:/);
-    expect(v1103Vite).toMatch(/['"]\/api['"]\s*:\s*['"]http:\/\/localhost:3001['"]/);
+    // The V1.103 server and Vite config that used 3001 and 5173 are gone (DATA-BUILD-016).
+    expect(existsSync(join(REPO_ROOT, 'server', 'index.cjs'))).toBe(false);
+    expect(existsSync(join(REPO_ROOT, 'vite.config.js'))).toBe(false);
   });
 
   // @spec DATA-BUILD-002
@@ -288,19 +226,14 @@ describe('the two apps share no data', () => {
     const entry = readFileSync(join(REPO_ROOT, 'web', 'index.html'), 'utf8');
     expect(entry).toMatch(/<script[^>]+type="module"[^>]+src="\/src\/app\/main\.jsx"/);
     expect(entry).not.toMatch(/\/src\/main\.jsx/);
-    const v1103Entry = readFileSync(join(REPO_ROOT, 'index.html'), 'utf8');
-    expect(v1103Entry).toMatch(/\/src\/main\.jsx/);
-    expect(v1103Entry).not.toBe(entry);
+    // The V1.103 entry, the root index.html loading src/main.jsx, is gone (DATA-BUILD-016).
+    expect(existsSync(join(REPO_ROOT, 'index.html'))).toBe(false);
   });
 
   // @spec DATA-BUILD-008, DATA-BUILD-004
   it('never uses the V1.103 session cookie name', async () => {
-    // The V1.103 server passes no cookie name to express-session, so its
-    // cookie is the express-session default, connect.sid.
-    const v1103Server = readFileSync(join(REPO_ROOT, 'server', 'index.cjs'), 'utf8');
-    expect(v1103Server).toMatch(/\bsession\(\s*\{/);
-    expect(v1103Server).not.toMatch(/\bname\s*:/);
-
+    // The V1.103 server passed no cookie name to express-session, so its
+    // cookie was the express-session default, connect.sid.
     const mentions = serverSourceFiles().filter((rel) => readFileSync(join(REPO_ROOT, rel), 'utf8').includes('connect.sid'));
     expect(mentions).toEqual([]);
 

@@ -620,14 +620,10 @@ describe('a missing credentials file', () => {
 
 describe('the npm script', () => {
   // @spec DATA-BUILD-007
-  it('adds `iam:admin` running scripts/iam-admin.mjs and leaves the V1.103 scripts `npm run dev` uses unchanged', async () => {
+  it('adds `iam:admin` running scripts/iam-admin.mjs and leaves the Groundline `npm run dev` script unchanged', async () => {
     const pkg = JSON.parse(await readFile(join(REPO_ROOT, 'package.json'), 'utf8'));
     expect(pkg.scripts['iam:admin']).toMatch(/^node (--env-file-if-exists=\.env )?scripts\/iam-admin\.mjs$/);
-    // The opt-in smoke run that starts `npm run dev` lives in tests/server/build/v1103-smoke.test.js.
-    expect(pkg.scripts).toMatchObject({
-      dev: 'concurrently -k "npm:server" "npm:client"',
-      client: 'vite',
-      server: 'node server/index.cjs',
-    });
+    // The opt-in smoke run that starts `npm run dev` lives in tests/server/build/dev-smoke.test.js.
+    expect(pkg.scripts.dev).toBe('concurrently -k -n server,client "node --env-file-if-exists=.env server/main.js" "vite --config vite.web.config.js"');
   });
 });

@@ -5,7 +5,6 @@
 import { describe, it, expect } from 'vitest';
 import path from 'node:path';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
-import { createHash } from 'node:crypto';
 import { REPO_ROOT, repoPath, listGroundlineFiles, stripComments, relFromRepo, toPosix, V1103_IMPORT_TARGETS } from '../helpers/tokens-theme-build.js';
 
 const EM_DASH = String.fromCharCode(0x2014);
@@ -62,24 +61,8 @@ function misusedTextDisabled(code) {
 
 const IMPORT_SPECIFIERS = /(?:import|export)\s[^'"`;]*?from\s*(['"])([^'"]+)\1|import\s*\(\s*(['"])([^'"]+)\3\s*\)|import\s*(['"])([^'"]+)\5|require\(\s*(['"])([^'"]+)\7\s*\)/g;
 
-// V1.103 files covered by the byte-for-byte baseline. server/data.json and
-// server/test-users.json are written by the V1.103 server and setup script at
-// run time, so their content is not part of the baseline.
-const V1103_BASELINE_ROOTS = ['index.html', 'vite.config.js', 'src/main.jsx', 'src/App.jsx', 'src/lib', 'src/components', 'server/index.cjs', 'scripts/hash-users.cjs'];
-
-function v1103Hashes() {
-  const out = {};
-  const walk = (rel) => {
-    const abs = path.join(REPO_ROOT, rel);
-    if (statSync(abs).isDirectory()) {
-      for (const name of readdirSync(abs)) walk(`${rel}/${name}`);
-    } else {
-      out[rel] = createHash('sha256').update(readFileSync(abs)).digest('hex');
-    }
-  };
-  for (const rel of V1103_BASELINE_ROOTS) walk(rel);
-  return out;
-}
+// The V1.103 files and folders the switch deleted (DATA-BUILD-016); none may exist.
+const V1103_PATHS = ['index.html', 'vite.config.js', 'src/main.jsx', 'src/App.jsx', 'src/lib', 'src/components', 'server/index.cjs', 'server/data.json', 'server/test-users.json', 'scripts/hash-users.cjs'];
 
 function matches(re, text) {
   return [...text.matchAll(new RegExp(re.source, re.flags))].map((m) => m[0]);
@@ -214,10 +197,10 @@ describe('Groundline source rules', () => {
     for (const dir of ['src/app', 'src/ui', 'src/shell', 'src/domain']) {
       expect(existsSync(repoPath(dir)) && statSync(repoPath(dir)).isDirectory(), `${dir}/ exists`).toBe(true);
     }
-    // V1.103 entries, then the Groundline folders the workspace-ui design
-    // names (app, ui, shell, domain, data) and its screen folders.
-    const allowedFiles = new Set(['App.jsx', 'main.jsx']);
-    const allowedDirs = new Set(['lib', 'components', 'app', 'ui', 'shell', 'domain', 'data', 'work', 'evaluation', 'scoring', 'insights', 'recurrence', 'governance', 'admin']);
+    // The Groundline folders the workspace-ui design names (app, ui, shell,
+    // domain, data) and its screen folders; no file sits directly in src/.
+    const allowedFiles = new Set();
+    const allowedDirs = new Set(['app', 'ui', 'shell', 'domain', 'data', 'work', 'evaluation', 'scoring', 'insights', 'recurrence', 'governance', 'admin']);
     const unexpected = readdirSync(repoPath('src')).filter((n) => {
       const isDir = statSync(path.join(repoPath('src'), n)).isDirectory();
       return isDir ? !allowedDirs.has(n) : !allowedFiles.has(n);
@@ -225,15 +208,9 @@ describe('Groundline source rules', () => {
     expect(unexpected).toEqual([]);
   });
 
-  // @spec UI-DS-BUILD-002, UI-DS-BUILD-023
-  it('leaves every V1.103 file byte-identical to the recorded baseline, with no file added or removed', () => {
-    const baseline = JSON.parse(readFileSync(path.join(REPO_ROOT, 'tests/unit/build/v1103-baseline.json'), 'utf8'));
-    expect(baseline.algorithm).toBe('sha256');
-    const current = v1103Hashes();
-    expect(Object.keys(current).length, 'V1.103 files hashed').toBeGreaterThanOrEqual(10);
-    expect(Object.keys(current).sort()).toEqual(Object.keys(baseline.files).sort());
-    const changed = Object.keys(current).filter((rel) => current[rel] !== baseline.files[rel]);
-    expect(changed).toEqual([]);
+  // @spec UI-DS-BUILD-002, UI-DS-BUILD-023, DATA-BUILD-016
+  it('holds none of the V1.103 files and folders the switch deleted', () => {
+    expect(V1103_PATHS.filter((rel) => existsSync(path.join(REPO_ROOT, rel)))).toEqual([]);
   });
 
   // @spec UI-DS-TOKEN-003, UI-DS-BUILD-027
