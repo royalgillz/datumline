@@ -1,0 +1,26 @@
+[
+  {
+    "email": "admin@test.local",
+    "passwordHash": "$2b$10$rU6R8HzEesMnGoIWxF7iD./S5qFX7wyoe3aaqMJkSLVl7XpUibV.i"
+  },
+  {
+    "email": "qas@test.local",
+    "passwordHash": "$2b$10$fuU/x92VBhyq4rwCU8RGkeCaEGQcEZwRN1uExhTs3YRqrV8fnUw2W"
+  },
+  {
+    "email": "qalead@test.local",
+    "passwordHash": "$2b$10$MyNaHb56UXxfaUaNzYGv1exZRrE/uE6vgMw3xVO/JtjGh2kcs9NQC"
+  },
+  {
+    "email": "operations@test.local",
+    "passwordHash": "$2b$10$ivkfkiPGHKB6wkdUaLEs9e9FSFPL.6QdSJRlPmea4lG4XcppppAy2"
+  },
+  {
+    "email": "opslead@test.local",
+    "passwordHash": "$2b$10$kgKd.erYgBH.RVEREc48durPbzWdz8nBmDR/5Aurmq.YzmyYthHAW"
+  },
+  {
+    "email": "director@test.local",
+    "passwordHash": "$2b$10$CRgdXMQ71nng3fXG.GcG8On5IFWE99Fz05B9RtvYZ8MwseylP46wq"
+  }
+]
