@@ -1,0 +1,2 @@
+# The V1.103 archive is checked by SHA-256: keep its bytes exactly
+server/archive/** -text
