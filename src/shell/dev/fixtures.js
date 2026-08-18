@@ -4,46 +4,46 @@
 // name: these values exist only in this development-only module.
 // @spec UI-NAV-DEV-004, UI-NAV-DEV-005
 
-/** One fixture user per IAM role key: test names, reserved test email domain. */
+/** One fixture user per IAM role key: the seed's made-up staff names, reserved test email domain. */
 export const SHELL_FIXTURE_USERS = Object.freeze({
   qas: Object.freeze({
     id: 'USR-0101',
-    name: 'Test QAS',
+    name: 'Leah Brannigan',
     email: 'test.qas@example.com',
     role: 'qas',
     programCodes: Object.freeze(['HAVEN']),
   }),
   qa_lead: Object.freeze({
     id: 'USR-0102',
-    name: 'Test QA Lead',
+    name: 'Renee Castellano',
     email: 'test.qa.lead@example.com',
     role: 'qa_lead',
     programCodes: Object.freeze(['HAVEN']),
   }),
   ops_personnel: Object.freeze({
     id: 'USR-0103',
-    name: 'Test Operational Personnel',
+    name: 'Tasha Whitcomb',
     email: 'test.ops.personnel@example.com',
     role: 'ops_personnel',
     programCodes: Object.freeze(['HAVEN']),
   }),
   ops_lead: Object.freeze({
     id: 'USR-0104',
-    name: 'Test Operational Lead',
+    name: 'Owen Hartsell',
     email: 'test.ops.lead@example.com',
     role: 'ops_lead',
     programCodes: Object.freeze(['HAVEN']),
   }),
   program_director: Object.freeze({
     id: 'USR-0105',
-    name: 'Test Program Director',
+    name: 'Joanna Kesterson',
     email: 'test.program.director@example.com',
     role: 'program_director',
     programCodes: Object.freeze(['HAVEN']),
   }),
   administrator: Object.freeze({
     id: 'USR-0106',
-    name: 'Test Administrator',
+    name: 'Grant Tollefson',
     email: 'test.administrator@example.com',
     role: 'administrator',
     programCodes: Object.freeze([]),

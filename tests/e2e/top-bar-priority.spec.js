@@ -38,9 +38,9 @@ async function openChild(page, hash, current) {
   await page.evaluate(() => document.fonts.ready);
 }
 
-/** What the top bar shows: the crumbs and whether each is cut, and the controls' rendered and needed widths. */
-async function readBar(page) {
-  return page.evaluate((environmentName) => {
+/** What the top bar shows for the signed-in `userName`: the crumbs and whether each is cut, and the controls' rendered and needed widths. */
+async function readBar(page, userName) {
+  return page.evaluate(([environmentName, userName]) => {
     const header = document.querySelector('header');
     const nav = header.querySelector('nav[aria-label="Breadcrumb"]');
     const [parentItem, currentItem] = nav ? [...nav.querySelectorAll('li')] : [];
@@ -51,10 +51,10 @@ async function readBar(page) {
     const control = (el) => (el ? { cut: el.scrollWidth > el.clientWidth + 2, shown: visible(el) } : null);
     const newEvaluation = [...header.querySelectorAll('a')].find((a) => (a.textContent ?? '').includes('New evaluation'));
     const search = [...header.querySelectorAll('button')].find((b) => /search/i.test(b.textContent ?? ''));
-    const userMenu = [...header.querySelectorAll('button')].find((b) => (b.textContent ?? '').includes('Test '));
+    const userMenu = [...header.querySelectorAll('button')].find((b) => (b.textContent ?? '').includes(userName));
     const searchWord = search ? [...search.querySelectorAll('span')].find((s) => s.textContent.trim() === 'Search') : null;
     const shortcut = search?.querySelector('kbd');
-    const nameSpan = userMenu ? [...userMenu.querySelectorAll('span')].find((s) => /^Test /.test(s.textContent.trim()) && s.getBoundingClientRect().width > 1) : null;
+    const nameSpan = userMenu ? [...userMenu.querySelectorAll('span')].find((s) => s.textContent.trim().startsWith(userName) && s.getBoundingClientRect().width > 1) : null;
     const tag = header.querySelector(`[title="${environmentName}"]`);
     const strip = header.nextElementSibling?.getAttribute('title') === environmentName ? header.nextElementSibling : null;
     // Every control after the breadcrumb: the save and live indicators, the bell and the user menu trigger among them.
@@ -86,7 +86,7 @@ async function readBar(page) {
       stripShown: visible(strip) ? strip.textContent : null,
       overflow: document.documentElement.scrollWidth - window.innerWidth,
     };
-  }, ENVIRONMENT_NAME);
+  }, [ENVIRONMENT_NAME, userName]);
 }
 
 for (const [roleKey, pages] of CASES) {
@@ -99,7 +99,7 @@ for (const [roleKey, pages] of CASES) {
         await page.setViewportSize({ width, height: 800 });
         for (const [hash, parent, current] of pages) {
           await openChild(page, hash, current);
-          const bar = await readBar(page);
+          const bar = await readBar(page, user.name);
           const where = `${roleKey} ${hash} at ${width} px`;
 
           // The breadcrumb, whole: the parent crumb is the reader's label and neither crumb is cut.

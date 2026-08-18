@@ -15,6 +15,7 @@ import {
   watchPage,
 } from './helpers/dev-a11y-style.js';
 import { revealNavLink } from './helpers/shell.js';
+import { SHELL_FIXTURE_USERS } from '../../src/shell/dev/fixtures.js';
 
 const ROLE_LABEL_TEXT = {
   qas: /QAS|Quality Assurance Specialist/i,
@@ -42,8 +43,8 @@ test.describe('availability per role', () => {
       await expect(page.getByRole('banner')).toBeVisible();
       await expect(sidebar(page)).toBeVisible();
       await expect(page.locator('main#main-content')).toBeVisible();
-      // Fixture user (test name) in the user menu trigger; fixture branding and environment.
-      await expect(page.getByRole('button', { name: /Test /i }).first()).toBeVisible();
+      // Fixture user (the seed's staff name for the role) in the user menu trigger; fixture branding and environment.
+      await expect(page.getByRole('button', { name: new RegExp(SHELL_FIXTURE_USERS[role].name) }).first()).toBeVisible();
       await expect(page.getByText('CARE NETWORK · CALL QUALITY', { exact: true }).first()).toBeVisible();
       await expect(page.getByRole('banner').getByText('Local pilot · synthetic data only', { exact: true })).toBeVisible();
       await expect(page).toHaveTitle('My Work · Groundline');
@@ -199,7 +200,7 @@ test.describe('pages and user menu', () => {
   test('renders Sign out unavailable with the reason "Sign-out is not available in the shell preview"', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
     await gotoPreview(page, { role: 'qa_lead' });
-    await page.getByRole('banner').getByRole('button', { name: /Test QA Lead|user menu|account menu/i }).click();
+    await page.getByRole('banner').getByRole('button', { name: /Renee Castellano|user menu|account menu/i }).click();
     const signOut = page.getByRole('menuitem', { name: /sign out/i }).or(page.getByRole('button', { name: /sign out/i })).first();
     await expect(signOut).toBeVisible();
     await expect(signOut).toHaveAttribute('aria-disabled', 'true');
@@ -297,7 +298,7 @@ test.describe('keyboard access', () => {
     await expect(page.getByRole('button', { name: /collapse/i })).toBeVisible();
 
     // Enter opens the user menu; Escape closes it.
-    await page.getByRole('banner').getByRole('button', { name: /Test QA Lead|user menu|account menu/i }).focus();
+    await page.getByRole('banner').getByRole('button', { name: /Renee Castellano|user menu|account menu/i }).focus();
     await page.keyboard.press('Enter');
     await expect(page.getByRole('menu')).toBeVisible();
     await page.keyboard.press('Escape');

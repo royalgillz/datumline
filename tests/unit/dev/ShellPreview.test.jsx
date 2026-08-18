@@ -115,13 +115,14 @@ describe('the shell for each role', () => {
 
 describe('fixture session', () => {
   // @spec UI-NAV-DEV-004
-  it('holds one fixture user per IAM role key, with a test name and HAVEN or no programs', async () => {
+  it("holds one fixture user per IAM role key, with the seed's staff name for that role and HAVEN or no programs", async () => {
     const { SHELL_FIXTURE_USERS } = await import('@/shell/dev/fixtures.js');
     const users = Array.isArray(SHELL_FIXTURE_USERS) ? SHELL_FIXTURE_USERS : Object.values(SHELL_FIXTURE_USERS);
     expect(users).toHaveLength(6);
+    const seededName = Object.fromEntries(JSON.parse(readRepoFile('scripts/seed/haven-config.json')).users.map((u) => [u.role, u.name]));
     for (const role of ROLE_KEYS) {
       const user = await fixtureUserFor(role);
-      expect(user.name, role).toMatch(/^Test /);
+      expect(user.name, role).toBe(seededName[role]);
       expect(user.programCodes, role).toEqual(role === 'administrator' ? [] : ['HAVEN']);
       if (user.email) expect(user.email).toMatch(/@(example\.(com|org|net)|[\w.-]+\.(test|example|invalid|local))$/i);
     }

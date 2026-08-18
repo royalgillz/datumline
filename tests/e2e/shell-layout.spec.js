@@ -1,6 +1,7 @@
 // App shell layout in Chromium (UI-NAV App Shell; UI-DS Brand), driven
 // through the development-only shell preview #/dev/shell.
 import { expect, test } from '@playwright/test';
+import { SHELL_FIXTURE_USERS } from '../../src/shell/dev/fixtures.js';
 import {
   collapseButton,
   drawerButton,
@@ -138,7 +139,7 @@ test.describe('top bar', () => {
       expect(Math.round(shown.top)).toBe(Math.round(bannerBox.y + bannerBox.height));
       expect(Math.round(shown.width)).toBe(width);
       // The user menu trigger is the avatar alone, still named for the user.
-      const trigger = banner.getByRole('button', { name: /^Test / });
+      const trigger = banner.getByRole('button', { name: new RegExp(`^${SHELL_FIXTURE_USERS[role].name}`) });
       await expect(trigger).toBeVisible();
       const triggerIcons = await trigger.evaluate(
         (el) => [...el.querySelectorAll('svg')].filter((svg) => getComputedStyle(svg).display !== 'none').length,
@@ -156,7 +157,7 @@ test.describe('top bar', () => {
     const banner = page.getByRole('banner');
     await expect(banner.locator('[title="Local pilot · synthetic data only"] svg')).toBeVisible();
     await expect(page.locator('[title="Local pilot · synthetic data only"]').filter({ visible: true })).toHaveCount(1);
-    await expect(banner.getByRole('button', { name: /^Test / }).locator('svg')).toBeVisible();
+    await expect(banner.getByRole('button', { name: new RegExp(`^${SHELL_FIXTURE_USERS.qas.name}`) }).locator('svg')).toBeVisible();
   });
 
   // @spec UI-NAV-SHELL-028

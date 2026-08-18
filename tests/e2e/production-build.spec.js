@@ -243,7 +243,7 @@ test.describe('development-only modules in the production build (area 6)', () =>
       // The fixture organization and endorsement equal ORGANIZATION_DEFAULTS (MDATA-ORG-018), so they are not fixture markers.
       // The fixture environment name equals the server's GL_ENVIRONMENT_NAME in playwright.config.js, which the real
       // sign-in screen shows (UI-NAV-SIGNIN-018), so it is not a fixture marker either.
-      expect(shell.text, hash).not.toMatch(/Shell preview|Test Administrator/);
+      expect(shell.text, hash).not.toMatch(/Shell preview|Grant Tollefson/);
       expect(shell.text, hash).toBe(unknown.text);
       expect(shell.navs, hash).toBe(unknown.navs);
       expect(shell.theme, hash).toBe(unknown.theme);
@@ -267,7 +267,7 @@ test.describe('development-only modules in the production build (area 6)', () =>
     expect(distFiles().filter((f) => /ShellPreview|fixtures/i.test(f))).toEqual([]);
     const fixtureStrings = distinctiveLiterals('src/shell/dev/fixtures.js');
     // Fixture module markers: the endorsement line is also ORGANIZATION_DEFAULTS (MDATA-ORG-018), which a production page shows as server data.
-    expect(fixtureStrings).toEqual(expect.arrayContaining(['Local pilot · synthetic data only', 'Test Administrator', 'Test Program Director']));
+    expect(fixtureStrings).toEqual(expect.arrayContaining(['Local pilot · synthetic data only', 'Grant Tollefson', 'Joanna Kesterson']));
     const previewStrings = distinctiveLiterals('src/shell/dev/ShellPreview.jsx');
     expect(previewStrings).toEqual(expect.arrayContaining(['Shell preview']));
     expect(

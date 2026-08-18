@@ -151,10 +151,26 @@ describe('the committed scripts/seed/haven-config.json', () => {
 });
 
 describe('seeded account names', () => {
-  // @spec DATA-EXTRACT-015
-  it('names every committed account "Test ...", the QA Lead account "Test QA Lead"', () => {
-    for (const user of usersOf(committed)) expect(user.name, user.email).toMatch(/^Test \S/);
-    expect(usersOf(committed).find((u) => u.role === 'qa_lead').name).toBe('Test QA Lead');
+  // @spec DATA-EXTRACT-016
+  it('names each account from the made-up staff roster, with distinct first letters and initials and no archived name', async () => {
+    const roster = {
+      'admin@test.local': 'Grant Tollefson',
+      'qas@test.local': 'Leah Brannigan',
+      'qalead@test.local': 'Renee Castellano',
+      'operations@test.local': 'Tasha Whitcomb',
+      'opslead@test.local': 'Owen Hartsell',
+      'director@test.local': 'Joanna Kesterson',
+    };
+    const users = usersOf(committed);
+    expect(Object.fromEntries(users.map((u) => [u.email, u.name]))).toEqual(roster);
+    const names = Object.values(roster);
+    const initials = names.map((n) => n.split(' ').map((w) => w[0]).join(''));
+    expect(new Set(names.map((n) => n[0])).size).toBe(names.length);
+    expect(new Set(initials).size).toBe(names.length);
+    for (const name of names) expect(name).not.toMatch(/^Test /);
+    const sources = ['server/archive/data-v1.103.json', 'server/archive/test-users-v1.103.json', 'docs/reference/application-blueprint.md', 'docs/reference/planned-updates-v1201.md', 'docs/reference/product-overview-hld-lld.md'];
+    const archiveText = (await Promise.all(sources.map((f) => readFile(path.join(REPO_ROOT, f), 'utf8')))).join('\n');
+    for (const word of names.flatMap((n) => n.split(' '))) expect(archiveText, word).not.toContain(word);
   });
 });
 

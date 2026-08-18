@@ -225,7 +225,7 @@
   "users": [
     {
       "email": "qalead@test.local",
-      "name": "Test QA Lead",
+      "name": "Renee Castellano",
       "role": "qa_lead",
       "programCodes": [
         "HAVEN"
@@ -234,7 +234,7 @@
     },
     {
       "email": "qas@test.local",
-      "name": "Test QAS",
+      "name": "Leah Brannigan",
       "role": "qas",
       "programCodes": [
         "HAVEN"
@@ -243,7 +243,7 @@
     },
     {
       "email": "operations@test.local",
-      "name": "Test Operations",
+      "name": "Tasha Whitcomb",
       "role": "ops_personnel",
       "programCodes": [
         "HAVEN"
@@ -252,7 +252,7 @@
     },
     {
       "email": "opslead@test.local",
-      "name": "Test Operational Lead",
+      "name": "Owen Hartsell",
       "role": "ops_lead",
       "programCodes": [
         "HAVEN"
@@ -261,7 +261,7 @@
     },
     {
       "email": "director@test.local",
-      "name": "Test Program Director",
+      "name": "Joanna Kesterson",
       "role": "program_director",
       "programCodes": [
         "HAVEN"
@@ -270,7 +270,7 @@
     },
     {
       "email": "admin@test.local",
-      "name": "Test Administrator",
+      "name": "Grant Tollefson",
       "role": "administrator",
       "programCodes": [],
       "passwordHash": "$2b$10$rU6R8HzEesMnGoIWxF7iD./S5qFX7wyoe3aaqMJkSLVl7XpUibV.i"
