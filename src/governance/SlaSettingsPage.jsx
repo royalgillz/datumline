@@ -221,13 +221,20 @@ function alertItems(config) {
   ];
 }
 
-/** The subject's control: a link to its open item, the role's button, or nothing for a read-only role. */
+/**
+ * The subject's control: a link to its open item named by status and subject, the whole ID beneath
+ * it in the ID font as in the governance lists; the role's button; or nothing for a read-only role.
+ * @spec SLA-SCREEN-006, SLA-SCREEN-051
+ */
 function SubjectControl({ subject, openItem, role, onOpen }) {
   if (openItem) {
     return (
-      <a href={routeFor({ type: 'sla_configuration_request', id: openItem.id })} className="text-sm text-brand underline underline-offset-2 hover:no-underline">
-        {label(GOVERNANCE_STATUS_LABELS, openItem.status)}: <span className="font-mono">{openItem.id}</span>
-      </a>
+      <div className="flex flex-col gap-1">
+        <a href={routeFor({ type: 'sla_configuration_request', id: openItem.id })} className="text-sm text-brand underline underline-offset-2 hover:no-underline">
+          {`${label(GOVERNANCE_STATUS_LABELS, openItem.status)}: ${label(GOVERNANCE_SUBJECT_LABELS, subject)} change`}
+        </a>
+        <span className="whitespace-nowrap font-mono text-small text-muted">{openItem.id}</span>
+      </div>
     );
   }
   if (!role) return null;

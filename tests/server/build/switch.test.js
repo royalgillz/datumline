@@ -87,13 +87,15 @@ describe('npm run dev starts the Groundline app', () => {
 
 describe('the Groundline ports stay', () => {
   // @spec DATA-BUILD-018
-  it('serves the API on 127.0.0.1:3101 and the client on 5174, proxying /api to 3101, and tests against both', () => {
+  it('serves the API on 127.0.0.1:3101 and the client on 5174, proxying /api to 3101, and tests against both', async () => {
     const config = loadConfig({ GL_DATA_PATH: join(REPO_ROOT, '.e2e-store', 'sw', 'data.json') });
     expect(config.host).toBe('127.0.0.1');
     expect(config.port).toBe(3101);
-    const vite = read('vite.web.config.js');
-    expect(vite).toMatch(/port:\s*5174,\s*\n\s*strictPort:\s*true/);
-    expect(vite).toContain('http://127.0.0.1:3101');
+    // The resolved Vite config with no port in the environment (GL_WEB_PORT and GL_PORT only move a scratch run, DATA-BUILD-028).
+    const vite = (await import('../../../vite.web.config.js')).default;
+    expect(vite.server.port).toBe(5174);
+    expect(vite.server.strictPort).toBe(true);
+    expect(vite.server.proxy['/api'].target).toBe('http://127.0.0.1:3101');
     const playwright = read('playwright.config.js');
     expect(playwright).toContain("baseURL: 'http://localhost:5174'");
     expect(playwright).toContain("url: 'http://127.0.0.1:3101/api/health'");

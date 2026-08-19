@@ -206,13 +206,14 @@ describe('the two apps share no data', () => {
   });
 
   // @spec DATA-BUILD-008, DATA-BUILD-002
-  it('uses ports 3101 and 5174, apart from the V1.103 ports 3001 and 5173', () => {
+  it('uses ports 3101 and 5174, apart from the V1.103 ports 3001 and 5173', async () => {
     expect(loadConfig({}).port).toBe(3101);
 
     const groundlineVite = readFileSync(join(REPO_ROOT, 'vite.web.config.js'), 'utf8');
-    expect(groundlineVite).toMatch(/\bport:\s*5174\b/);
-    // The proxy entry is a target string or an options object whose target names 3101 (DATA-BUILD-025 adds an agent).
-    expect(groundlineVite).toMatch(/['"]\/api['"]\s*:\s*(?:\{\s*target:\s*)?['"]http:\/\/(?:127\.0\.0\.1|localhost):3101['"]/);
+    // The resolved config with no port in the environment: GL_WEB_PORT and GL_PORT only move a scratch run (DATA-BUILD-028).
+    const resolved = (await import('../../../vite.web.config.js')).default;
+    expect(resolved.server.port).toBe(5174);
+    expect(resolved.server.proxy['/api'].target).toBe('http://127.0.0.1:3101');
     expect(groundlineVite).not.toMatch(/\b(?:3001|5173)\b/);
     // The V1.103 server and Vite config that used 3001 and 5173 are gone (DATA-BUILD-016).
     expect(existsSync(join(REPO_ROOT, 'server', 'index.cjs'))).toBe(false);

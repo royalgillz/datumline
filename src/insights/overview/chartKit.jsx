@@ -86,6 +86,24 @@ export function shortDate(dateKey) {
 }
 
 /**
+ * How a time chart names its buckets (reporting design, Charts: names each time bucket by its
+ * grain): a week by its Monday ("Week of Sep 14, 2026", tick "Sep 14", column "Week of"), a month
+ * by `formatMonth` ("Sep 2026" everywhere, column "Month").
+ * @spec RPT-CHART-070, RPT-CHART-071
+ */
+export function bucketNames(bucket) {
+  const month = bucket === 'month';
+  return {
+    unit: month ? 'month' : 'week',
+    column: month ? 'Month' : 'Week of',
+    cell: (key) => (month ? formatMonth(key) : formatLocalDate(key)),
+    title: (key) => (month ? formatMonth(key) : `Week of ${formatLocalDate(key)}`),
+    phrase: (key) => (month ? formatMonth(key) : `week of ${formatLocalDate(key)}`),
+    tick: (key) => (month ? formatMonth(key) : shortDate(key)),
+  };
+}
+
+/**
  * The partial buckets of a time series (reporting design, Partial buckets), read from each
  * point's own figure basis through the shared `partialBucket`: `tick(key, text)` adds the
  * asterisk to an axis label, `cell(key, text)` adds the counted days to a data-table group cell,

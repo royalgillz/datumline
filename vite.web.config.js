@@ -14,6 +14,14 @@ const srcDir = path.resolve(repoRoot, 'src');
 const themeModule = path.resolve(srcDir, 'ui/theme.js');
 const pkg = JSON.parse(readFileSync(path.resolve(repoRoot, 'package.json'), 'utf8'));
 
+// The ports from the shell environment (not .env): GL_WEB_PORT for Vite, GL_PORT for the API the
+// proxy targets, the variable the server listens on, so one environment moves both halves of
+// `npm run dev` (data-platform design, Two apps side by side). Off 5174 the dependency cache gets its
+// own folder, so a scratch run never rewrites the cache of a run on 5174.
+// @spec DATA-BUILD-028
+const webPort = Number(process.env.GL_WEB_PORT || 5174);
+const apiPort = Number(process.env.GL_PORT || 3101);
+
 // Reads the build-time constant DARK_THEME_ENABLED from src/ui/theme.js.
 // The file is read as text (not imported) so the config never depends on
 // how theme.js resolves its own imports. Fails closed: a missing file or a
@@ -65,7 +73,7 @@ export default defineConfig({
   publicDir: path.resolve(repoRoot, 'web/public'),
   // Own dependency cache folder, kept from the build-alongside period so the
   // optimized deps of existing checkouts stay valid.
-  cacheDir: path.resolve(repoRoot, 'node_modules/.vite-web'),
+  cacheDir: path.resolve(repoRoot, webPort === 5174 ? 'node_modules/.vite-web' : `node_modules/.vite-web-${webPort}`),
   plugins: [repoSrcEntry(), react(), tailwindcss(), darkThemeGateHtml()],
   resolve: {
     alias: { '@': srcDir },
@@ -74,7 +82,7 @@ export default defineConfig({
     __APP_VERSION__: JSON.stringify(pkg.version),
   },
   server: {
-    port: 5174,
+    port: webPort,
     strictPort: true,
     proxy: {
       // A keep-alive agent: without one Vite's proxy asks the API server to
@@ -84,7 +92,7 @@ export default defineConfig({
       // An idle connection closes after 4 s, before the API server's 5 s
       // keep-alive timeout, so no request is sent on a closing connection.
       // @spec DATA-BUILD-026
-      '/api': { target: 'http://127.0.0.1:3101', agent: new http.Agent({ keepAlive: true, timeout: 4000 }) },
+      '/api': { target: `http://127.0.0.1:${apiPort}`, agent: new http.Agent({ keepAlive: true, timeout: 4000 }) },
     },
   },
   preview: {

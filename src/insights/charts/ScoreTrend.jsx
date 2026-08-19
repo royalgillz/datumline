@@ -1,16 +1,16 @@
 // The score trend (reporting design, Charts: the chart table row "Score
-// trend"; Run-chart signals): weekly quality.avg_score on a 0 to 100 axis,
-// empty weeks as gaps, n in the tooltip. One program adds the dashed band
+// trend"; Run-chart signals): quality.avg_score per week or month bucket on
+// a 0 to 100 axis, each bucket named by its grain (bucketNames), empty
+// buckets as gaps, n in the tooltip. One program adds the dashed band
 // thresholds of each bucket's counted versions, stepped where they change,
 // and on the Overview the median line, shift brackets and the signal note;
 // two to four programs draw one directly labelled line each; more than four
-// become small multiples (ChartFrame). Every point drills to its week.
+// become small multiples (ChartFrame). Every point drills to its bucket.
 import { CartesianGrid, Line, LineChart, Tooltip, XAxis, YAxis, usePlotArea, useXAxisScale, useYAxisScale } from 'recharts';
 
 import { ChartArea, ChartFrame, END_LABEL_PAD, LineEndLabel } from '../../ui/charts/ChartFrame.jsx';
-import { formatLocalDate } from '../../ui/format.js';
 import { CLASSIFICATION_LABELS, label } from '../../ui/labels.js';
-import { AXIS, ChartError, CURSOR, drillCell, DrillMark, drillQuery, figureText, isLonePoint, LoneMarker, nameOf, PartialCaption, partialMarks, plural, shortDate, useAxisFit, useDrill } from '../overview/chartKit.jsx';
+import { AXIS, bucketNames, ChartError, CURSOR, drillCell, DrillMark, drillQuery, figureText, isLonePoint, LoneMarker, nameOf, PartialCaption, partialMarks, plural, useAxisFit, useDrill } from '../overview/chartKit.jsx';
 
 const Y_DOMAIN = Object.freeze([0, 100]);
 const Y_TICKS = Object.freeze([0, 25, 50, 75, 100]);
@@ -28,14 +28,14 @@ const SERIES_FILLS = Object.freeze(['var(--viz-cat-1)', 'var(--viz-cat-2)', 'var
 const hasValue = (v) => typeof v === 'number' && Number.isFinite(v);
 const seriesLabel = (series, key) => series?.find((s) => s.key === key)?.label ?? (key === 'value' ? 'Average score' : key);
 
-/** Recharts tooltip content: the week, then each series' figure with its n. */
-// @spec RPT-CHART-014
-export function ScoreTrendTooltip({ active, label: bucketKey, payload, series }) {
+/** Recharts tooltip content: the bucket's name (week or month), then each series' figure with its n. */
+// @spec RPT-CHART-014, RPT-CHART-070, RPT-CHART-071
+export function ScoreTrendTooltip({ active, label: bucketKey, payload, series, bucket }) {
   if (!active || !payload?.length) return null;
   const row = payload[0]?.payload ?? {};
   return (
     <div className="rounded-md border border-border-control bg-surface px-3 py-2 text-small">
-      <p className="font-medium">{`Week of ${formatLocalDate(row.key ?? bucketKey)}`}</p>
+      <p className="font-medium">{bucketNames(bucket).title(row.key ?? bucketKey)}</p>
       {payload.map((item) => {
         const figure = row.figures?.[item.dataKey];
         return <p key={item.dataKey} className="tabular-nums">{`${seriesLabel(series, item.dataKey)}: ${figure?.display ?? 'No data'}`}</p>;
@@ -129,16 +129,16 @@ function EndLabels({ rows, series }) {
 }
 
 /** One series' point: a drillable dot, hollow for a small sample. */
-/** A week's point as a drillable mark: a click opens that week's figure. */
+/** A bucket's point as a drillable mark: a click opens that week's or month's figure. */
 // @spec RPT-PERIOD-036
 // A lone point (no neighbour with a value) is the larger ringed marker (RPT-CHART-049).
-function pointDot(seriesKey, stroke, scope, onDrill, rows) {
+function pointDot(seriesKey, stroke, scope, onDrill, rows, names) {
   const values = (rows ?? []).map((row) => row[seriesKey]);
   return function ScorePoint({ cx, cy, payload, index }) {
     if (!hasValue(cx) || !hasValue(cy) || !hasValue(payload?.[seriesKey])) return <g key={`gap-${index}`} />;
     const figure = payload.figures?.[seriesKey];
     return (
-      <DrillMark key={`${seriesKey}-${payload.key}`} query={drillQuery(figure, scope)} onDrill={onDrill} title={`Week of ${formatLocalDate(payload.key)}: ${figure?.display ?? ''}`}>
+      <DrillMark key={`${seriesKey}-${payload.key}`} query={drillQuery(figure, scope)} onDrill={onDrill} title={`${names.title(payload.key)}: ${figure?.display ?? ''}`}>
         {isLonePoint(values, index) && !figure?.smallSample ? <LoneMarker cx={cx} cy={cy} fill={stroke} /> : <circle cx={cx} cy={cy} r={figure?.smallSample ? 3.5 : 3} fill={figure?.smallSample ? 'var(--surface)' : stroke} stroke={stroke} strokeWidth={1.5} />}
       </DrillMark>
     );
@@ -150,7 +150,7 @@ function pointDot(seriesKey, stroke, scope, onDrill, rows) {
  * @spec RPT-CHART-003, RPT-CHART-004, RPT-CHART-005, RPT-CHART-006, RPT-CHART-011, RPT-CHART-012, RPT-CHART-013, RPT-CHART-014, RPT-CHART-015, RPT-CHART-016
  * @spec RPT-CHART-028, RPT-CHART-029, RPT-CHART-030, RPT-CHART-045
  * @spec RPT-SIGNAL-007, RPT-SIGNAL-008, RPT-SIGNAL-009, RPT-SIGNAL-010, RPT-SIGNAL-011, RPT-SIGNAL-006, DATA-BUILD-021
- * @spec RPT-CHART-047, RPT-CHART-048, RPT-CHART-049, UI-DS-CHART-043, UI-DS-CHART-044
+ * @spec RPT-CHART-047, RPT-CHART-048, RPT-CHART-049, UI-DS-CHART-043, UI-DS-CHART-044, RPT-CHART-070, RPT-CHART-071
  */
 export function ScoreTrend({ chart, onRetry, headingLevel = 2 }) {
   const onDrill = useDrill();
@@ -158,6 +158,7 @@ export function ScoreTrend({ chart, onRetry, headingLevel = 2 }) {
   const rows = chart?.rows ?? [];
   const series = chart?.series ?? [{ key: 'value', label: 'Average score' }];
   const bucket = chart?.bucket ?? 'week';
+  const names = bucketNames(bucket);
   const single = series.length === 1;
   const classes = single ? THRESHOLD_CLASSES.filter((c) => rows.some((row) => hasValue(row.thresholds?.[c]))) : [];
   // Partial first and last weeks, read from each week's first drawn figure basis.
@@ -165,7 +166,7 @@ export function ScoreTrend({ chart, onRetry, headingLevel = 2 }) {
   // Axes and the right margin sized from the live widths of their labels (UI-DS Label fitting): end labels sit 14 px out beside a point at the edge.
   const fit = useAxisFit({
     keys: rows.map((row) => row.key),
-    tickOf: (key) => marks.tick(key, shortDate(key)),
+    tickOf: (key) => marks.tick(key, names.tick(key)),
     yLabels: Y_TICKS.map((v) => `${v}%`),
     yMin: 40,
     rightLabels: series.length > 1 ? series.map((s) => s.label) : classes.map((c) => label(CLASSIFICATION_LABELS, c)),
@@ -178,17 +179,17 @@ export function ScoreTrend({ chart, onRetry, headingLevel = 2 }) {
   const pointCount = chart?.pointCount ?? 0;
   const fillOf = (key) => SERIES_FILLS[Math.max(0, series.findIndex((s) => s.key === key)) % SERIES_FILLS.length];
   // A small-multiple panel keeps 16 px on the right, or half its last time label.
-  const panelRight = Math.max(16, rows.length ? Math.ceil(fit.widthOf(marks.tick(rows.at(-1).key, shortDate(rows.at(-1).key))) / 2) + 2 : 0);
+  const panelRight = Math.max(16, rows.length ? Math.ceil(fit.widthOf(marks.tick(rows.at(-1).key, names.tick(rows.at(-1).key))) / 2) + 2 : 0);
 
   const table = {
-    caption: `${name}: average score per week`,
+    caption: `${name}: average score per ${names.unit}`,
     columns: [
-      { key: 'week', label: 'Week of' },
+      { key: 'week', label: names.column },
       ...series.map((s) => ({ key: `series-${s.key}`, label: s.label })),
       ...classes.map((c) => ({ key: `band-${c}`, label: `${label(CLASSIFICATION_LABELS, c)} from` })),
     ],
     rows: rows.map((row) => ({
-      week: marks.cell(row.key, formatLocalDate(row.key)),
+      week: marks.cell(row.key, names.cell(row.key)),
       ...Object.fromEntries(series.map((s) => [`series-${s.key}`, drillCell(figureText(row.figures?.[s.key]), drillQuery(row.figures?.[s.key], scope))])),
       ...Object.fromEntries(classes.map((c) => [`band-${c}`, hasValue(row.thresholds?.[c]) ? String(row.thresholds[c]) : ''])),
     })),
@@ -200,9 +201,9 @@ export function ScoreTrend({ chart, onRetry, headingLevel = 2 }) {
       <ChartArea height={panel ? 160 : 260}>
         <LineChart data={rows} margin={{ top: 28, right: panel ? panelRight : fit.right, bottom: 0, left: 0 }}>
           <CartesianGrid vertical={false} stroke="var(--viz-grid)" />
-          <XAxis dataKey="key" {...AXIS} tickFormatter={(key) => marks.tick(key, shortDate(key))} {...(!panel && fit.ticks ? { ticks: fit.ticks, interval: 0 } : { interval: 'preserveStartEnd' })} />
+          <XAxis dataKey="key" {...AXIS} tickFormatter={(key) => marks.tick(key, names.tick(key))} {...(!panel && fit.ticks ? { ticks: fit.ticks, interval: 0 } : { interval: 'preserveStartEnd' })} />
           <YAxis domain={Y_DOMAIN} ticks={Y_TICKS} tickFormatter={(v) => `${v}%`} {...AXIS} width={fit.yWidth} />
-          <Tooltip content={<ScoreTrendTooltip series={series} />} cursor={CURSOR} isAnimationActive={false} />
+          <Tooltip content={<ScoreTrendTooltip series={series} bucket={bucket} />} cursor={CURSOR} isAnimationActive={false} />
           {!panel && classes.length > 0 ? <BandSteps rows={rows} classes={classes} /> : null}
           {!panel && chart?.signals ? <Signals signals={chart.signals} bucket={bucket} /> : null}
           {shown.map((s) => (
@@ -212,7 +213,7 @@ export function ScoreTrend({ chart, onRetry, headingLevel = 2 }) {
               type="linear"
               stroke={fillOf(s.key)}
               strokeWidth={2}
-              dot={pointDot(s.key, fillOf(s.key), scope, onDrill, rows)}
+              dot={pointDot(s.key, fillOf(s.key), scope, onDrill, rows, names)}
               activeDot={false}
               isAnimationActive={false}
             />

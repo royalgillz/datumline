@@ -2,7 +2,7 @@
 // Groundline build setup: vite.web.config.js, the dark-theme gate transform,
 // package scripts and pinned versions, vitest.config.js and
 // playwright.config.js.
-import { describe, it, expect, beforeAll } from 'vitest';
+import { describe, it, expect, beforeAll, vi } from 'vitest';
 import http from 'node:http';
 import path from 'node:path';
 import { readdirSync } from 'node:fs';
@@ -85,6 +85,25 @@ describe('vite.web.config.js', () => {
     expect(webConfig.server.strictPort).toBe(true);
     const proxy = webConfig.server.proxy['/api'];
     expect(typeof proxy === 'string' ? proxy : proxy.target).toBe('http://127.0.0.1:3101');
+  });
+
+  // @spec DATA-BUILD-028
+  it('serves on GL_WEB_PORT and proxies to GL_PORT from the environment, keeping its own dependency cache off port 5174', async () => {
+    expect(abs(webConfig.cacheDir)).toBe(repoPath('node_modules/.vite-web'));
+    vi.stubEnv('GL_WEB_PORT', '5262');
+    vi.stubEnv('GL_PORT', '3262');
+    try {
+      vi.resetModules();
+      const scratch = await resolveConfig(await import('../../../vite.web.config.js'));
+      expect(scratch.server.port).toBe(5262);
+      expect(scratch.server.strictPort).toBe(true);
+      expect(scratch.server.proxy['/api'].target).toBe('http://127.0.0.1:3262');
+      expect(scratch.server.proxy['/api'].agent).toBeInstanceOf(http.Agent);
+      expect(abs(scratch.cacheDir)).toBe(repoPath('node_modules/.vite-web-5262'));
+    } finally {
+      vi.unstubAllEnvs();
+      vi.resetModules();
+    }
   });
 
   // @spec DATA-BUILD-025

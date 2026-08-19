@@ -9,20 +9,19 @@
 //      and every package it starts (concurrently, Vite and the plugins of
 //      vite.web.config.js, the server's Express and the React client) is
 //      declared with an exact version and installed.
-//   2. The smoke run, opt-in because it takes the fixed ports 3101 and 5174:
-//      it seeds a master-only scratch store in a temporary folder, starts the
-//      unchanged `npm run dev` with GL_DATA_PATH on that store and a
-//      throwaway GL_SESSION_SECRET (values in the environment win over .env),
-//      waits for both ports, loads the sign-in page HTML, checks that Vite
+//   2. The smoke run, in every Vitest run, on the scratch ports 3190 (API) and
+//      5190 (Vite), so it never meets a developer's app or a Playwright run on
+//      3101 and 5174: it seeds a master-only scratch store in a temporary
+//      folder, starts the unchanged `npm run dev` with GL_PORT and GL_WEB_PORT
+//      naming the scratch ports (the server and vite.web.config.js read them,
+//      DATA-BUILD-028), GL_ALLOWED_ORIGINS the scratch Vite origin,
+//      GL_DATA_PATH on that store and a throwaway GL_SESSION_SECRET (values in
+//      the environment win over .env), waits for both ports, loads the sign-in page HTML, checks that Vite
 //      serves its module entry and every module the entry imports, reads
 //      GET /api/health through the Vite proxy, then stops the app and checks
 //      that the developer's own store, if there is one, was not touched.
-//      Run it with every dependency or script change to package.json:
-//
-//        GL_SMOKE_DEV=1 npx vitest run tests/server/build/dev-smoke.test.js
-//
-//      Stop any running Groundline app or Playwright run first; the run
-//      refuses to start while port 3101 or 5174 answers.
+//      Alone: npx vitest run tests/server/build/dev-smoke.test.js
+//      The run refuses to start, naming the port, while 3190 or 5190 answers.
 //
 // Contracts assumed (one place each):
 //   - Vite answers a module it cannot transform, or one whose import cannot be
@@ -42,9 +41,8 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 
 const REPO_ROOT = fileURLToPath(new URL('../../../', import.meta.url));
-const SMOKE_ENABLED = process.env.GL_SMOKE_DEV === '1';
-const API_PORT = 3101;
-const CLIENT_PORT = 5174;
+const API_PORT = 3190;
+const CLIENT_PORT = 5190;
 const HOSTS = ['127.0.0.1', 'localhost', '[::1]'];
 const START_LIMIT_MS = 120000;
 
@@ -124,9 +122,18 @@ function captureOutput(child) {
   return output;
 }
 
-/** A person's shell environment plus the scratch store and a throwaway secret. */
+/** A person's shell environment plus the scratch ports, the scratch store and a throwaway secret. */
 function devEnv(dataPath) {
-  const env = { ...process.env, BROWSER: 'none', FORCE_COLOR: '0', GL_DATA_PATH: dataPath, GL_SESSION_SECRET: randomBytes(48).toString('base64url') };
+  const env = {
+    ...process.env,
+    BROWSER: 'none',
+    FORCE_COLOR: '0',
+    GL_PORT: String(API_PORT),
+    GL_WEB_PORT: String(CLIENT_PORT),
+    GL_ALLOWED_ORIGINS: `http://localhost:${CLIENT_PORT}`,
+    GL_DATA_PATH: dataPath,
+    GL_SESSION_SECRET: randomBytes(48).toString('base64url'),
+  };
   for (const key of Object.keys(env)) if (key === 'NODE_ENV' || key === 'TEST' || key.startsWith('VITEST')) delete env[key];
   return env;
 }
@@ -185,14 +192,14 @@ describe('package.json keeps npm run dev working', () => {
   });
 });
 
-describe.runIf(SMOKE_ENABLED)('npm run dev smoke run', () => {
-  // @spec DATA-BUILD-007
+describe('npm run dev smoke run', () => {
+  // @spec DATA-BUILD-007, DATA-BUILD-028
   it(
-    'starts the Groundline app on ports 3101 and 5174 over a scratch store and loads its sign-in page',
+    'starts the Groundline app on the scratch ports 3190 and 5190 over a scratch store and loads its sign-in page',
     async () => {
       for (const port of [API_PORT, CLIENT_PORT]) {
         const busy = await fetchOnAnyHost(port, '/', { timeoutMs: 1000 });
-        if (busy) throw new Error(`Port ${port} is already in use. Stop the running Groundline app or Playwright run, then run the smoke check again.`);
+        if (busy) throw new Error(`Port ${port} is already in use. Stop whatever answers there (another dev smoke run?), then run the smoke check again.`);
       }
       const ownStore = join(REPO_ROOT, 'server', 'store', 'data.json');
       const ownStoreBefore = sha256OfFile(ownStore);
@@ -229,7 +236,7 @@ describe.runIf(SMOKE_ENABLED)('npm run dev smoke run', () => {
         }
         expect(broken).toEqual([]);
 
-        // The sign-in page calls /api on its own origin; Vite proxies it to 3101.
+        // The sign-in page calls /api on its own origin; Vite proxies it to the scratch API port.
         const proxied = await fetchOnAnyHost(CLIENT_PORT, '/api/health');
         expect(proxied?.status).toBe(200);
         expect(JSON.parse(proxied.text).status).toBe(JSON.parse(health.text).status);

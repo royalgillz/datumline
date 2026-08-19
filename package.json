@@ -1,7 +1,7 @@
 {
-  "name": "carenetwork-qa-local-test",
+  "name": "groundline",
   "private": true,
-  "version": "1.103.0-local",
+  "version": "0.1.0",
   "type": "module",
   "engines": {
     "node": ">=24.16.0"
@@ -29,7 +29,6 @@
     "cmdk": "1.1.1",
     "express": "5.2.1",
     "express-session": "1.19.0",
-    "framer-motion": "14.0.0",
     "lucide-react": "1.53.0",
     "radix-ui": "1.7.0",
     "react": "19.3.0",

@@ -3,6 +3,7 @@
 // tokens import and @theme inline mappings. Compiled with the same Tailwind
 // compiler and scanner that @tailwindcss/vite uses, with web/ as the Vite root.
 import { describe, it, expect, beforeAll } from 'vitest';
+import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { compile } from '@tailwindcss/node';
 import { Scanner } from '@tailwindcss/oxide';
@@ -44,6 +45,14 @@ describe('index.css directives', () => {
   // @spec UI-DS-BUILD-008
   it('excludes server/ from Tailwind sources with @source not "../../server"', () => {
     expect(css).toMatch(/@source\s+not\s+["']\.\.\/\.\.\/server["']\s*;/);
+  });
+
+  // @spec UI-DS-BUILD-024
+  it('names only paths that exist in its @source and @source not directives', () => {
+    const named = [...css.matchAll(/@source\s+(?:not\s+)?["']([^"']+)["']\s*;/g)].map((m) => m[1]);
+    expect(named.length).toBeGreaterThan(0);
+    const missing = named.filter((p) => !existsSync(path.resolve(path.dirname(repoPath(INDEX_CSS)), p)));
+    expect(missing).toEqual([]);
   });
 
   // @spec UI-DS-BUILD-009, UI-DS-TOKEN-006, UI-DS-TOKEN-010, UI-DS-TOKEN-051

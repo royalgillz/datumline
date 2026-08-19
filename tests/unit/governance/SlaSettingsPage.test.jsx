@@ -396,6 +396,29 @@ describe('SLA settings: Edit, Request change and the open item', () => {
 
     expect(mainButtons(REQUEST_CHANGE)).toHaveLength(2);
   });
+
+  // @spec SLA-SCREEN-051
+  it.each([
+    ['program_director', 'pending_approval', 'calendar', 'Pending approval: Business calendar change'],
+    ['qa_lead', 'scheduled', 'sla_config', 'Scheduled: Allowances and alerts change'],
+  ])('as %s, names the open %s %s item by status and subject with its whole ID beneath in the ID font', async (role, status, subject, text) => {
+    const item = requestRecord(status, { subject });
+    await open({ role, requests: [item] });
+
+    const [link] = openItemLinks();
+    expect(squash(link.textContent)).toBe(squash(text));
+    expect(link.textContent).not.toContain(item.id);
+    const id = [...link.parentElement.querySelectorAll('span')].find((span) => span.textContent === item.id);
+    expect(id, 'the whole ID beneath the link').toBeTruthy();
+    expect(link.contains(id)).toBe(false);
+    // Beneath: the ID comes after the link in a column, not beside it in a row.
+    expect(link.compareDocumentPosition(id) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(id.parentElement).toBe(link.parentElement);
+    expect(link.parentElement.className).toMatch(/\bflex-col\b/);
+    expect(id.className).toMatch(/\bfont-mono\b/);
+    expect(id.className).toMatch(/\bwhitespace-nowrap\b/);
+    expect(id.className).toMatch(/\btext-muted\b/);
+  });
 });
 
 describe('SLA settings: history, the read-only lists and the program choice', () => {

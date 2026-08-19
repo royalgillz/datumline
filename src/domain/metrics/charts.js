@@ -291,7 +291,7 @@ function scoreTrend(request, snapshot, actor, at) {
   const signals = request?.page === 'overview' && oneSeries ? runChartSignals(rows.map((row) => ({ key: row.key, value: row.value })), SIGNAL_OPTIONS) : null;
   let signalNote = null;
   if (request?.page === 'overview' && !oneSeries) signalNote = 'Select one program to see run-chart signals';
-  else if (signals?.status === 'insufficient_points') signalNote = `Signals need ${SIGNAL_OPTIONS.minPoints} or more weeks of data`;
+  else if (signals?.status === 'insufficient_points') signalNote = `Signals need ${SIGNAL_OPTIONS.minPoints} or more ${base.bucket}s of data`;
 
   const points = rows.flatMap((row) => series.map((s) => row.figures[s.key]));
   // No takeaway while the comparison is suppressed, the figure is null or every point is a small sample (RPT-CHART-005).
