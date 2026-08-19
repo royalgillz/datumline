@@ -136,3 +136,20 @@ export async function releaseLock(lockPath, { fs = nodeFs } = {}) {
     if (error?.code !== 'ENOENT') throw error;
   }
 }
+
+/**
+ * The release used by the store scripts and iam:admin: when the script has already failed, a release
+ * failure is logged as one line and the original error keeps propagating;
+ * after success, the release failure rejects.
+ * @param {string} lockPath
+ * @param {{ failed: boolean, log: Function, fs?: object }} options
+ */
+// @spec DATA-LOCK-008
+export async function releaseLockAfter(lockPath, { failed, log, fs = nodeFs }) {
+  try {
+    await releaseLock(lockPath, { fs });
+  } catch (releaseError) {
+    if (!failed) throw releaseError;
+    log(`Also could not remove the store lock ${lockPath} (${releaseError?.message ?? releaseError}).`);
+  }
+}

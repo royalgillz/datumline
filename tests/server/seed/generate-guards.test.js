@@ -5,7 +5,8 @@
 // file before replacing it with --force, and takes the store lockfile for
 // the whole run, so a live server's lock refuses it with the operator
 // message and nothing is written. The lock is held while the generator's
-// final validation runs and released afterwards.
+// final validation runs and released afterwards; a failed release after a
+// failed run is one more log line and never replaces the run's own error.
 //
 // Module contracts this file relies on: runSeed and seedProbeComponent in
 // tests/helpers/server/seed-runner.js (generate's `components` seam is the
@@ -21,6 +22,7 @@ import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { masterSeed, runSeed, seedComponents, seedProbeComponent, SEED_HOOK_TIMEOUT_MS, SEED_TEST_TIMEOUT_MS } from '../../helpers/server/seed-runner.js';
+import { createFaultyFs } from '../../helpers/server/faulty-fs.js';
 import { listBackups, makeTempStoreDir, snapshotDir, writeLockFile, writeStoreFile } from '../../helpers/server/temp-store.js';
 
 const LOCK_STARTED_ISO = '2026-10-10T09:00:00.000Z';
@@ -112,6 +114,44 @@ describe('the store lockfile', () => {
     expect(seen.lock.host).toBe(hostname());
     expect(typeof seen.lock.startedAtIso).toBe('string');
     expect(existsSync(lockPath)).toBe(false);
+    expect(existsSync(join(dir, 'data.json'))).toBe(true);
+  }, SEED_TEST_TIMEOUT_MS);
+
+  // @spec DATA-LOCK-008
+  it('a failed lock removal after a failed run keeps the original error and prints the lock failure as one more line', async () => {
+    const { dir, lockPath } = await freshDir();
+    const fs = createFaultyFs({ fail: { unlink: { code: 'EPERM', match: (path) => String(path) === lockPath } } });
+    const lines = [];
+
+    let error = null;
+    try {
+      await runSeed({ masterOnly: true, dir, fs, buildPlan: () => null, log: (line) => lines.push(String(line)) });
+    } catch (caught) {
+      error = caught;
+    }
+
+    expect(error).toBeInstanceOf(Error);
+    expect(error.message).toBe('buildPlan did not return a list of steps.');
+    const lockLines = lines.filter((line) => line.includes(lockPath));
+    expect(lockLines).toHaveLength(1);
+    expect(lockLines[0]).toContain('EPERM');
+  }, SEED_TEST_TIMEOUT_MS);
+
+  // @spec DATA-LOCK-008
+  it('a failed lock removal after a successful run fails the run with the lock failure', async () => {
+    const { dir, lockPath } = await freshDir();
+    const fs = createFaultyFs({ fail: { unlink: { code: 'EPERM', match: (path) => String(path) === lockPath } } });
+
+    let error = null;
+    try {
+      await runSeed({ masterOnly: true, dir, fs, log: () => {} });
+    } catch (caught) {
+      error = caught;
+    }
+
+    expect(error).toBeInstanceOf(Error);
+    expect(error.code).toBe('EPERM');
+    expect(error.message).toContain(lockPath);
     expect(existsSync(join(dir, 'data.json'))).toBe(true);
   }, SEED_TEST_TIMEOUT_MS);
 });

@@ -5,21 +5,18 @@
 // makeSeedArchiveTree() builds a fresh repository-shaped tree under a
 // temporary directory (makeTempStoreDir from temp-store.js):
 //
-//   <root>/server/data.json              copy of the V1.103 store
-//   <root>/server/test-users.json        copy of the V1.103 test accounts
-//   <root>/server/archive/               empty unless a test writes an archive
+//   <root>/server/archive/               byte copies of the tracked archive files
 //   <root>/scripts/seed/                 where extract writes haven-config.json
 //
-// The real server/data.json and server/test-users.json are only read, and
-// nothing under the real server/archive/ or scripts/seed/ is ever written:
-// extract runs against the temporary tree through tree.extractOptions.
-// snapshotRealSeedPaths() lets a test prove that.
+// The real archive files are only read, and nothing under the real
+// server/archive/ or scripts/seed/ is ever written: extract runs against the
+// temporary tree through tree.extractOptions. snapshotRealSeedPaths() lets a
+// test prove that.
 //
-// extract's options follow the export contract of scripts/seed/extract.mjs
-// (slice 2 decision F2): `extract({ v103DataPath, v103UsersPath, archiveDir,
-// out, fs })`, resolving to `{ archiveCreated, config }`. The tree passes the
-// paths of its own copies, its archive folder and its haven-config.json, so
-// extract resolves nothing under the real repository root.
+// extract's options follow the export contract of scripts/seed/extract.mjs:
+// `extract({ archiveDir, out, fs })`, resolving to `{ config }`. The tree
+// passes its own archive folder and its haven-config.json, so extract
+// resolves nothing under the real repository root.
 //
 // The haven-config.json readers below (programOf, weightsByCode, bandsByKey,
 // slaOf, ...) accept the field names of the owning designs: MDATA's create
@@ -59,9 +56,9 @@ function findRepoRoot(start) {
 }
 
 /**
- * The V1.103 source files the temporary tree copies (read only, never
- * written): the archive files, byte copies of server/data.json and
- * server/test-users.json, which the switch deleted (DATA-BUILD-016, 019).
+ * The tracked archive files the temporary tree copies (read only, never
+ * written): byte copies of the V1.103 store and test accounts, which the
+ * switch deleted (DATA-BUILD-016, 019).
  */
 export const REAL_SOURCES = Object.freeze({
   dataPath: path.join(REPO_ROOT, 'server', 'archive', 'data-v1.103.json'),
@@ -70,10 +67,10 @@ export const REAL_SOURCES = Object.freeze({
 
 /**
  * Builds the temporary repository-shaped tree.
- * @param {{ archiveDir?: boolean }} [options] archiveDir false leaves
- *   <root>/server/archive/ uncreated, to show extract creates it.
+ * @param {{ archive?: boolean }} [options] archive false leaves
+ *   <root>/server/archive/ uncreated, to show extract refuses a missing archive.
  */
-export async function makeSeedArchiveTree({ archiveDir = true } = {}) {
+export async function makeSeedArchiveTree({ archive: withArchive = true } = {}) {
   const temp = await makeTempStoreDir({ prefix: 'groundline-seed-extract-' });
   const root = temp.dir;
   const serverDir = path.join(root, 'server');
@@ -81,20 +78,16 @@ export async function makeSeedArchiveTree({ archiveDir = true } = {}) {
   const seedDir = path.join(root, 'scripts', 'seed');
   await mkdir(serverDir, { recursive: true });
   await mkdir(seedDir, { recursive: true });
-  if (archiveDir) await mkdir(archiveDirPath, { recursive: true });
-
-  const sources = {
-    dataPath: path.join(serverDir, 'data.json'),
-    usersPath: path.join(serverDir, 'test-users.json'),
-  };
-  await writeFile(sources.dataPath, await readFile(REAL_SOURCES.dataPath));
-  await writeFile(sources.usersPath, await readFile(REAL_SOURCES.usersPath));
-
   const archive = {
     dir: archiveDirPath,
     dataPath: path.join(archiveDirPath, ARCHIVE_DATA_NAME),
     usersPath: path.join(archiveDirPath, ARCHIVE_USERS_NAME),
   };
+  if (withArchive) {
+    await mkdir(archiveDirPath, { recursive: true });
+    await writeFile(archive.dataPath, await readFile(REAL_SOURCES.dataPath));
+    await writeFile(archive.usersPath, await readFile(REAL_SOURCES.usersPath));
+  }
 
   async function cleanup() {
     await makeTreeWritable(root);
@@ -105,12 +98,9 @@ export async function makeSeedArchiveTree({ archiveDir = true } = {}) {
     root,
     serverDir,
     seedDir,
-    sources,
     archive,
     configPath: path.join(seedDir, 'haven-config.json'),
     extractOptions: {
-      v103DataPath: sources.dataPath,
-      v103UsersPath: sources.usersPath,
       archiveDir: archive.dir,
       out: path.join(seedDir, 'haven-config.json'),
     },
@@ -139,15 +129,16 @@ async function makeTreeWritable(dir) {
 }
 
 /**
- * Writes a pre-existing archive into the tree. `data` and `users` are each a
- * Buffer or string written as given, or a function receiving the parsed
- * source copy and returning the object to write (2-space JSON).
+ * Writes the tree's archive. `data` and `users` are each a Buffer or string
+ * written as given, or a function receiving the parsed tracked archive file
+ * and returning the object to write (2-space JSON); an absent one is the
+ * tracked archive file's bytes.
  * @returns {Promise<{ dataBytes: Buffer, usersBytes: Buffer }>}
  */
 export async function writeArchive(tree, { data, users } = {}) {
   await mkdir(tree.archive.dir, { recursive: true });
-  const dataBytes = await archiveBytes(tree.sources.dataPath, data);
-  const usersBytes = await archiveBytes(tree.sources.usersPath, users);
+  const dataBytes = await archiveBytes(REAL_SOURCES.dataPath, data);
+  const usersBytes = await archiveBytes(REAL_SOURCES.usersPath, users);
   await writeFile(tree.archive.dataPath, dataBytes);
   await writeFile(tree.archive.usersPath, usersBytes);
   return { dataBytes, usersBytes };
@@ -181,15 +172,15 @@ export async function readJson(file) {
   return JSON.parse(await readFile(file, 'utf8'));
 }
 
-/** The parsed copy of the V1.103 store and test accounts inside the tree. */
-export async function readSourceCopies(tree) {
-  return { data: await readJson(tree.sources.dataPath), users: await readJson(tree.sources.usersPath) };
+/** The parsed tracked archive: the V1.103 store and test accounts as archived. */
+export async function readSourceCopies() {
+  return { data: await readJson(REAL_SOURCES.dataPath), users: await readJson(REAL_SOURCES.usersPath) };
 }
 
 /**
  * A comparable picture of the real server/archive/ and scripts/seed/ (file
- * names with size and mtime) plus the real V1.103 files' mtimes, so a test
- * can show extract never touched them.
+ * names with size and mtime) plus the tracked archive files' sizes and
+ * mtimes, so a test can show extract never touched them.
  */
 export async function snapshotRealSeedPaths() {
   const out = {};

@@ -304,6 +304,46 @@ describe('the store lock', () => {
     },
     SEED_TEST_TIMEOUT_MS,
   );
+
+  /** An fs whose removal of the lockfile fails with EPERM. */
+  function lockRemovalFails(prepared) {
+    return createFaultyFs({ fail: { unlink: { code: 'EPERM', match: (path) => String(path) === prepared.lockPath } } });
+  }
+
+  // @spec DATA-LOCK-008
+  it(
+    'a failed lock removal after a refusal keeps the refusal and prints the lock failure as one more line',
+    async () => {
+      const prepared = await prepareStore();
+
+      const result = await run(prepared, ['--email', QAS_EMAIL], { fs: lockRemovalFails(prepared) });
+
+      expect(result.exitCode).not.toBe(0);
+      expect(result.lines.join('\n')).toContain('--promote');
+      const lockLines = result.lines.filter((line) => line.includes(prepared.lockPath));
+      expect(lockLines).toHaveLength(1);
+      expect(lockLines[0]).toContain('EPERM');
+    },
+    SEED_TEST_TIMEOUT_MS,
+  );
+
+  // @spec DATA-LOCK-008
+  it(
+    'a failed lock removal after success fails the command, printing the lock failure after the link',
+    async () => {
+      const prepared = await prepareStore();
+
+      const result = await run(prepared, ['--email', ADMIN_EMAIL], { fs: lockRemovalFails(prepared) });
+
+      expect(result.exitCode).not.toBe(0);
+      linkOf(result);
+      const last = result.lines.at(-1);
+      expect(last).toContain(prepared.lockPath);
+      expect(last).toContain('EPERM');
+      expect((await readAfter(prepared)).lock).not.toBeNull();
+    },
+    SEED_TEST_TIMEOUT_MS,
+  );
 });
 
 // ---------------------------------------------------------------------------

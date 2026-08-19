@@ -204,6 +204,41 @@ describe('the store lock', () => {
     T,
   );
 
+  // @spec DATA-LOCK-008
+  it(
+    'a failed lock removal after a failure keeps the original error and prints the lock failure as one more line',
+    async () => {
+      const prepared = await prepareAt(1);
+      const fs = createFaultyFs({ fail: { unlink: { code: 'EPERM', match: (path) => String(path) === prepared.lockPath } } });
+      const broken = [{ ...oneStep()[0], toVersion: 3 }];
+      const { promise, lines } = run(prepared, { apply: true, steps: broken, baselineVersion: 1, fs });
+      const error = await rejectionOf(promise);
+
+      expect(error).toBeInstanceOf(Error);
+      expect(error.message).toContain('The migration registry is broken');
+      expect(error.message).not.toContain('EPERM');
+      const lockLines = lines.filter((line) => line.includes(prepared.lockPath));
+      expect(lockLines).toHaveLength(1);
+      expect(lockLines[0]).toContain('EPERM');
+    },
+    T,
+  );
+
+  // @spec DATA-LOCK-008
+  it(
+    'a failed lock removal after a successful run fails the command with the lock failure',
+    async () => {
+      const prepared = await prepareAt(1);
+      const fs = createFaultyFs({ fail: { unlink: { code: 'EPERM', match: (path) => String(path) === prepared.lockPath } } });
+      const error = await rejectionOf(run(prepared, { steps: oneStep(), baselineVersion: 1, fs }).promise);
+
+      expect(error).toBeInstanceOf(Error);
+      expect(error.code).toBe('EPERM');
+      expect(error.message).toContain(prepared.lockPath);
+    },
+    T,
+  );
+
   // @spec DATA-LOCK-003
   it(
     'is the one npm run store:restore holds while it validates',

@@ -12,8 +12,8 @@
 //
 // Test data only: the V1.103 files hold test accounts and synthetic records.
 
-import { readFileSync } from 'node:fs';
-import { readdir, readFile, stat, writeFile } from 'node:fs/promises';
+import { existsSync, readFileSync } from 'node:fs';
+import { readdir, readFile, unlink } from 'node:fs/promises';
 import path from 'node:path';
 
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
@@ -48,160 +48,122 @@ afterEach(async () => {
   expect(await snapshotRealSeedPaths()).toEqual(realBefore);
 });
 
-async function sourceFactsOf(t) {
-  return { data: await fileFacts(t.sources.dataPath), users: await fileFacts(t.sources.usersPath) };
+/** Every file under the tree, as sorted forward-slash paths relative to its root. */
+async function treeFiles(t) {
+  const entries = await readdir(t.root, { recursive: true, withFileTypes: true });
+  return entries
+    .filter((e) => e.isFile())
+    .map((e) => path.relative(t.root, path.join(e.parentPath ?? e.path, e.name)).split(path.sep).join('/'))
+    .sort();
 }
 
-describe('npm run seed:extract creates the archive when it is absent', () => {
+async function archiveFactsOf(t) {
+  return { data: await fileFacts(t.archive.dataPath), users: await fileFacts(t.archive.usersPath) };
+}
+
+describe('npm run seed:extract reads only the tracked archive', () => {
   // @spec DATA-ARCHIVE-001
-  it('copies server/data.json and server/test-users.json byte for byte into server/archive/ under their V1.103 names', async () => {
+  it('reads the V1.103 configuration and test accounts from the archive files in the folder it is given', async () => {
     tree = await makeSeedArchiveTree();
-    const sources = await sourceFactsOf(tree);
+    await writeArchive(tree, {
+      data: (doc) => ({ ...doc, settings: { ...doc.settings, timezone: 'America/Chicago' } }),
+      users: (accounts) => (Array.isArray(accounts) ? accounts : accounts.users).slice(0, 1),
+    });
 
-    await extract(tree.extractOptions);
+    const { config } = await extract(tree.extractOptions);
 
-    expect((await readdir(tree.archive.dir)).sort()).toEqual([ARCHIVE_DATA_NAME, ARCHIVE_USERS_NAME].sort());
-    expect(tree.archive.dataPath).toBe(path.join(tree.root, 'server', 'archive', 'data-v1.103.json'));
-    expect(tree.archive.usersPath).toBe(path.join(tree.root, 'server', 'archive', 'test-users-v1.103.json'));
-    expect((await readFile(tree.archive.dataPath)).equals(sources.data.bytes)).toBe(true);
-    expect((await readFile(tree.archive.usersPath)).equals(sources.users.bytes)).toBe(true);
+    expect(config.organization.timezone).toBe('America/Chicago');
+    expect(config.users).toHaveLength(1);
   });
 
-  // @spec DATA-ARCHIVE-001
-  it('creates server/archive/ itself when the directory does not exist yet', async () => {
-    tree = await makeSeedArchiveTree({ archiveDir: false });
-    const sources = await sourceFactsOf(tree);
-
-    await extract(tree.extractOptions);
-
-    expect((await stat(tree.archive.dir)).isDirectory()).toBe(true);
-    expect((await readFile(tree.archive.dataPath)).equals(sources.data.bytes)).toBe(true);
-    expect((await readFile(tree.archive.usersPath)).equals(sources.users.bytes)).toBe(true);
+  // @spec DATA-ARCHIVE-004
+  it('never names server/data.json or server/test-users.json in its code', async () => {
+    const code = stripComments(await readFile(path.join(REPO_ROOT, 'scripts', 'seed', 'extract.mjs'), 'utf8'));
+    expect(code).not.toMatch(/['"`]data\.json['"`]|test-users\.json/);
+    expect(code).not.toMatch(/v103DataPath|v103UsersPath/);
   });
 
-  // @spec DATA-ARCHIVE-002
-  it('marks both archive files read-only', async () => {
+  // @spec DATA-ARCHIVE-004
+  it('writes nothing in the tree beyond scripts/seed/haven-config.json', async () => {
     tree = await makeSeedArchiveTree();
 
     await extract(tree.extractOptions);
 
-    const dataMode = (await stat(tree.archive.dataPath)).mode;
-    const usersMode = (await stat(tree.archive.usersPath)).mode;
-    expect(dataMode & 0o222).toBe(0);
-    expect(usersMode & 0o222).toBe(0);
-    // Still readable: the archive is reference material for the next extract.
-    expect(dataMode & 0o444).not.toBe(0);
-    expect(usersMode & 0o444).not.toBe(0);
+    expect(await treeFiles(tree)).toEqual(
+      ['scripts/seed/haven-config.json', 'server/archive/data-v1.103.json', 'server/archive/test-users-v1.103.json'].sort(),
+    );
   });
 });
 
-describe('npm run seed:extract uses an existing archive as is', () => {
+describe('npm run seed:extract uses the archive as is', () => {
   // @spec DATA-ARCHIVE-003
-  it('leaves a pre-existing archive byte-equal, marker byte included, with its mtime unchanged', async () => {
+  it('leaves the archive byte-equal, marker byte included, with its mtime and mode unchanged', async () => {
     tree = await makeSeedArchiveTree();
-    const source = await readFile(tree.sources.dataPath);
-    const sourceUsers = await readFile(tree.sources.usersPath);
+    const source = await readFile(tree.archive.dataPath);
+    const sourceUsers = await readFile(tree.archive.usersPath);
     // Trailing whitespace keeps the files valid JSON but different from the
-    // sources, so a re-copy would show.
+    // tracked archive, so a rewrite from anywhere would show.
     const { dataBytes, usersBytes } = await writeArchive(tree, {
       data: Buffer.concat([source, Buffer.from(MARKER_BYTE)]),
       users: Buffer.concat([sourceUsers, Buffer.from(MARKER_BYTE)]),
     });
     await pinMtime(tree.archive.dataPath);
     await pinMtime(tree.archive.usersPath);
-    const before = { data: await fileFacts(tree.archive.dataPath), users: await fileFacts(tree.archive.usersPath) };
+    const before = await archiveFactsOf(tree);
 
     await extract(tree.extractOptions);
+    await extract(tree.extractOptions);
 
-    const after = { data: await fileFacts(tree.archive.dataPath), users: await fileFacts(tree.archive.usersPath) };
+    const after = await archiveFactsOf(tree);
     expect(after.data.bytes.equals(dataBytes)).toBe(true);
     expect(after.users.bytes.equals(usersBytes)).toBe(true);
     expect(after.data.bytes.at(-1)).toBe(MARKER_BYTE.charCodeAt(0));
     expect(after.data.mtimeMs).toBe(before.data.mtimeMs);
     expect(after.users.mtimeMs).toBe(before.users.mtimeMs);
+    expect(after.data.mode).toBe(before.data.mode);
+    expect(after.users.mode).toBe(before.users.mode);
     expect((await readdir(tree.archive.dir)).sort()).toEqual([ARCHIVE_DATA_NAME, ARCHIVE_USERS_NAME].sort());
-  });
-
-  // @spec DATA-ARCHIVE-003
-  it('keeps the archive it created on a second run, even after the V1.103 store changed', async () => {
-    tree = await makeSeedArchiveTree();
-    await extract(tree.extractOptions);
-    const firstArchive = await fileFacts(tree.archive.dataPath);
-    const firstUsers = await fileFacts(tree.archive.usersPath);
-
-    // The V1.103 app kept running and changed its store after the archive was taken.
-    const changed = JSON.parse(await readFile(tree.sources.dataPath, 'utf8'));
-    changed.settings = { ...changed.settings, timezone: 'America/Chicago' };
-    await writeFile(tree.sources.dataPath, JSON.stringify(changed, null, 2));
-
-    await extract(tree.extractOptions);
-
-    const secondArchive = await fileFacts(tree.archive.dataPath);
-    const secondUsers = await fileFacts(tree.archive.usersPath);
-    expect(secondArchive.bytes.equals(firstArchive.bytes)).toBe(true);
-    expect(secondArchive.mtimeMs).toBe(firstArchive.mtimeMs);
-    expect(secondUsers.bytes.equals(firstUsers.bytes)).toBe(true);
-    expect(secondUsers.mtimeMs).toBe(firstUsers.mtimeMs);
-    expect(JSON.parse(secondArchive.bytes.toString('utf8')).settings.timezone).toBe('America/New_York');
   });
 });
 
-describe('npm run seed:extract only reads the V1.103 files', () => {
-  // @spec DATA-ARCHIVE-004
-  it('keeps server/data.json and server/test-users.json byte-equal with unchanged mtimes when it creates the archive', async () => {
-    tree = await makeSeedArchiveTree();
-    await pinMtime(tree.sources.dataPath);
-    await pinMtime(tree.sources.usersPath);
-    const before = await sourceFactsOf(tree);
+describe('npm run seed:extract refuses a missing archive file', () => {
+  // @spec DATA-ARCHIVE-002, DATA-ARCHIVE-006
+  it.each([
+    ['the data file', ['dataPath']],
+    ['the test accounts file', ['usersPath']],
+    ['both files', ['dataPath', 'usersPath']],
+  ])(
+    'stops when %s is missing, naming each missing archive path and the git restore, and writes nothing',
+    async (_label, missing) => {
+      tree = await makeSeedArchiveTree();
+      for (const key of missing) await unlink(tree.archive[key]);
+      const before = await treeFiles(tree);
 
-    await extract(tree.extractOptions);
+      const error = await extract(tree.extractOptions).then(() => null, (e) => e);
 
-    const after = await sourceFactsOf(tree);
-    expect(after.data.bytes.equals(before.data.bytes)).toBe(true);
-    expect(after.users.bytes.equals(before.users.bytes)).toBe(true);
-    expect(after.data.mtimeMs).toBe(before.data.mtimeMs);
-    expect(after.users.mtimeMs).toBe(before.users.mtimeMs);
-    expect(after.data.mode).toBe(before.data.mode);
-    expect(after.users.mode).toBe(before.users.mode);
-  });
+      expect(error).toBeInstanceOf(Error);
+      for (const key of ['dataPath', 'usersPath']) {
+        if (missing.includes(key)) expect(error.message).toContain(tree.archive[key]);
+        else expect(error.message).not.toContain(tree.archive[key]);
+      }
+      expect(error.message).toContain('git checkout -- server/archive/');
+      expect(error.message).not.toMatch(/\bdata\.json|test-users\.json/);
+      expect(await treeFiles(tree)).toEqual(before);
+    },
+  );
 
-  // @spec DATA-ARCHIVE-004
-  it('keeps server/data.json and server/test-users.json byte-equal with unchanged mtimes when the archive already exists', async () => {
-    tree = await makeSeedArchiveTree();
-    await writeArchive(tree);
-    await pinMtime(tree.sources.dataPath);
-    await pinMtime(tree.sources.usersPath);
-    const before = await sourceFactsOf(tree);
+  // @spec DATA-ARCHIVE-002, DATA-ARCHIVE-006
+  it('stops when server/archive/ does not exist, naming both archive paths, and creates nothing', async () => {
+    tree = await makeSeedArchiveTree({ archive: false });
 
-    await extract(tree.extractOptions);
+    const error = await extract(tree.extractOptions).then(() => null, (e) => e);
 
-    const after = await sourceFactsOf(tree);
-    expect(after.data.bytes.equals(before.data.bytes)).toBe(true);
-    expect(after.users.bytes.equals(before.users.bytes)).toBe(true);
-    expect(after.data.mtimeMs).toBe(before.data.mtimeMs);
-    expect(after.users.mtimeMs).toBe(before.users.mtimeMs);
-  });
-
-  // @spec DATA-ARCHIVE-004
-  it('writes nothing in the tree beyond the archive and scripts/seed/haven-config.json', async () => {
-    tree = await makeSeedArchiveTree();
-
-    await extract(tree.extractOptions);
-
-    const entries = await readdir(tree.root, { recursive: true, withFileTypes: true });
-    const files = entries
-      .filter((e) => e.isFile())
-      .map((e) => path.relative(tree.root, path.join(e.parentPath ?? e.path, e.name)).split(path.sep).join('/'))
-      .sort();
-    expect(files).toEqual(
-      [
-        'scripts/seed/haven-config.json',
-        'server/archive/data-v1.103.json',
-        'server/archive/test-users-v1.103.json',
-        'server/data.json',
-        'server/test-users.json',
-      ].sort(),
-    );
+    expect(error).toBeInstanceOf(Error);
+    expect(error.message).toContain(tree.archive.dataPath);
+    expect(error.message).toContain(tree.archive.usersPath);
+    expect(error.message).toContain('git checkout -- server/archive/');
+    expect(existsSync(tree.archive.dir)).toBe(false);
+    expect(await treeFiles(tree)).toEqual([]);
   });
 });
 
@@ -261,11 +223,9 @@ describe('npm run seed:extract uses the repository paths', () => {
   // The CLI passes repositoryExtractOptions(root) to extract; it is never run
   // here, because it would rewrite the reviewed scripts/seed/haven-config.json.
   // @spec DATA-ARCHIVE-001, DATA-EXTRACT-001
-  it('reads server/data.json and server/test-users.json, archives into server/archive/ and writes scripts/seed/haven-config.json', () => {
+  it('reads the archive in server/archive/ and writes scripts/seed/haven-config.json', () => {
     const root = path.join(path.sep, 'repo-root');
     expect(repositoryExtractOptions(root)).toEqual({
-      v103DataPath: path.join(root, 'server', 'data.json'),
-      v103UsersPath: path.join(root, 'server', 'test-users.json'),
       archiveDir: path.join(root, 'server', 'archive'),
       out: path.join(root, 'scripts', 'seed', 'haven-config.json'),
     });

@@ -123,10 +123,10 @@ function definedOnly(object) {
 /**
  * Runs the real generator into `dir` (a fresh temporary directory by
  * default) and reads back the store file and the credentials file.
- * @param {{ masterOnly?: boolean, seed?: number, anchorIso?: string, force?: boolean, dir?: string, components?: object[], buildPlan?: Function, fs?: object }} [options]
+ * @param {{ masterOnly?: boolean, seed?: number, anchorIso?: string, force?: boolean, dir?: string, components?: object[], buildPlan?: Function, fs?: object, log?: Function }} [options]
  * @returns {Promise<{ dir: string, dataPath: string, credentialsPath: string, text: string, document: object, credentials: object, cleanup: () => Promise<void> }>}
  */
-export async function runSeed({ masterOnly, seed, anchorIso, force, dir, components, buildPlan, fs } = {}) {
+export async function runSeed({ masterOnly, seed, anchorIso, force, dir, components, buildPlan, fs, log } = {}) {
   let cleanup = async () => {};
   let storeDir = dir;
   if (!storeDir) {
@@ -146,6 +146,7 @@ export async function runSeed({ masterOnly, seed, anchorIso, force, dir, compone
       components: components ?? seedComponents({ fs }),
       buildPlan,
       fs,
+      log,
     }),
   );
   const text = await readFile(dataPath, 'utf8');

@@ -59,7 +59,7 @@ import { createCredentialWriter } from '../../server/iam/credential-writer.js';
 import { createRunner } from '../../server/jobs/runner.js';
 import { backupStamp } from '../../server/repo/backups.js';
 import { writeFileAtomic } from '../../server/repo/json-store.js';
-import { acquireLock, releaseLock } from '../../server/repo/lockfile.js';
+import { acquireLock, releaseLockAfter } from '../../server/repo/lockfile.js';
 import { emptyDocument } from '../../server/repo/memory-store.js';
 import { createRepository } from '../../server/repo/repository.js';
 import { createUlid } from '../../server/repo/ulid.js';
@@ -77,7 +77,7 @@ import { buildPlan as planBuildPlan, CARE_NAVIGATOR_COUNT, PLAN_VERSION } from '
 import { createPrng } from './prng.js';
 
 /** The reviewed master data, the generator's only input from the repository. */
-// @spec DATA-EXTRACT-015
+// @spec DATA-EXTRACT-016
 export const HAVEN_CONFIG_PATH = join(dirname(fileURLToPath(import.meta.url)), 'haven-config.json');
 
 /** The default PRNG seed and anchor (DATA-SEED-003, DATA-SEED-004). */
@@ -559,7 +559,7 @@ async function replayPlan({ assembly, steps, planVersion, clock, windowStartMs, 
  * @param {{ seed?: number, anchorIso?: string, out?: string, force?: boolean, masterOnly?: boolean, fs?: object, components?: object[], buildPlan?: Function, log?: Function }} [options]
  * @returns {Promise<{ dataPath: string, credentialsPath: string, storeEpoch: string, planVersion: number, stepCount: number }>}
  */
-// @spec DATA-SEED-001, DATA-SEED-007, DATA-SEED-008, DATA-SEED-021, DATA-SEED-022, DATA-SEED-023, DATA-SEED-024, DATA-SEED-025, DATA-SEED-029, DATA-SEED-030, DATA-SEED-053
+// @spec DATA-SEED-001, DATA-SEED-007, DATA-SEED-008, DATA-SEED-021, DATA-SEED-022, DATA-SEED-023, DATA-SEED-024, DATA-SEED-025, DATA-SEED-029, DATA-SEED-030, DATA-SEED-053, DATA-LOCK-008
 export async function generate({
   seed = DEFAULT_SEED,
   anchorIso = DEFAULT_ANCHOR_ISO,
@@ -590,6 +590,7 @@ export async function generate({
   }
   await fs.mkdir(storeDir, { recursive: true });
   await acquireLock({ lockPath, pid: process.pid, host: hostname(), nowIso: new Date().toISOString(), fs });
+  let failed = false;
   try {
     if (replacing) {
       // DATA-BACKUP-004: a byte copy of the store being replaced.
@@ -637,8 +638,11 @@ export async function generate({
     const stepCount = masterOnly ? 0 : steps.length;
     log(`Seeded ${dataPath} (seed ${seed}, anchor ${anchorStored}, plan version ${planVersion}, ${stepCount} plan steps).`);
     return { dataPath, credentialsPath, storeEpoch, planVersion, stepCount };
+  } catch (error) {
+    failed = true;
+    throw error;
   } finally {
-    await releaseLock(lockPath, { fs });
+    await releaseLockAfter(lockPath, { failed, log, fs });
   }
 }
 

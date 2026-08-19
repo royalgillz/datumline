@@ -3,12 +3,13 @@
 // V1.103 store, Master-data extraction; Module Map > Scripts
 // `scripts/seed/extract.mjs`; slice 2 decisions F2 and F5).
 //
-// extract({ v103DataPath, v103UsersPath, archiveDir, out, fs }) first
-// ensures the archive: each archive file that is absent is a byte copy of
-// its V1.103 source, then marked read-only; an archive file that exists is
-// used as is and never rewritten. It then reads only the archive and writes
-// the proposed `haven-config.json` to `out` (2-space JSON) for the reviewer.
-// The V1.103 files are only read. It resolves to `{ archiveCreated, config }`.
+// extract({ archiveDir, out, fs }) reads only the two archive files in
+// archiveDir, which version control holds (the switch deleted the V1.103
+// files they copy), and writes the proposed `haven-config.json` to `out`
+// (2-space JSON) for the reviewer. It never creates, writes or changes the
+// mode of an archive file; a missing one stops it before anything is
+// written, naming each missing path and the git restore. It resolves to
+// `{ config }`.
 //
 // The extraction normalizes the archived configuration to the shared
 // conventions: the HAVEN program (code as ID) with its rubrics, weights,
@@ -22,12 +23,11 @@
 //
 // CLI: `node scripts/seed/extract.mjs` runs it on the repository paths and
 // exits 1 with the error message on failure.
-// Test data only: the V1.103 files hold test accounts and synthetic records.
-// @spec DATA-ARCHIVE-001, DATA-ARCHIVE-002, DATA-ARCHIVE-003, DATA-ARCHIVE-004, DATA-EXTRACT-001, DATA-EXTRACT-002, DATA-EXTRACT-003, DATA-EXTRACT-004, DATA-EXTRACT-005, DATA-EXTRACT-006, DATA-EXTRACT-008, DATA-EXTRACT-009, DATA-EXTRACT-010, DATA-EXTRACT-011, DATA-EXTRACT-012, DATA-EXTRACT-013, DATA-EXTRACT-014
+// Test data only: the archive holds test accounts and synthetic records.
+// @spec DATA-ARCHIVE-001, DATA-ARCHIVE-002, DATA-ARCHIVE-003, DATA-ARCHIVE-004, DATA-ARCHIVE-006, DATA-EXTRACT-001, DATA-EXTRACT-002, DATA-EXTRACT-003, DATA-EXTRACT-004, DATA-EXTRACT-005, DATA-EXTRACT-006, DATA-EXTRACT-008, DATA-EXTRACT-009, DATA-EXTRACT-010, DATA-EXTRACT-011, DATA-EXTRACT-012, DATA-EXTRACT-013, DATA-EXTRACT-014
 
-import { constants } from 'node:fs';
 import * as nodeFs from 'node:fs/promises';
-import { basename, dirname, join, resolve } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { ORGANIZATION_DEFAULTS } from '../../src/domain/schemas/master-data.js';
@@ -37,7 +37,6 @@ export const ARCHIVE_DATA_NAME = 'data-v1.103.json';
 export const ARCHIVE_USERS_NAME = 'test-users-v1.103.json';
 
 const PROGRAM_CODE = 'HAVEN';
-const READ_ONLY_MODE = 0o444;
 
 const ROLE_KEYS_BY_LABEL = Object.freeze({
   Administrator: 'administrator',
@@ -67,14 +66,6 @@ async function exists(fs, path) {
     if (error?.code === 'ENOENT') return false;
     throw error;
   }
-}
-
-/** Copies `from` to `to` byte for byte when `to` is absent, then makes it read-only. */
-async function ensureArchiveFile(fs, from, to) {
-  if (await exists(fs, to)) return false;
-  await fs.copyFile(from, to, constants.COPYFILE_EXCL);
-  await fs.chmod(to, READ_ONLY_MODE);
-  return true;
 }
 
 /** Folds an encounter type label: case, spacing and punctuation removed. */
@@ -200,27 +191,32 @@ export function extractConfig(data, accounts) {
 }
 
 /**
- * Ensures the archive, reads it and writes the proposed haven-config.json.
- * @param {{ v103DataPath: string, v103UsersPath: string, archiveDir: string, out: string, fs?: object }} options
- * @returns {Promise<{ archiveCreated: boolean, config: object }>}
+ * Reads the archive and writes the proposed haven-config.json.
+ * @param {{ archiveDir: string, out: string, fs?: object }} options
+ * @returns {Promise<{ config: object }>}
  */
-// @spec DATA-ARCHIVE-001, DATA-ARCHIVE-002, DATA-ARCHIVE-003, DATA-ARCHIVE-004, DATA-EXTRACT-001
-export async function extract({ v103DataPath, v103UsersPath, archiveDir, out, fs = nodeFs } = {}) {
-  for (const [name, value] of Object.entries({ v103DataPath, v103UsersPath, archiveDir, out })) {
+// @spec DATA-ARCHIVE-001, DATA-ARCHIVE-002, DATA-ARCHIVE-003, DATA-ARCHIVE-004, DATA-ARCHIVE-006, DATA-EXTRACT-001
+export async function extract({ archiveDir, out, fs = nodeFs } = {}) {
+  for (const [name, value] of Object.entries({ archiveDir, out })) {
     if (typeof value !== 'string' || value.length === 0) throw new TypeError(`extract needs ${name}.`);
   }
   const archiveData = join(archiveDir, ARCHIVE_DATA_NAME);
   const archiveUsers = join(archiveDir, ARCHIVE_USERS_NAME);
-  await fs.mkdir(archiveDir, { recursive: true });
-  const copiedData = await ensureArchiveFile(fs, v103DataPath, archiveData);
-  const copiedUsers = await ensureArchiveFile(fs, v103UsersPath, archiveUsers);
+  const missing = [];
+  for (const file of [archiveData, archiveUsers]) if (!(await exists(fs, file))) missing.push(file);
+  if (missing.length > 0) {
+    const one = missing.length === 1;
+    throw new Error(
+      `The archive file${one ? '' : 's'} ${missing.join(' and ')} ${one ? 'is' : 'are'} missing. Restore ${one ? 'it' : 'them'} from version control with \`git checkout -- server/archive/\`, then run the command again.`,
+    );
+  }
 
   const data = JSON.parse(await fs.readFile(archiveData, 'utf8'));
   const accounts = JSON.parse(await fs.readFile(archiveUsers, 'utf8'));
   const config = extractConfig(data, Array.isArray(accounts) ? accounts : (accounts.users ?? []));
   await fs.mkdir(dirname(out), { recursive: true });
   await fs.writeFile(out, `${JSON.stringify(config, null, 2)}\n`, 'utf8');
-  return { archiveCreated: copiedData || copiedUsers, config };
+  return { config };
 }
 
 // --- CLI -------------------------------------------------------------------------------------
@@ -232,8 +228,6 @@ export async function extract({ v103DataPath, v103UsersPath, archiveDir, out, fs
 // @spec DATA-ARCHIVE-001, DATA-EXTRACT-001
 export function repositoryExtractOptions(root) {
   return {
-    v103DataPath: join(root, 'server', 'data.json'),
-    v103UsersPath: join(root, 'server', 'test-users.json'),
     archiveDir: join(root, 'server', 'archive'),
     out: join(root, 'scripts', 'seed', 'haven-config.json'),
   };
@@ -243,8 +237,8 @@ const isMain = process.argv[1] && resolve(process.argv[1]) === fileURLToPath(imp
 if (isMain) {
   const root = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
   extract(repositoryExtractOptions(root)).then(
-    ({ archiveCreated }) => {
-      console.log(`${archiveCreated ? 'Archived the V1.103 files and wrote' : 'Read the existing archive and wrote'} scripts/seed/${basename('haven-config.json')} for review.`);
+    () => {
+      console.log('Read the archive and wrote scripts/seed/haven-config.json for review.');
     },
     (error) => {
       console.error(String(error?.message ?? error));

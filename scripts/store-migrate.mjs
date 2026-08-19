@@ -19,9 +19,12 @@
 //   6. Dry run: print the steps and stop. --apply: write the `premigration`
 //      backup, then the store in one atomic replace.
 //
+// The lock is released whatever the outcome; a failed release after an
+// error is logged as one more line and never replaces that error.
+//
 // CLI: node scripts/store-migrate.mjs [--apply]; the store directory comes
 // from GL_DATA_PATH. Exits 0 on success and 1 with the message on refusal.
-// @spec DATA-MIGRATE-004, DATA-MIGRATE-005, DATA-MIGRATE-006, DATA-MIGRATE-007, DATA-MIGRATE-008, DATA-MIGRATE-009, DATA-MIGRATE-010, DATA-MIGRATE-011, DATA-MIGRATE-012, DATA-BACKUP-005, DATA-LOCK-003
+// @spec DATA-MIGRATE-004, DATA-MIGRATE-005, DATA-MIGRATE-006, DATA-MIGRATE-007, DATA-MIGRATE-008, DATA-MIGRATE-009, DATA-MIGRATE-010, DATA-MIGRATE-011, DATA-MIGRATE-012, DATA-BACKUP-005, DATA-LOCK-003, DATA-LOCK-008
 
 import * as nodeFs from 'node:fs/promises';
 import { hostname } from 'node:os';
@@ -34,7 +37,7 @@ import { loadConfig } from '../server/config.js';
 import { PRODUCTION_COMPONENTS } from '../server/components/index.js';
 import { backupStamp, newestParsableBackup, writeBackup } from '../server/repo/backups.js';
 import { writeFileAtomic } from '../server/repo/json-store.js';
-import { acquireLock, releaseLock } from '../server/repo/lockfile.js';
+import { acquireLock, releaseLockAfter } from '../server/repo/lockfile.js';
 import { BASELINE_SCHEMA_VERSION, checkMigrations, CURRENT_SCHEMA_VERSION, MIGRATIONS, pendingMigrations } from '../server/repo/migrations/index.js';
 import { createUlid } from '../server/repo/ulid.js';
 import { corruptStoreMessage, missingStoreMessage, NEWER_SCHEMA_MESSAGE, runValidation } from '../server/repo/validate-store.js';
@@ -77,7 +80,7 @@ function checkVersion(version, baselineVersion) {
  * @param {{ storeDir: string, apply?: boolean, steps?: object[], baselineVersion?: number, fs?: object, clock?: { nowIso: () => string, nowMs: () => number }, log?: (...args: unknown[]) => void, components?: object[] }} options
  * @returns {Promise<{ fromVersion: number, toVersion: number, stepIds: string[], applied: boolean, premigrationBackup: string | null, warnings: object[] }>}
  */
-// @spec DATA-MIGRATE-004, DATA-MIGRATE-005, DATA-MIGRATE-006, DATA-MIGRATE-007, DATA-MIGRATE-008, DATA-MIGRATE-009, DATA-MIGRATE-010, DATA-MIGRATE-011, DATA-MIGRATE-012, DATA-BACKUP-005, DATA-LOCK-003
+// @spec DATA-MIGRATE-004, DATA-MIGRATE-005, DATA-MIGRATE-006, DATA-MIGRATE-007, DATA-MIGRATE-008, DATA-MIGRATE-009, DATA-MIGRATE-010, DATA-MIGRATE-011, DATA-MIGRATE-012, DATA-BACKUP-005, DATA-LOCK-003, DATA-LOCK-008
 export async function migrateStore({
   storeDir,
   apply = false,
@@ -94,6 +97,7 @@ export async function migrateStore({
   const lockPath = `${dataPath}.lock`;
 
   const lock = await acquireLock({ lockPath, pid: process.pid, host: hostname(), nowIso: clock.nowIso(), fs });
+  let failed = false;
   try {
     if (lock.takenOverFrom) log(`Warning: took over the store lock left by pid ${lock.takenOverFrom.pid}, which is no longer running.`);
     checkMigrations(steps, { baselineVersion, currentVersion: CURRENT_SCHEMA_VERSION });
@@ -177,8 +181,11 @@ export async function migrateStore({
     await writeFileAtomic(dataPath, `${JSON.stringify(migrated, null, 2)}\n`, { fs });
     log(`Migrated ${dataPath} from schemaVersion ${fromVersion} to ${toVersion} (${stepIds.join(', ')}). Premigration backup ${premigrationBackupFile}.`);
     return { fromVersion, toVersion, stepIds, applied: true, premigrationBackup: premigrationBackupFile, warnings };
+  } catch (error) {
+    failed = true;
+    throw error;
   } finally {
-    await releaseLock(lockPath, { fs });
+    await releaseLockAfter(lockPath, { failed, log, fs });
   }
 }
 

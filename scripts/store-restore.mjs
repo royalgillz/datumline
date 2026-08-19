@@ -8,7 +8,9 @@
 // restoreStore({ file, storeDir, fs, clock, log, components }):
 //
 //   1. Take the store lock (a live holder is refused with the operator
-//      message). Read the backup and the store file being replaced.
+//      message). Read the backup and the store file being replaced. A
+//      backup older than this code is refused here with the sequence that
+//      brings it forward (olderBackupMessage).
 //   2. In memory: IAM's reconcileForRestore over the kept credentials.json;
 //      every sequence at the larger of the backup's and the replaced
 //      store's value; the backup's own idempotencyRecords; a fresh
@@ -29,7 +31,7 @@
 //
 // CLI: node scripts/store-restore.mjs <backup file>; the store directory comes
 // from GL_DATA_PATH. Exits 0 on success and 1 with the message on refusal.
-// @spec DATA-BACKUP-006, DATA-BACKUP-011, DATA-BACKUP-012, DATA-BACKUP-013, DATA-BACKUP-014, DATA-BACKUP-015, DATA-BACKUP-016, DATA-BACKUP-017, DATA-BACKUP-018, DATA-BACKUP-019, DATA-BACKUP-020, DATA-BACKUP-021
+// @spec DATA-BACKUP-006, DATA-BACKUP-011, DATA-BACKUP-012, DATA-BACKUP-013, DATA-BACKUP-014, DATA-BACKUP-015, DATA-BACKUP-016, DATA-BACKUP-017, DATA-BACKUP-018, DATA-BACKUP-019, DATA-BACKUP-020, DATA-BACKUP-021, DATA-BACKUP-022
 // @spec DATA-BUILD-020, DATA-MIGRATE-002, DATA-ID-005, DATA-STORE-004, DATA-LOCK-003, IAM-STORE-020, IAM-STORE-021, EVAL-INV-020, SLA-INV-030
 
 import * as nodeFs from 'node:fs/promises';
@@ -44,7 +46,8 @@ import { CREDENTIALS_FILE_NAME, createCredentialStore } from '../server/iam/cred
 import { createCredentialWriter } from '../server/iam/credential-writer.js';
 import { backupsDirOf, backupStamp, writeBackup } from '../server/repo/backups.js';
 import { writeFileAtomic } from '../server/repo/json-store.js';
-import { acquireLock, releaseLock } from '../server/repo/lockfile.js';
+import { acquireLock, releaseLockAfter } from '../server/repo/lockfile.js';
+import { BASELINE_SCHEMA_VERSION, CURRENT_SCHEMA_VERSION } from '../server/repo/migrations/index.js';
 import { createUlid } from '../server/repo/ulid.js';
 import { runValidation } from '../server/repo/validate-store.js';
 import { assemble } from '../server/server.js';
@@ -130,12 +133,35 @@ function changeLine({ userId, before, after }) {
 }
 
 /**
+ * The refusal for a backup older than this code (DATA-BACKUP-022). store:migrate
+ * migrates only the store GL_DATA_PATH names, so the way forward is to migrate
+ * a copy of the backup in a folder of its own (with credentials.json beside
+ * it, which IAM's checks need) and restore that copy; below the baseline no
+ * step reaches the backup.
+ */
+export function olderBackupMessage({ backupPath, version, credentialsPath, dataPath }, baselineVersion = BASELINE_SCHEMA_VERSION) {
+  const head = `The backup ${basename(backupPath)} uses schemaVersion ${version}, and this Groundline needs ${CURRENT_SCHEMA_VERSION}; store:restore does not migrate a backup, so nothing was changed.`;
+  if (version < baselineVersion) {
+    return `${head} No migration step reaches a store older than schemaVersion ${baselineVersion}. Stop the server, then run \`npm run seed -- --force\` to create a new pilot store, or restore a newer backup.`;
+  }
+  return `${head} Stop the server, then copy ${backupPath} as data.json into an empty folder together with ${credentialsPath}, run \`npm run store:migrate -- --apply\` with GL_DATA_PATH set to that folder's data.json, and run \`npm run store:restore -- <folder>/data.json\` with GL_DATA_PATH set back to ${dataPath}.`;
+}
+
+/**
  * Restores the store in `storeDir` from the backup `file`.
- * @param {{ file: string, storeDir: string, fs?: object, clock?: { nowIso: () => string, nowMs: () => number }, log?: (...args: unknown[]) => void, components?: object[] }} options
+ * @param {{ file: string, storeDir: string, baselineVersion?: number, fs?: object, clock?: { nowIso: () => string, nowMs: () => number }, log?: (...args: unknown[]) => void, components?: object[] }} options
  * @returns {Promise<{ storeEpoch: string, prerestoreBackup: string | null, changedUsers: object[] }>}
  */
-// @spec DATA-BACKUP-006, DATA-BACKUP-011, DATA-BACKUP-012, DATA-BACKUP-013, DATA-BACKUP-014, DATA-BACKUP-015, DATA-BACKUP-016, DATA-BACKUP-017, DATA-BACKUP-018, DATA-BACKUP-019, DATA-BACKUP-020, DATA-BACKUP-021, DATA-STORE-004, DATA-ID-005, DATA-START-019, IAM-STORE-020, IAM-STORE-021, EVAL-INV-020, SLA-INV-030
-export async function restoreStore({ file, storeDir, fs = nodeFs, clock = createClock(), log = console.log, components = PRODUCTION_COMPONENTS } = {}) {
+// @spec DATA-BACKUP-006, DATA-BACKUP-011, DATA-BACKUP-012, DATA-BACKUP-013, DATA-BACKUP-014, DATA-BACKUP-015, DATA-BACKUP-016, DATA-BACKUP-017, DATA-BACKUP-018, DATA-BACKUP-019, DATA-BACKUP-020, DATA-BACKUP-021, DATA-BACKUP-022, DATA-STORE-004, DATA-ID-005, DATA-START-019, IAM-STORE-020, IAM-STORE-021, EVAL-INV-020, SLA-INV-030, DATA-LOCK-008
+export async function restoreStore({
+  file,
+  storeDir,
+  baselineVersion = BASELINE_SCHEMA_VERSION,
+  fs = nodeFs,
+  clock = createClock(),
+  log = console.log,
+  components = PRODUCTION_COMPONENTS,
+} = {}) {
   if (typeof file !== 'string' || file.length === 0) throw new Error('Name the backup file to restore: npm run store:restore -- <file>.');
   if (typeof storeDir !== 'string' || storeDir.length === 0) throw new TypeError('restoreStore needs the store directory.');
   const config = loadConfig({ NODE_ENV: process.env.NODE_ENV, GL_DATA_PATH: join(storeDir, DATA_FILE_NAME) });
@@ -146,11 +172,16 @@ export async function restoreStore({ file, storeDir, fs = nodeFs, clock = create
 
   // DATA-BACKUP-011: a live holder is refused with the operator message and its lock is left alone.
   await acquireLock({ lockPath, pid: process.pid, host: hostname(), nowIso: clock.nowIso(), fs });
+  let failed = false;
   try {
     const backup = await readBackup(fs, file, dir);
     const backupDocument = parseOrNull(backup.text);
     if (backupDocument === null || typeof backupDocument !== 'object' || Array.isArray(backupDocument)) {
       throw new Error(`The backup ${backup.path} is not a JSON store document. Nothing was changed.`);
+    }
+    const version = backupDocument.schemaVersion;
+    if (Number.isInteger(version) && version < CURRENT_SCHEMA_VERSION) {
+      throw new Error(olderBackupMessage({ backupPath: backup.path, version, credentialsPath, dataPath }, baselineVersion));
     }
     const previousText = await readTextOrNull(fs, dataPath);
     const previousDocument = previousText === null ? null : parseOrNull(previousText);
@@ -232,8 +263,11 @@ export async function restoreStore({ file, storeDir, fs = nodeFs, clock = create
     for (const change of changedUsers) log(changeLine(change));
     log(`Restored ${dataPath} from ${backupFile}${prerestoreBackupFile ? ` (prerestore backup ${prerestoreBackupFile})` : ''}. Every user must sign in again.`);
     return { storeEpoch, prerestoreBackup: prerestoreBackupFile, changedUsers };
+  } catch (error) {
+    failed = true;
+    throw error;
   } finally {
-    await releaseLock(lockPath, { fs });
+    await releaseLockAfter(lockPath, { failed, log, fs });
   }
 }
 

@@ -70,7 +70,9 @@ export function corruptStoreMessage(backup) {
 /**
  * The command an older store needs: `npm run store:migrate` from the
  * baseline on, the re-seed below it, which no migration step reaches
- * (DATA-MIGRATE-012). The server's reason and `store:restore` both use it.
+ * (DATA-MIGRATE-012). It names the command for the live store only:
+ * `store:restore` refuses an older backup before validation with its own
+ * message (scripts/store-restore.mjs olderBackupMessage).
  */
 // @spec DATA-START-005, DATA-START-014
 export function olderSchemaCommand(version, baselineVersion = BASELINE_SCHEMA_VERSION) {

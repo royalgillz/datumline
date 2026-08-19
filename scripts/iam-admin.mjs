@@ -22,10 +22,10 @@
 //      (no password) or a `reset` token (a password) with
 //      `user.setup_link_issued`. Both files reach disk through the
 //      repository's unit of work (atomic replace).
-//   4. Print the link on GL_PUBLIC_ORIGIN and release the lock.
+//   4. Print the link on GL_PUBLIC_ORIGIN and release the lock (releaseLockAfter).
 //
 // CLI: node scripts/iam-admin.mjs --email <email>; the store directory comes
-// from GL_DATA_PATH. Exits 0 on success and 1 with the reason on a refusal.
+// from GL_DATA_PATH. Exits 0 on success and 1 with the reason on a refusal or a failed lock release.
 // Test data only: this script holds no record and no PHI.
 // @spec IAM-CLI-001, IAM-CLI-002, IAM-CLI-003, IAM-CLI-004, IAM-CLI-005, IAM-CLI-006, IAM-CLI-007, IAM-CLI-008, IAM-CLI-009, IAM-CLI-010, IAM-CLI-011
 
@@ -42,7 +42,7 @@ import { loadIamConfig } from '../server/iam/config.js';
 import { createCredentialStore } from '../server/iam/credential-store.js';
 import { createCredentialWriter, formatSetupLink } from '../server/iam/credential-writer.js';
 import { createJsonStore } from '../server/repo/json-store.js';
-import { acquireLock, releaseLock } from '../server/repo/lockfile.js';
+import { acquireLock, releaseLockAfter } from '../server/repo/lockfile.js';
 import { createRepository } from '../server/repo/repository.js';
 import { createUlid } from '../server/repo/ulid.js';
 import { createWriterQueue } from '../server/repo/writer-queue.js';
@@ -90,7 +90,7 @@ function refusalFor(user, { reactivate, promote }) {
  * Runs the command and resolves to `{ exitCode, lines }`; never throws.
  * @param {{ argv?: string[], storeDir: string, env?: Record<string, string | undefined>, fs?: object, now?: { nowIso: () => string, nowMs: () => number } }} options
  */
-// @spec IAM-CLI-001, IAM-CLI-002, IAM-CLI-003, IAM-CLI-004, IAM-CLI-005, IAM-CLI-006, IAM-CLI-007, IAM-CLI-008, IAM-CLI-009, IAM-CLI-010, IAM-CLI-011, IAM-AUDIT-004
+// @spec IAM-CLI-001, IAM-CLI-002, IAM-CLI-003, IAM-CLI-004, IAM-CLI-005, IAM-CLI-006, IAM-CLI-007, IAM-CLI-008, IAM-CLI-009, IAM-CLI-010, IAM-CLI-011, IAM-AUDIT-004, DATA-LOCK-008
 export async function runIamAdmin({ argv = [], storeDir, env = process.env, fs = nodeFs, now = createClock() } = {}) {
   const lines = [];
   const args = parseArgs(argv);
@@ -107,6 +107,18 @@ export async function runIamAdmin({ argv = [], storeDir, env = process.env, fs =
     return { exitCode: 1, lines: [String(error?.message ?? error)] };
   }
 
+  // DATA-LOCK-008: a release failure is one more line after a failure and fails the command after success.
+  const result = await runLocked({ args, storeDir, dataPath, env, fs, now, lines });
+  try {
+    await releaseLockAfter(lockPath, { failed: result.exitCode !== 0, log: (line) => result.lines.push(line), fs });
+  } catch (error) {
+    return { exitCode: 1, lines: [...result.lines, String(error?.message ?? error)] };
+  }
+  return result;
+}
+
+/** The work done while holding the lock; resolves to `{ exitCode, lines }` and never throws. */
+async function runLocked({ args, storeDir, dataPath, env, fs, now, lines }) {
   try {
     const config = loadConfig({ NODE_ENV: env.NODE_ENV, GL_DATA_PATH: dataPath });
     const iamComponent = createIamComponent({ env, fs });
@@ -188,8 +200,6 @@ export async function runIamAdmin({ argv = [], storeDir, env = process.env, fs =
     return { exitCode: 0, lines };
   } catch (error) {
     return { exitCode: 1, lines: [...lines, `Nothing was changed: ${String(error?.message ?? error)}`] };
-  } finally {
-    await releaseLock(lockPath, { fs }).catch(() => {});
   }
 }
 

@@ -90,7 +90,7 @@ beforeAll(async () => {
   shared = await makeSeedArchiveTree();
   await extract(shared.extractOptions);
   config = await readJson(shared.configPath);
-  archived = await readSourceCopies(shared);
+  archived = await readSourceCopies();
 });
 
 afterAll(async () => {
@@ -112,7 +112,7 @@ describe('extract reads the archive and writes scripts/seed/haven-config.json', 
   });
 
   // @spec DATA-EXTRACT-001
-  it('takes its values from the archive, not from the V1.103 store beside it', async () => {
+  it('takes its values from the archive folder it is given, not from the tracked archive', async () => {
     tree = await makeSeedArchiveTree();
     await writeArchive(tree, {
       data: (doc) => ({
@@ -129,8 +129,8 @@ describe('extract reads the archive and writes scripts/seed/haven-config.json', 
     const fromArchive = await readJson(tree.configPath);
     expect(programOf(fromArchive).description).toBe('Archived description marker');
     expect(organizationOf(fromArchive).timezone).toBe('America/Chicago');
-    // The V1.103 store still says otherwise.
-    const { data } = await readSourceCopies(tree);
+    // The tracked archive still says otherwise.
+    const { data } = await readSourceCopies();
     expect(data.programs.find((p) => p.code === 'HAVEN').description).toBe('Haven Medication Management Program');
     expect(data.settings.timezone).toBe('America/New_York');
   });
