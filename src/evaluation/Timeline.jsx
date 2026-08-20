@@ -130,21 +130,9 @@ export function shownTimeline(evaluation) {
 }
 
 /**
- * `entries` with the order of their instants reversed and EVAL's order kept among entries sharing an instant.
- * @spec UI-PAGE-TIME-017
- */
-export function reverseInstants(entries) {
-  const runs = [];
-  for (const entry of entries) {
-    if (runs.at(-1)?.[0].atIso === entry.atIso) runs.at(-1).push(entry);
-    else runs.push([entry]);
-  }
-  return runs.reverse().flat();
-}
-
-/**
  * @spec UI-PAGE-TIME-001, UI-PAGE-TIME-002, UI-PAGE-TIME-003, UI-PAGE-TIME-004, UI-PAGE-TIME-005, UI-PAGE-TIME-006, UI-PAGE-TIME-007
  * @spec UI-PAGE-TIME-008, UI-PAGE-TIME-009, UI-PAGE-TIME-010, UI-PAGE-TIME-011, UI-PAGE-TIME-012, UI-PAGE-TIME-013, UI-PAGE-TIME-014
+ * @spec UI-PAGE-TIME-017
  */
 // `id` names the section: the read layout's `timeline` region, or another ID inside score mode's History disclosure, which owns `timeline` there (G80).
 // `compareLinks` is set where the page hosts the version comparison (read layout), never in score mode.
@@ -155,7 +143,8 @@ export function Timeline({ evaluation, id = 'timeline', compareLinks = false }) 
   const [filter, setFilter] = useState('all');
   const kinds = FILTERS.find((f) => f.key === filter)?.kinds ?? null;
   const given = shownTimeline(evaluation).filter((entry) => !kinds || kinds.has(entry.kind));
-  const ordered = oldestFirst ? given : reverseInstants(given);
+  // Newest first is the exact reverse of EVAL's order, ties of one instant included (UI-PAGE-TIME-017).
+  const ordered = oldestFirst ? given : [...given].reverse();
 
   const days = [];
   for (const entry of ordered) {

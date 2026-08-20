@@ -29,16 +29,49 @@ const CATEGORY_ICONS = Object.freeze({ workflow: ClipboardList, sla: Clock, recu
 const noSubscribe = () => () => {};
 const noSnapshot = () => null;
 
+// The states in which App keeps the same user's shell mounted, detached (App's DETACHED_STATES).
+const KEPT_STATES = new Set(['store_unavailable', 'booting', 'load_failed']);
+// Per boot: the last bootstrap read and the user it was read for; per snapshot: its kept copy.
+// shortcut: only a new bootstrap replaces the hold, so a first Booting after the same user signs in again
+// would read it; nothing outside the kept shell reads useShellBoot then. Clear it on sign-out if that changes.
+const heldBootstraps = new WeakMap();
+const keptSnapshots = new WeakMap();
+
+/**
+ * The snapshot the kept shell reads: as given, except that while the same
+ * user's shell is kept in StoreUnavailable, Booting or LoadFailed with no
+ * bootstrap (DATA nulls it in Booting and LoadFailed), it carries the last
+ * bootstrap read from this boot for that user.
+ * @spec UI-NAV-BOOT-047
+ */
+export function keptShellSnapshot(boot, snapshot) {
+  if (!boot || !snapshot) return snapshot;
+  const userId = snapshot.user?.id ?? null;
+  if (snapshot.bootstrap) {
+    heldBootstraps.set(boot, { userId, bootstrap: snapshot.bootstrap });
+    return snapshot;
+  }
+  const held = heldBootstraps.get(boot);
+  if (!held || held.userId !== userId || !userId || snapshot.userSwitched || !KEPT_STATES.has(snapshot.state)) return snapshot;
+  let kept = keptSnapshots.get(snapshot);
+  if (!kept) {
+    kept = { ...snapshot, bootstrap: held.bootstrap };
+    keptSnapshots.set(snapshot, kept);
+  }
+  return kept;
+}
+
 /**
  * The page's boot as the shell reads it: `{ boot, snapshot }` from the
  * session (`useSession().boot`), both null outside the booted app (the shell
  * preview, component tests), where the bell, palette search and pages that
- * need the server render without data.
+ * need the server render without data. The snapshot is keptShellSnapshot's.
+ * @spec UI-NAV-BOOT-047
  */
 export function useShellBoot() {
   const boot = useSession().boot ?? null;
   const snapshot = useSyncExternalStore(boot?.subscribe ?? noSubscribe, boot?.getSnapshot ?? noSnapshot);
-  return { boot, snapshot };
+  return { boot, snapshot: keptShellSnapshot(boot, snapshot) };
 }
 
 /** A store with getSnapshot and subscribe (the notification summary store), or null. */
@@ -128,7 +161,7 @@ function isPlainLeftClick(event) {
  * navigates nowhere. With `readOnly` (the shell outside Ready) the row is a
  * disabled button that neither marks read nor navigates. Rendered inside the
  * caller's `li`.
- * @spec UI-NAV-BELL-002, UI-NAV-BELL-010, UI-NAV-BELL-016, UI-NAV-BELL-011, UI-NAV-BELL-017, UI-NAV-BELL-015, UI-NAV-OPEN-001, UI-NAV-OPEN-002, UI-NAV-OPEN-003, UI-NAV-OPEN-004, UI-NAV-OPEN-005, UI-NAV-OPEN-008, UI-NAV-OPEN-009
+ * @spec UI-NAV-BELL-018, UI-NAV-BELL-002, UI-NAV-BELL-010, UI-NAV-BELL-016, UI-NAV-BELL-011, UI-NAV-BELL-017, UI-NAV-BELL-015, UI-NAV-OPEN-001, UI-NAV-OPEN-002, UI-NAV-OPEN-003, UI-NAV-OPEN-004, UI-NAV-OPEN-005, UI-NAV-OPEN-008, UI-NAV-OPEN-009
  * @spec NOTIF-BELL-008, NOTIF-LINK-002, NOTIF-LINK-004, NOTIF-LINK-005, NOTIF-LINK-006, NOTIF-LINK-007, NOTIF-LINK-008, NOTIF-LINK-009, NOTIF-LINK-015, UI-DS-LABEL-019, UI-DS-LABEL-020, SLA-REASSIGN-026, EVAL-VIS-026
  */
 export function NotificationItem({ notification, boot, now, onOpened, readOnly = false }) {
@@ -139,7 +172,7 @@ export function NotificationItem({ notification, boot, now, onOpened, readOnly =
   const unread = notification.readAtIso == null;
   const Icon = CATEGORY_ICONS[notification.category] ?? Bell;
   // The display timezone rule for a notification (UI-DS-TZ-009), for the absolute time in the tooltip.
-  const timeZone = displayTimeZone({ notification }, boot?.getSnapshot?.()?.bootstrap) ?? undefined;
+  const timeZone = displayTimeZone({ notification }, keptShellSnapshot(boot, boot?.getSnapshot?.())?.bootstrap) ?? undefined;
   const closed = notification.workClosedReason ? labels.label(labels.WORK_CLOSED_REASON_LABELS, notification.workClosedReason) : undefined;
   // Closed work reads muted with its reason and no unread dot, read or not (UI-NAV-BELL-017).
   const workClosed = Boolean(notification.workClosedAtIso);
@@ -239,7 +272,7 @@ function useNewNotificationAnnouncement(unreadActionCount) {
  * token while an unread item needs action), the loading, error and paused
  * states, and a popover with the 8 latest items, Mark all read, View all and
  * Retry.
- * @spec UI-NAV-BELL-001, UI-NAV-BELL-003, UI-NAV-BELL-004, UI-NAV-BELL-005, UI-NAV-BELL-006, UI-NAV-BELL-007, UI-NAV-BELL-008, UI-NAV-BELL-009, UI-NAV-BELL-012, UI-NAV-BELL-013, UI-NAV-BELL-014
+ * @spec UI-NAV-BELL-001, UI-NAV-BELL-003, UI-NAV-BELL-004, UI-NAV-BELL-005, UI-NAV-BELL-006, UI-NAV-BELL-007, UI-NAV-BELL-008, UI-NAV-BELL-009, UI-NAV-BELL-012, UI-NAV-BELL-013, UI-NAV-BELL-014, UI-NAV-BELL-018
  * @spec UI-NAV-NLIVE-001, UI-NAV-NLIVE-006, UI-NAV-MENU-003, NOTIF-BELL-001, NOTIF-BELL-002, NOTIF-BELL-003, NOTIF-BELL-004, NOTIF-BELL-005, NOTIF-BELL-006, NOTIF-BELL-007, NOTIF-LIVE-006, UI-DS-FEED-003
  */
 export function NotificationBell() {

@@ -290,21 +290,8 @@ function keepsLineBreaks(container, value) {
   });
 }
 
-/**
- * Newest first as the page shows it: the instants reversed, entries that share an instant kept in EVAL's kind order
- * (UI-PAGE-TIME-017), so a decision still precedes the stage it opens.
- */
-function newestFirst(letters) {
-  const groups = [];
-  for (const letter of letters) {
-    const at = TIMELINE[LETTERS.indexOf(letter)].atIso;
-    const last = groups.at(-1);
-    if (last && last.at === at) last.letters.push(letter);
-    else groups.push({ at, letters: [letter] });
-  }
-  return groups.reverse().flatMap((g) => g.letters);
-}
-const NEWEST_FIRST = newestFirst(LETTERS);
+/** Newest first as the page shows it: the exact reverse of EVAL's order, entries that share an instant included (UI-PAGE-TIME-017). */
+const NEWEST_FIRST = [...LETTERS].reverse();
 
 beforeEach(() => {
   resetBrowserState();
@@ -322,11 +309,11 @@ afterEach(() => {
 
 describe('order and grouping', () => {
   // @spec UI-PAGE-TIME-001, UI-PAGE-TIME-003, UI-PAGE-TIME-017
-  it('renders every entry of the record timeline, unmerged, newest first with the instants reversed and ties in EVAL order', async () => {
+  it('renders every entry of the record timeline, unmerged, newest first in the exact reverse of EVAL order, ties included', async () => {
     await openTimeline();
     expect(shownLetters()).toEqual(NEWEST_FIRST);
-    // Entries with one instant keep EVAL's kind order (C, D, E at 15:12 still read C, D, E newest first).
-    expect(NEWEST_FIRST.join('')).toContain('CDE');
+    // Entries with one instant reverse too (C, D, E at 15:12 read E, D, C newest first).
+    expect(shownLetters().join('')).toContain('EDC');
     for (const li of shownEntries()) expect(li.querySelectorAll('time')).toHaveLength(1);
   });
 
@@ -559,7 +546,7 @@ describe('filters and privacy', () => {
     for (const name of ['All', 'Decisions', 'SLA', 'Corrections and reopenings']) expect(control(name)).toBeTruthy();
 
     await user.click(control('SLA'));
-    await waitFor(() => expect(shownLetters()).toEqual(newestFirst(['B', 'D', 'E', 'G', 'L'])));
+    await waitFor(() => expect(shownLetters()).toEqual(['L', 'G', 'E', 'D', 'B']));
 
     await user.click(control('Corrections and reopenings'));
     await waitFor(() => expect(shownLetters()).toEqual(['K', 'J']));

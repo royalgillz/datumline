@@ -2,8 +2,8 @@
 // 11b, area B9 (slice-10 closure carry-overs C12 to C15): the Closure section
 // names a closing decision the record column already shows instead of
 // repeating its comment; the SLA attempts table writes a closed attempt's
-// outcome in SlaChip's closed form; the timeline keeps EVAL's kind order among
-// entries that share an instant when it reverses the instants, and leaves out
+// outcome in SlaChip's closed form; the timeline's newest-first view is the
+// exact reverse of EVAL's order, ties of one instant included, and leaves out
 // an `sla_started` entry that the first `sla_opened` repeats; the print view
 // prints the timeline oldest first in two columns and the ThresholdBand with
 // its captions.
@@ -217,11 +217,11 @@ describe('a restore continuation in the SLA attempts table', () => {
 
 describe('the timeline', () => {
   // @spec UI-PAGE-TIME-017
-  it("reverses the instants only, keeping EVAL's kind order among entries that share an instant", async () => {
+  it("lists newest first in the exact reverse of EVAL's order, reversing entries that share an instant too", async () => {
     await openEvaluationPage({ role: 'qa_lead', records: [closedRecord({ timeline: TIES })] });
     const timeline = await region('timeline');
-    // Newest first: T2's entries, then T1's, each instant in EVAL's order.
-    expect(lettersIn(timeline, ['A', 'B', 'C', 'D', 'E'])).toEqual(['C', 'D', 'E', 'A', 'B']);
+    // Newest first: T2's entries, then T1's, each instant reversed as well.
+    expect(lettersIn(timeline, ['A', 'B', 'C', 'D', 'E'])).toEqual(['E', 'D', 'C', 'B', 'A']);
   });
 
   // @spec UI-PAGE-TIME-018
