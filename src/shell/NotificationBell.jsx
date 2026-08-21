@@ -29,8 +29,9 @@ const CATEGORY_ICONS = Object.freeze({ workflow: ClipboardList, sla: Clock, recu
 const noSubscribe = () => () => {};
 const noSnapshot = () => null;
 
-// The states in which App keeps the same user's shell mounted, detached (App's DETACHED_STATES).
-const KEPT_STATES = new Set(['store_unavailable', 'booting', 'load_failed']);
+// The states in which App keeps (DETACHED_STATES) or shows (REAUTH_STATES) the same user's shell while
+// DATA's snapshot carries no bootstrap; App's other shown states, ready and refreshing, carry one.
+const KEPT_STATES = new Set(['store_unavailable', 'booting', 'load_failed', 'session_expired', 'revalidating']);
 // Per boot: the last bootstrap read and the user it was read for; per snapshot: its kept copy.
 // shortcut: only a new bootstrap replaces the hold, so a first Booting after the same user signs in again
 // would read it; nothing outside the kept shell reads useShellBoot then. Clear it on sign-out if that changes.
@@ -38,10 +39,11 @@ const heldBootstraps = new WeakMap();
 const keptSnapshots = new WeakMap();
 
 /**
- * The snapshot the kept shell reads: as given, except that while the same
- * user's shell is kept in StoreUnavailable, Booting or LoadFailed with no
- * bootstrap (DATA nulls it in Booting and LoadFailed), it carries the last
- * bootstrap read from this boot for that user.
+ * The snapshot the shell reads: as given, except that while the same user's
+ * shell is kept in StoreUnavailable, Booting or LoadFailed, or shown in
+ * SessionExpired or Revalidating, with no bootstrap (DATA carries one only in
+ * Ready and Refreshing), it carries the last bootstrap read from this boot
+ * for that user.
  * @spec UI-NAV-BOOT-047
  */
 export function keptShellSnapshot(boot, snapshot) {
