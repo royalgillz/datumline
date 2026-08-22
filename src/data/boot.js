@@ -142,7 +142,7 @@ export function createBoot({ fetch, BroadcastChannel, EventSource, locks, reload
   const pastEpochs = new Set(); // epochs this tab moved away from: an answer under one is late, not a new store
   let unheldEpoch = null; // a new epoch seen outside Ready (Revalidating): the refresh waits for Ready
   let signedOutGate = null; // the shell's gate for a signed_out session event (setSignedOutGate)
-  let signingOutBehindGate = false;
+  let signingOutBehindGate = false; // the gate was asked and has not answered
   let logoutInFlight = false; // this tab's own logout request is sent and not answered
 
   status.subscribe(publish);
@@ -237,7 +237,7 @@ export function createBoot({ fetch, BroadcastChannel, EventSource, locks, reload
   }
 
   /** 401 UNAUTHENTICATED while the workspace is held: branch on details.reason (IAM-CLIENT-011). */
-  // @spec DATA-LOAD-040
+  // @spec DATA-LOAD-040, DATA-LOAD-041
   function unauthenticated(error) {
     if (error.details?.reason === 'deactivated') {
       clearToSignedOut({ signedOutReason: 'deactivated' });
@@ -246,8 +246,8 @@ export function createBoot({ fetch, BroadcastChannel, EventSource, locks, reload
     // shortcut: idle_expired (decision G45, IAM-IDLE-013) takes the expired path until the idle sign-out is built.
     abandonLoad();
     stopTimers();
-    // The server ends the session before it answers logout: the user is leaving, so never ask them to sign in again.
-    if (logoutInFlight) return;
+    // The user is leaving, in this tab or another: never ask them to sign in again (the server ends the session before it answers logout).
+    if (logoutInFlight || signingOutBehindGate) return;
     set({ state: 'session_expired', failure: failureOf(error), stillLoading: false });
   }
 
@@ -584,6 +584,7 @@ export function createBoot({ fetch, BroadcastChannel, EventSource, locks, reload
     abandonLoad();
     stopTimers();
     dropUserData();
+    signingOutBehindGate = false; // an unanswered gate belongs to the session just cleared
     api.setExpectedUser(null);
     set(
       {
@@ -701,8 +702,8 @@ export function createBoot({ fetch, BroadcastChannel, EventSource, locks, reload
      * intent in flight; when any intent is failed, ask
      * `confirmDiscard([{ key, action, failure }])` once. A false answer keeps
      * the user signed in with the intents kept and resolves false; otherwise
-     * logout, clear and broadcast, resolving true.
-     * @spec DATA-LOAD-018, DATA-LOAD-019, IAM-CLIENT-026
+     * broadcast, logout and clear, resolving true.
+     * @spec DATA-LOAD-018, DATA-LOAD-019, IAM-CLIENT-026, IAM-CLIENT-028
      */
     async signOut({ confirmDiscard } = {}) {
       if (core.state === 'ready' && core.user && !core.userSwitched) await boot.intents.whenSettled();
@@ -711,6 +712,8 @@ export function createBoot({ fetch, BroadcastChannel, EventSource, locks, reload
         const failed = boot.intents.pendingForSignOut();
         if (failed.length > 0 && !(await confirmDiscard(failed))) return false;
       }
+      // Before the request: the server closes the live stream, which another tab may hold, before it answers.
+      channel?.postMessage(SIGNED_OUT_MESSAGE);
       if (signedIn) {
         logoutInFlight = true;
         try {
@@ -721,7 +724,6 @@ export function createBoot({ fetch, BroadcastChannel, EventSource, locks, reload
         logoutInFlight = false;
       }
       clearToSignedOut();
-      channel?.postMessage(SIGNED_OUT_MESSAGE);
       return true;
     },
 
