@@ -143,6 +143,7 @@ export function createBoot({ fetch, BroadcastChannel, EventSource, locks, reload
   let unheldEpoch = null; // a new epoch seen outside Ready (Revalidating): the refresh waits for Ready
   let signedOutGate = null; // the shell's gate for a signed_out session event (setSignedOutGate)
   let signingOutBehindGate = false;
+  let logoutInFlight = false; // this tab's own logout request is sent and not answered
 
   status.subscribe(publish);
 
@@ -236,6 +237,7 @@ export function createBoot({ fetch, BroadcastChannel, EventSource, locks, reload
   }
 
   /** 401 UNAUTHENTICATED while the workspace is held: branch on details.reason (IAM-CLIENT-011). */
+  // @spec DATA-LOAD-040
   function unauthenticated(error) {
     if (error.details?.reason === 'deactivated') {
       clearToSignedOut({ signedOutReason: 'deactivated' });
@@ -244,6 +246,8 @@ export function createBoot({ fetch, BroadcastChannel, EventSource, locks, reload
     // shortcut: idle_expired (decision G45, IAM-IDLE-013) takes the expired path until the idle sign-out is built.
     abandonLoad();
     stopTimers();
+    // The server ends the session before it answers logout: the user is leaving, so never ask them to sign in again.
+    if (logoutInFlight) return;
     set({ state: 'session_expired', failure: failureOf(error), stillLoading: false });
   }
 
@@ -708,11 +712,13 @@ export function createBoot({ fetch, BroadcastChannel, EventSource, locks, reload
         if (failed.length > 0 && !(await confirmDiscard(failed))) return false;
       }
       if (signedIn) {
+        logoutInFlight = true;
         try {
           await api.post('/api/auth/logout', {});
         } catch {
           // The tab clears its data even when logout fails; a session that survived meets its session events.
         }
+        logoutInFlight = false;
       }
       clearToSignedOut();
       channel?.postMessage(SIGNED_OUT_MESSAGE);

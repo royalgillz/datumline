@@ -12,6 +12,8 @@
 //     and posts 'signed-out' on BroadcastChannel('groundline-auth');
 //   - another tab that receives 'signed-out' clears its loaded data and shows
 //     the sign-in screen (signed_out) without calling logout itself;
+//   - a 401 met while the logout request is in flight (the server closes the
+//     stream before it answers) never shows session_expired or load_failed;
 //   - no snapshot in signed_out ever carries loaded data;
 //   - after sign-out nothing from the cache is reused: the next sign-in loads
 //     a fresh bootstrap for the new user.
@@ -26,17 +28,21 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createBoot } from '../../../src/data/boot.js';
 import {
   AUTH_ME_QA_LEAD,
+  AUTH_ME_QAS,
   BOOTSTRAP_BRANDING,
   bootOptions,
   bootstrapWith,
   createBroadcastHub,
   createFakeApi,
+  deferred,
   expectedUserOf,
   flush,
   QA_LEAD_ID,
   QAS_ID,
   reply,
+  replyError,
   scriptSignedInQas,
+  STORE_EPOCH,
   track,
   trackSnapshots,
   useBootClock,
@@ -127,6 +133,104 @@ describe('signing out in this tab', () => {
     expect(boot.getSnapshot().state).toBe('ready');
     expect(boot.getSnapshot().user.id).toBe(QA_LEAD_ID);
     expect(boot.getSnapshot().bootstrap.user.id).toBe(QA_LEAD_ID);
+  });
+});
+
+describe('a 401 while the logout request is in flight', () => {
+  // The server ends the session and closes its stream before it answers logout.
+  async function startSigningOut() {
+    const hub = createBroadcastHub();
+    const fake = scriptLiveRoutes(scriptSignedInQas(createFakeApi()));
+    const logout = deferred();
+    fake.on('POST', '/api/auth/logout', logout);
+    const sources = createFakeEventSources();
+    const boot = createBoot(liveBootOptions({ fake, hub, sources }));
+    boots.push(boot);
+    const seen = trackSnapshots(boot);
+    track(boot.start());
+    await flush();
+    const stream = sources.latest();
+    stream.open();
+    await flush();
+    expect(boot.getSnapshot().state).toBe('ready');
+    return { fake, boot, seen, stream, logout };
+  }
+
+  const statesOf = (seen) => [...new Set(seen.snapshots.map((s) => s.state))];
+
+  // @spec DATA-LOAD-040
+  it.each(['missing', 'expired'])('never enters session_expired when the stream closes and the session check answers 401 %s', async (reason) => {
+    const { fake, boot, seen, stream, logout } = await startSigningOut();
+    const signedOut = track(boot.signOut());
+    await flush();
+    expect(fake.requestsTo('POST', '/api/auth/logout')).toHaveLength(1);
+
+    fake.on('GET', '/api/auth/me', replyError(401, 'UNAUTHENTICATED', 'Sign in to continue.', { reason }));
+    const checks = fake.requestsTo('GET', '/api/auth/me').length;
+    stream.refuse();
+    await flush();
+    expect(fake.requestsTo('GET', '/api/auth/me').length, 'the session check ran').toBeGreaterThan(checks);
+    expect(boot.getSnapshot().state).toBe('ready');
+
+    logout.release(reply(204));
+    await flush();
+    expect(signedOut.status).toBe('fulfilled');
+    expect(boot.getSnapshot().state).toBe('signed_out');
+    expect(statesOf(seen)).not.toContain('session_expired');
+    expectNoLoadedDataWhileSignedOut(seen);
+  });
+
+  // @spec DATA-LOAD-040
+  it('never enters load_failed when a refresh in progress meets the 401', async () => {
+    const { fake, boot, seen, stream, logout } = await startSigningOut();
+    const bootstrap = deferred();
+    fake.on('GET', '/api/bootstrap', bootstrap);
+    stream.emit('resync', { storeEpoch: STORE_EPOCH, storeRev: 42, reason: 'gap' });
+    await flush();
+    expect(boot.getSnapshot().state).toBe('refreshing');
+
+    track(boot.signOut());
+    await flush();
+    bootstrap.release(replyError(401, 'UNAUTHENTICATED', 'Sign in to continue.', { reason: 'missing' }));
+    await flush();
+    expect(boot.getSnapshot().state).toBe('refreshing');
+
+    logout.release(reply(204));
+    await flush();
+    expect(boot.getSnapshot().state).toBe('signed_out');
+    expect(statesOf(seen)).not.toContain('session_expired');
+    expect(statesOf(seen)).not.toContain('load_failed');
+  });
+
+  // @spec DATA-LOAD-034, DATA-LOAD-040
+  it('still clears at once when the 401 says deactivated', async () => {
+    const { fake, boot, stream } = await startSigningOut();
+    track(boot.signOut());
+    await flush();
+    fake.on('GET', '/api/auth/me', replyError(401, 'UNAUTHENTICATED', 'Your access was revoked.', { reason: 'deactivated' }));
+    stream.refuse();
+    await flush();
+    expect(boot.getSnapshot().state).toBe('signed_out');
+    expect(boot.getSnapshot().signedOutReason).toBe('deactivated');
+  });
+
+  // @spec DATA-LOAD-006, DATA-LOAD-040
+  it('enters session_expired again in the next session, after a logout that failed', async () => {
+    const { fake, boot, logout } = await startSigningOut();
+    track(boot.signOut());
+    await flush();
+    logout.release(replyError(500, 'INTERNAL', 'Something went wrong.'));
+    await flush();
+    expect(boot.getSnapshot().state).toBe('signed_out');
+
+    fake.on('POST', '/api/auth/login', reply(200, AUTH_ME_QAS));
+    track(boot.signIn({ email: 'qas@test.local', password: 'a long enough passphrase' }));
+    await flush();
+    expect(boot.getSnapshot().state).toBe('ready');
+    fake.on('GET', '/api/evaluations/EV-1', replyError(401, 'UNAUTHENTICATED', 'Your session expired.', { reason: 'expired' }));
+    track(boot.get('/api/evaluations/EV-1'));
+    await flush();
+    expect(boot.getSnapshot().state).toBe('session_expired');
   });
 });
 
