@@ -28,7 +28,7 @@ import { expect, test } from '@playwright/test';
 
 import { ROLE_KEYS, signInAs } from './helpers/sessions.js';
 
-const PRODUCT = 'Groundline';
+const PRODUCT = 'Datumline';
 const CONTROL_HEIGHTS = [32, 36, 40];
 const TEXT_SPACING_CSS =
   '* { line-height: 1.5 !important; letter-spacing: 0.12em !important; word-spacing: 0.16em !important; } p { margin-bottom: 2em !important; }';
@@ -56,7 +56,7 @@ function openSliceThreeRoutes(page, capabilities) {
 }
 
 function expectedUserHeaders(user) {
-  return { 'X-Groundline-Expected-User': user.id };
+  return { 'X-Datumline-Expected-User': user.id };
 }
 
 async function firstEvaluationId(page, user) {

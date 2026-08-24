@@ -36,7 +36,7 @@ import { expect, firefox, test, webkit } from '@playwright/test';
 import { signInAs } from './helpers/sessions.js';
 
 const BASE_URL = 'http://localhost:5174';
-const PRODUCT = 'Groundline';
+const PRODUCT = 'Datumline';
 const LIVE_TIMEOUT = 30000;
 const REVIEW_ACTION = 'closeNotEscalated';
 const ENGINES = [
@@ -45,7 +45,7 @@ const ENGINES = [
 ];
 
 function apiHeaders(user) {
-  return { 'X-Groundline-Expected-User': user.id };
+  return { 'X-Datumline-Expected-User': user.id };
 }
 
 async function getData(page, user, url) {

@@ -3,13 +3,13 @@
 // API tests for the server side of the inactivity timeout (identity-access
 // design, Inactivity Timeout; Request Pipeline and Session Checks; Sessions),
 // against the in-process server with the real IAM component built with
-// GL_IDLE_TIMEOUT_MINUTES=15, real sign-in cookies and the manual clock.
+// DL_IDLE_TIMEOUT_MINUTES=15, real sign-in cookies and the manual clock.
 //
 // Expected behavior:
 //   - SessionInfo carries idleTimeoutMinutes 15 and idleExpiresAtIso, the
 //     session's lastActivityAtIso plus 15 minutes, in the sign-in response and
 //     in GET /api/auth/me;
-//   - a request is interactive unless it carries X-Groundline-Background: 1
+//   - a request is interactive unless it carries X-Datumline-Background: 1
 //     or is the live-update stream; only interactive requests and
 //     POST /api/auth/activity move lastActivityAtIso;
 //   - a request after lastActivityAtIso plus 15 minutes is 401
@@ -49,7 +49,7 @@ const OPS_LEAD = PIPELINE_USERS.opsLead;
 
 const MINUTE_MS = 60 * 1000;
 const IDLE_MS = 15 * MINUTE_MS;
-const IDLE_ENV = Object.freeze({ GL_IDLE_TIMEOUT_MINUTES: '15' });
+const IDLE_ENV = Object.freeze({ DL_IDLE_TIMEOUT_MINUTES: '15' });
 const IDLE_MESSAGE = 'You were signed out after 15 minutes of inactivity.';
 
 const openStreams = [];
@@ -110,7 +110,7 @@ describe('SessionInfo with the idle timeout on', () => {
 
 describe('interactive and background requests', () => {
   // @spec IAM-IDLE-003, IAM-IDLE-005, IAM-STORE-008
-  it('does not move the idle deadline on a request marked X-Groundline-Background: 1', async () => {
+  it('does not move the idle deadline on a request marked X-Datumline-Background: 1', async () => {
     const server = await startIdleServer();
     const { client } = await signInUser(server, QAS);
     server.clock.set(isoAfterStart(5 * MINUTE_MS));

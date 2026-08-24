@@ -22,10 +22,10 @@
 //      (no password) or a `reset` token (a password) with
 //      `user.setup_link_issued`. Both files reach disk through the
 //      repository's unit of work (atomic replace).
-//   4. Print the link on GL_PUBLIC_ORIGIN and release the lock (releaseLockAfter).
+//   4. Print the link on DL_PUBLIC_ORIGIN and release the lock (releaseLockAfter).
 //
 // CLI: node scripts/iam-admin.mjs --email <email>; the store directory comes
-// from GL_DATA_PATH. Exits 0 on success and 1 with the reason on a refusal or a failed lock release.
+// from DL_DATA_PATH. Exits 0 on success and 1 with the reason on a refusal or a failed lock release.
 // Test data only: this script holds no record and no PHI.
 // @spec IAM-CLI-001, IAM-CLI-002, IAM-CLI-003, IAM-CLI-004, IAM-CLI-005, IAM-CLI-006, IAM-CLI-007, IAM-CLI-008, IAM-CLI-009, IAM-CLI-010, IAM-CLI-011
 
@@ -95,7 +95,7 @@ export async function runIamAdmin({ argv = [], storeDir, env = process.env, fs =
   const lines = [];
   const args = parseArgs(argv);
   if (args.error) return { exitCode: 1, lines: [args.error] };
-  if (typeof storeDir !== 'string' || storeDir.length === 0) return { exitCode: 1, lines: ['Set GL_DATA_PATH to the store file, then run the command again.'] };
+  if (typeof storeDir !== 'string' || storeDir.length === 0) return { exitCode: 1, lines: ['Set DL_DATA_PATH to the store file, then run the command again.'] };
 
   const dataPath = join(storeDir, DATA_FILE_NAME);
   const lockPath = `${dataPath}.lock`;
@@ -120,7 +120,7 @@ export async function runIamAdmin({ argv = [], storeDir, env = process.env, fs =
 /** The work done while holding the lock; resolves to `{ exitCode, lines }` and never throws. */
 async function runLocked({ args, storeDir, dataPath, env, fs, now, lines }) {
   try {
-    const config = loadConfig({ NODE_ENV: env.NODE_ENV, GL_DATA_PATH: dataPath });
+    const config = loadConfig({ NODE_ENV: env.NODE_ENV, DL_DATA_PATH: dataPath });
     const iamComponent = createIamComponent({ env, fs });
     const components = PRODUCTION_COMPONENTS.map((c) => (c.key === 'iam' ? iamComponent : c));
     const registry = assemble(components, config, fs);
@@ -196,7 +196,7 @@ async function runLocked({ args, storeDir, dataPath, env, fs, now, lines }) {
     const kind = value.purpose === 'reset' ? 'Reset' : 'Setup';
     lines.push(`${kind} link for ${args.email}, valid until ${value.expiresAtIso}:`);
     lines.push(formatSetupLink(value.token, publicOrigin));
-    lines.push('Start the Groundline server, then open the link to set the password.');
+    lines.push('Start the Datumline server, then open the link to set the password.');
     return { exitCode: 0, lines };
   } catch (error) {
     return { exitCode: 1, lines: [...lines, `Nothing was changed: ${String(error?.message ?? error)}`] };

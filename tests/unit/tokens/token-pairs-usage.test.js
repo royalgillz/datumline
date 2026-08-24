@@ -2,7 +2,7 @@
 // TOKEN_PAIRS lists every pair the client paints: a class string that sets
 // both a token background (bg-X) and a token text colour (text-Y) on one
 // element names a pair, and that pair must be declared for both themes.
-// Scans the Groundline client (src/ui, src/shell, src/app; never V1.103).
+// Scans the Datumline client (src/ui, src/shell, src/app; never V1.103).
 import { describe, it, expect } from 'vitest';
 import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';

@@ -24,7 +24,7 @@ export const SEARCH_PATH = '/api/search/queries/records';
 const PAGE_LIMIT = 50;
 const GROUP_PREVIEW = 5;
 const DEBOUNCE_MS = 150;
-const STATE_KEY = 'groundlineSearch';
+const STATE_KEY = 'datumlineSearch';
 const ALL_TYPES = 'all'; // the SegmentedControl value of the all-types view
 
 // One value per page load: history state survives a reload in the browser,

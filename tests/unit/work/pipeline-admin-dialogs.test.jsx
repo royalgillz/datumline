@@ -64,7 +64,7 @@ import { DIRECTORY, pageHeader, PEOPLE } from '../../helpers/ui/evaluation-proje
 import { authMeFor, bootstrapWithDirectory } from '../../helpers/ui/work-item-fixtures.js';
 import { resetBrowserState, setViewportWidth } from '../helpers/shell.jsx';
 
-const MOUNTS_KEY = '__groundline10bB10PanelAdminMounts';
+const MOUNTS_KEY = '__datumline10bB10PanelAdminMounts';
 
 const recorded = vi.hoisted(() => (exportName) => async (importOriginal) => {
   const mod = await importOriginal();
@@ -72,7 +72,7 @@ const recorded = vi.hoisted(() => (exportName) => async (importOriginal) => {
   const { createElement: h, useEffect } = await import('react');
   function Recorded(props) {
     useEffect(() => {
-      (globalThis.__groundline10bB10PanelAdminMounts ??= []).push({ dialog: exportName, id: props?.evaluation?.id, version: props?.evaluation?.version });
+      (globalThis.__datumline10bB10PanelAdminMounts ??= []).push({ dialog: exportName, id: props?.evaluation?.id, version: props?.evaluation?.version });
     }, []);
     return h(mod[exportName], props);
   }

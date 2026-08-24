@@ -214,7 +214,7 @@ describe('other unavailable reasons', () => {
   // @spec DATA-START-011, DATA-START-012
   it.each([
     ['an older schemaVersion', () => corruptDocument('oldSchema'), 'Stop the server, then run npm run seed -- --force'],
-    ['a newer schemaVersion', () => corruptDocument('newSchema'), 'Data was written by a newer Groundline'],
+    ['a newer schemaVersion', () => corruptDocument('newSchema'), 'Data was written by a newer Datumline'],
   ])('reports %s on GET /api/health and on every other endpoint', async (_label, build, expected) => {
     const server = await startTestServer({ store: build() });
     const health = await healthOf(server);

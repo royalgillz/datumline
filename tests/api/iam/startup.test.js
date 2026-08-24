@@ -108,7 +108,7 @@ async function startWithCredentials({ accounts = ACCOUNTS, credentials, env } = 
  * the test timings and a capturing logger.
  */
 async function startPreparedServer({ accounts = ACCOUNTS, prepare }) {
-  const temp = await makeTempStoreDir({ prefix: 'groundline-iam-startup-' });
+  const temp = await makeTempStoreDir({ prefix: 'datumline-iam-startup-' });
   const logs = [];
   let server = null;
   const handle = {
@@ -133,11 +133,11 @@ async function startPreparedServer({ accounts = ACCOUNTS, prepare }) {
   await prepare(temp);
   const base = loadConfig({
     NODE_ENV: 'test',
-    GL_DATA_PATH: temp.dataPath,
-    GL_HOST: '127.0.0.1',
-    GL_PORT: '0',
-    GL_JOBS: 'off',
-    GL_ALLOWED_ORIGINS: TEST_ORIGIN,
+    DL_DATA_PATH: temp.dataPath,
+    DL_HOST: '127.0.0.1',
+    DL_PORT: '0',
+    DL_JOBS: 'off',
+    DL_ALLOWED_ORIGINS: TEST_ORIGIN,
   });
   const config = Object.freeze({
     ...base,
@@ -352,8 +352,8 @@ describe('no usable Administrator', () => {
 describe('no usable Administrator after a configuration change disables a provider', () => {
   // @spec IAM-BOOT-005, IAM-GUARD-002
   it('starts, logs an error and reports degraded iam.administrators when the Administrator has a password but local is disabled', async () => {
-    // A non-loopback IAM host without GL_AUTH_ALLOW_LOCAL disables the local provider.
-    const server = await startWithCredentials({ env: { GL_HOST: '0.0.0.0' } });
+    // A non-loopback IAM host without DL_AUTH_ALLOW_LOCAL disables the local provider.
+    const server = await startWithCredentials({ env: { DL_HOST: '0.0.0.0' } });
     const stored = credentialsDocument(ACCOUNTS).credentials.find((c) => c.userId === ADMIN.id);
     expect(typeof stored.passwordHash).toBe('string');
 
@@ -370,8 +370,8 @@ describe('no usable Administrator after a configuration change disables a provid
   });
 
   // @spec IAM-BOOT-005
-  it('reports iam.administrators healthy for the same store when GL_AUTH_ALLOW_LOCAL=1 keeps local enabled (control)', async () => {
-    const server = await startWithCredentials({ env: { GL_HOST: '0.0.0.0', GL_AUTH_ALLOW_LOCAL: '1' } });
+  it('reports iam.administrators healthy for the same store when DL_AUTH_ALLOW_LOCAL=1 keeps local enabled (control)', async () => {
+    const server = await startWithCredentials({ env: { DL_HOST: '0.0.0.0', DL_AUTH_ALLOW_LOCAL: '1' } });
     const condition = server.health.adminView().conditions.find((c) => c.name === 'iam.administrators');
     expect(condition).toMatchObject({ degraded: false, details: { noUsableAdministrator: false } });
     expect(server.logs.some((line) => line.level === 'error' && /administrator/i.test(line.message))).toBe(false);

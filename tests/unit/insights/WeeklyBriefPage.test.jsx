@@ -147,7 +147,7 @@ function briefData({ preset = PERIOD.preset, strip = {}, needsAttention } = {}) 
     asOfIso: START_ISO,
     period,
     header: {
-      productName: 'Groundline',
+      productName: 'Datumline',
       organizationName: ORGANIZATION_NAME,
       period,
       programs: [{ code: 'HAVEN', name: 'Haven' }],
@@ -295,7 +295,7 @@ describe('the content', () => {
     for (let i = 1; i < sections.length; i += 1) expect(before(sections[i - 1], sections[i]), `${SECTION_ORDER[i - 1]} before ${SECTION_ORDER[i]}`).toBe(true);
 
     const header = textOf(sections[0]);
-    expect(header).toContain('Groundline');
+    expect(header).toContain('Datumline');
     expect(header).toContain(ORGANIZATION_NAME);
     expect(header).toContain('Sep 28 to Oct 4, 2026 (Eastern Time)');
     expect(header).toMatch(/Haven|HAVEN/);
@@ -492,7 +492,7 @@ describe('Copy summary', () => {
     const text = current.clipboard.writeText.mock.calls[0][0];
     expect(typeof text).toBe('string');
     const data = briefData();
-    expect(text).toContain('Groundline');
+    expect(text).toContain('Datumline');
     expect(text).toContain(ORGANIZATION_NAME);
     expect(text).toContain('Sep 28 to Oct 4, 2026 (Eastern Time)');
     expect(text).toContain(BOTTOM_LINE);

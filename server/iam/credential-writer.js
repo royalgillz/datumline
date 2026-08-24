@@ -46,7 +46,7 @@ export function hashToken(token) {
  * The set-password URL of a raw token on the public origin, with the token
  * in the URL fragment: `{origin}/#/set-password?token={token}`.
  * @param {string} token
- * @param {string} publicOrigin GL_PUBLIC_ORIGIN
+ * @param {string} publicOrigin DL_PUBLIC_ORIGIN
  * @returns {string}
  */
 // @spec IAM-TOKEN-009, IAM-CONFIG-017

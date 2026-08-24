@@ -6,9 +6,9 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { readStored, writeStored } from '../ui/storage.js';
 
 /** @spec UI-NAV-STORE-002, UI-NAV-STORE-003 */
-export const SIDEBAR_KEY = 'groundline:sidebar';
+export const SIDEBAR_KEY = 'datumline:sidebar';
 /** @spec UI-NAV-STORE-002, UI-NAV-STORE-003 */
-export const SHORTCUTS_KEY = 'groundline:shortcuts';
+export const SHORTCUTS_KEY = 'datumline:shortcuts';
 
 // Every mounted hook for a key hears a change made through any other one, so a
 // switch in the user menu reaches NextInMyWork and My Work at once

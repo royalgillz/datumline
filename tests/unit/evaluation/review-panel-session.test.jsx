@@ -134,7 +134,7 @@ const EXPIRED_MESSAGE = 'Your session has expired. Sign in again to continue.';
 const NO_LONGER = `${CLOSE} is no longer available:`;
 const CONFLICT_TITLE = `${EVAL_ID} changed while you were working`;
 const ALREADY_SENT = 'This change was already sent with different details.';
-const STORE_DOWN_TITLE = "Groundline's data store is unavailable";
+const STORE_DOWN_TITLE = "Datumline's data store is unavailable";
 const ACTION_TIMEOUT_MS = 30000;
 const COMMENT = TEXT.notEscalatedComment;
 
@@ -704,7 +704,7 @@ describe('a review panel send answered 500', () => {
   // @spec UI-PAGE-ERR-045
   it.each([
     ['INTEGRITY_VIOLATION', 'The change would break a data rule and was not saved.'],
-    ['INTERNAL_ERROR', 'Groundline hit an unexpected error. Try again.'],
+    ['INTERNAL_ERROR', 'Datumline hit an unexpected error. Try again.'],
   ])('shows a danger message in the panel with the request ID stating nothing was saved after %s, and keeps the inputs', async (code, message) => {
     const requestId = `req-${code.toLowerCase().replace(/_/g, '-')}`;
     await openAsLead([replyError(500, code, message, { requestId })]);
@@ -734,7 +734,7 @@ describe('the request ID of a failed review panel send', () => {
     ],
     ['IDEMPOTENCY_CONFLICT', () => replyError(409, 'IDEMPOTENCY_CONFLICT', 'This Idempotency-Key was used with a different request.', { requestId: 'req-panel-idem' }), 'req-panel-idem'],
     ['STORE_BUSY', () => replyError(503, 'STORE_BUSY', 'The data store is busy. Try again in a moment.', { requestId: 'req-panel-busy' }), 'req-panel-busy'],
-    ['INTERNAL_ERROR', () => replyError(500, 'INTERNAL_ERROR', 'Groundline hit an unexpected error. Try again.', { requestId: 'req-panel-internal' }), 'req-panel-internal'],
+    ['INTERNAL_ERROR', () => replyError(500, 'INTERNAL_ERROR', 'Datumline hit an unexpected error. Try again.', { requestId: 'req-panel-internal' }), 'req-panel-internal'],
     ['an unlisted code', () => replyError(418, 'TEAPOT_REFUSED', 'The server refused this change.', { requestId: 'req-panel-other' }), 'req-panel-other'],
   ])('offers the request ID of %s with Copy request ID in the panel that sent it', async (_label, answer, requestId) => {
     await openAsLead([answer()]);

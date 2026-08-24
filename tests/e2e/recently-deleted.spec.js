@@ -10,7 +10,7 @@
 // tests/e2e/, so the imports below are relative to that final place.
 //
 // Environment: playwright.config.js seeds a disposable store and starts the
-// Groundline server and Vite on 5174. The seed holds one draft its QAS
+// Datumline server and Vite on 5174. The seed holds one draft its QAS
 // deleted (scripts/seed/plan.js story `open-draft-deleted`); the expected
 // rows are read through the QAS's own session at run time, so another
 // scenario's deletion or restore changes both sides alike. Read-only.
@@ -40,7 +40,7 @@ const NOT_PERMITTED = 'This page is not available for your role';
 test.describe.configure({ mode: 'serial' });
 
 function apiHeaders(user) {
-  return { Origin: BASE_URL, 'X-Groundline-Expected-User': user.id };
+  return { Origin: BASE_URL, 'X-Datumline-Expected-User': user.id };
 }
 
 // @spec EVAL-DELETE-004, UI-WORK-TABLE-001, UI-WORK-TABLE-040

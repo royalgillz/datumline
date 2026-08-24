@@ -77,7 +77,7 @@ async function rejectionOf(fn) {
 }
 
 function liveLockMessage(pid, startedAtIso) {
-  return `Stop the Groundline server (pid ${pid}, started ${startedAtIso}) first, then run the command again.`;
+  return `Stop the Datumline server (pid ${pid}, started ${startedAtIso}) first, then run the command again.`;
 }
 
 /** The pid of a process that has already exited. */

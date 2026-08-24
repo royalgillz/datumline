@@ -1,7 +1,7 @@
 // Session-cookie client for API tests against the real IAM component
 // (sub-slice 2b). It signs in through POST /api/auth/login, keeps the
-// `groundline.sid` cookie the server sets, and sends it with the
-// X-Groundline-Expected-User header on every later request, the way the
+// `datumline.sid` cookie the server sets, and sends it with the
+// X-Datumline-Expected-User header on every later request, the way the
 // browser data layer does (identity-access design, Sessions, Client behavior).
 //
 // Built on the platform's api-client: the session header slot of
@@ -16,13 +16,13 @@
 import { createApiClient, sendRequest } from './api-client.js';
 
 /** The session cookie name over http on localhost (identity-access design, Sessions, Configuration). */
-export const SESSION_COOKIE_NAME = 'groundline.sid';
+export const SESSION_COOKIE_NAME = 'datumline.sid';
 
 /** The header that marks a request as background (non-interactive) for the idle timeout. */
-export const BACKGROUND_HEADER = 'X-Groundline-Background';
+export const BACKGROUND_HEADER = 'X-Datumline-Background';
 
 /** The expected-user header name. */
-export const EXPECTED_USER_HEADER = 'X-Groundline-Expected-User';
+export const EXPECTED_USER_HEADER = 'X-Datumline-Expected-User';
 
 /**
  * The `name=value` pair of the session cookie in a response's Set-Cookie
@@ -87,7 +87,7 @@ export function createSessionClient(baseUrl, { cookie = null, expectedUserId = n
     withoutCookie() {
       return createSessionClient(baseUrl, { cookie: null, expectedUserId, origin });
     },
-    /** GET marked as a background request (X-Groundline-Background: 1). */
+    /** GET marked as a background request (X-Datumline-Background: 1). */
     background(path, { headers = {}, query } = {}) {
       return client.get(path, { headers: { [BACKGROUND_HEADER]: '1', ...headers }, query });
     },

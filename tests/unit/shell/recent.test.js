@@ -11,14 +11,14 @@
 // (Global Search and Command Palette: Recent; URL state: a patient identifier
 // is never written to browser storage) and the B8 notes of
 // docs/research/slice3/slice3-plan.json (src/shell/recent.js,
-// groundline:recent:<userId>, references only, empty when storage is
+// datumline:recent:<userId>, references only, empty when storage is
 // unavailable).
 //
 // Module contract under test (the design names the file, not its exports; the
 // names below are the contract this test fixes for the build):
 //   src/shell/recent.js exports
 //     RECENT_LIMIT                10
-//     recentKey(userId)           "groundline:recent:<userId>"
+//     recentKey(userId)           "datumline:recent:<userId>"
 //     readRecent(userId)          the stored references [{ type, id }], newest
 //                                 first; [] when none, or when storage is
 //                                 unavailable; never throws
@@ -27,14 +27,14 @@
 //                                 never throws
 //     dropRecent(userId, refs)    removes those references; never throws
 //     clearRecent(userId)         removes the user's key; never throws
-//   Storage goes through src/ui/storage.js (try/catch, groundline: keys only).
+//   Storage goes through src/ui/storage.js (try/catch, datumline: keys only).
 //   The stored value is a JSON array of { type, id }.
 //
 // The App scenarios render the real App through signin-app-harness.js with
 // the live doubles of fake-event-source.js, on real timers: opening a record
 // route adds its reference; signing out, a session event with reason
 // signed_out or deactivated, and 'signed-out' on
-// BroadcastChannel('groundline-auth') remove the user's key.
+// BroadcastChannel('datumline-auth') remove the user's key.
 //
 // Vitest project 'ui' (jsdom). Test data only: every ID and name is fictional.
 
@@ -80,7 +80,7 @@ function installThrowingLocalStorage({ accessThrows = false } = {}) {
 }
 
 function stored(user) {
-  const raw = window.localStorage.getItem(`groundline:recent:${user}`);
+  const raw = window.localStorage.getItem(`datumline:recent:${user}`);
   return raw == null ? null : JSON.parse(raw);
 }
 
@@ -100,11 +100,11 @@ afterEach(() => {
 
 describe('recent.js', () => {
   // @spec UI-NAV-RECENT-002
-  it('keys the list by user as groundline:recent:<userId>', () => {
-    expect(recentKey(USER_A)).toBe(`groundline:recent:${USER_A}`);
+  it('keys the list by user as datumline:recent:<userId>', () => {
+    expect(recentKey(USER_A)).toBe(`datumline:recent:${USER_A}`);
     addRecent(USER_A, evaluationRef(34));
-    expect(window.localStorage.getItem(`groundline:recent:${USER_A}`)).not.toBeNull();
-    expect(Object.keys(window.localStorage)).toEqual([`groundline:recent:${USER_A}`]);
+    expect(window.localStorage.getItem(`datumline:recent:${USER_A}`)).not.toBeNull();
+    expect(Object.keys(window.localStorage)).toEqual([`datumline:recent:${USER_A}`]);
   });
 
   // @spec UI-NAV-RECENT-002, UI-NAV-URL-008
@@ -218,7 +218,7 @@ async function openSignedInApp({ hash = '#/work', hub = createBroadcastHub() } =
   await renderApp({ fake, hash, hub });
   await screen.findByRole('banner', {}, { timeout: 15000 });
   await screen.findByRole('heading', { level: 1 }, { timeout: 15000 });
-  return { fake, hub, user: authMe.data.user, key: `groundline:recent:${authMe.data.user.id}` };
+  return { fake, hub, user: authMe.data.user, key: `datumline:recent:${authMe.data.user.id}` };
 }
 
 async function go(hash) {
@@ -276,7 +276,7 @@ describe('Recent in the App', () => {
   it('removes the key when the user signs out', async () => {
     const { key, user } = await openSignedInApp({ hash: '#/evaluations/EV-1034' });
     await waitFor(() => expect(window.localStorage.getItem(key)).not.toBeNull());
-    window.localStorage.setItem('groundline:recent:USR-01JA4M3Z8K000000000000000B', '[{"type":"evaluation","id":"EV-1050"}]');
+    window.localStorage.setItem('datumline:recent:USR-01JA4M3Z8K000000000000000B', '[{"type":"evaluation","id":"EV-1050"}]');
 
     const ue = userEvent.setup();
     await ue.click(within(screen.getByRole('banner')).getByRole('button', { name: new RegExp(user.name) }));
@@ -290,7 +290,7 @@ describe('Recent in the App', () => {
     await expectSignInScreen();
     expect(window.localStorage.getItem(key)).toBeNull();
     // Another user's list is not this user's to clear.
-    expect(window.localStorage.getItem('groundline:recent:USR-01JA4M3Z8K000000000000000B')).not.toBeNull();
+    expect(window.localStorage.getItem('datumline:recent:USR-01JA4M3Z8K000000000000000B')).not.toBeNull();
   });
 
   // @spec UI-NAV-RECENT-005
@@ -308,12 +308,12 @@ describe('Recent in the App', () => {
   });
 
   // @spec UI-NAV-RECENT-005
-  it("removes the key when 'signed-out' arrives on BroadcastChannel('groundline-auth')", async () => {
+  it("removes the key when 'signed-out' arrives on BroadcastChannel('datumline-auth')", async () => {
     const hub = createBroadcastHub();
     const { key } = await openSignedInApp({ hash: '#/evaluations/EV-1034', hub });
     await waitFor(() => expect(window.localStorage.getItem(key)).not.toBeNull());
 
-    const otherTab = new hub.BroadcastChannel('groundline-auth');
+    const otherTab = new hub.BroadcastChannel('datumline-auth');
     await act(async () => {
       otherTab.postMessage('signed-out');
     });

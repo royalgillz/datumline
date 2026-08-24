@@ -10,7 +10,7 @@
 // tests/e2e/, so the imports below are relative to that final place.
 //
 // Environment: playwright.config.js seeds a disposable store and starts the
-// Groundline server and Vite on 5174. The seeded HAVEN snippet library
+// Datumline server and Vite on 5174. The seeded HAVEN snippet library
 // (scripts/seed/phrases.js, SNIPPETS) is untagged by rubric or flag, carries
 // rating bands, and holds no placeholders. The scenario reads the snippets
 // from the QAS's GET /api/bootstrap and the rubric from MDATA's draftConfig
@@ -41,7 +41,7 @@ test.describe.configure({ mode: 'serial' });
 
 function apiHeaders(user) {
   // POSTs need the app's Origin (the server's origin check), as the other e2e specs send it.
-  return { Origin: BASE_URL, 'X-Groundline-Expected-User': user.id };
+  return { Origin: BASE_URL, 'X-Datumline-Expected-User': user.id };
 }
 
 async function getData(session, path) {

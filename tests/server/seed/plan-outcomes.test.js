@@ -80,7 +80,7 @@ async function exists(path) {
 const dirs = [];
 
 async function tempOut() {
-  const dir = await makeTempStoreDir({ prefix: 'groundline-seed-outcome-' });
+  const dir = await makeTempStoreDir({ prefix: 'datumline-seed-outcome-' });
   dirs.push(dir);
   return { dir: dir.dir, dataPath: dir.dataPath, credentialsPath: join(dir.dir, 'credentials.json') };
 }

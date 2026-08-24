@@ -20,7 +20,7 @@ async function compileIndexCss() {
 }
 
 // The scanner sources exactly as @tailwindcss/vite builds them, with the
-// Groundline Vite root (web/) as the base for automatic detection.
+// Datumline Vite root (web/) as the base for automatic detection.
 function scannedFiles(c) {
   const viteRoot = toPosix(repoPath('web'));
   const rootSources = c.root === 'none' ? [] : c.root === null ? [{ base: viteRoot, pattern: '**/*', negated: false }] : [{ ...c.root, negated: false }];
@@ -111,7 +111,7 @@ describe('compiled output', () => {
   });
 
   // @spec UI-DS-BUILD-024
-  it('takes Tailwind sources only from web/index.html and the Groundline files under src/', () => {
+  it('takes Tailwind sources only from web/index.html and the Datumline files under src/', () => {
     const files = scannedFiles(compiler).map(toPosix);
     expect(files).toContain('web/index.html');
     expect(files).toContain('src/app/main.jsx');

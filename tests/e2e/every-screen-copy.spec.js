@@ -38,7 +38,7 @@ const WIDE = { width: 1280, height: 800 };
 /** Label maps whose values are names the design fixes in title case (design-system design, Labels). */
 const NAME_MAPS = ['STATUS_LABELS', 'STAGE_LABELS', 'CLASSIFICATION_LABELS', 'OUTCOME_LABELS', 'LIVE_STATE_LABELS', 'ROLE_LABELS', 'FLAG_KIND_LABELS', 'REQUIRED_ACTION_LABELS', 'EXPORT_KIND_LABELS'];
 /** Product and record-kind names the designs write in title case. */
-const NAMES = ['Care Navigators', 'Care Navigator', 'My Work', 'Program Management', 'Groundline', 'Red Flags', 'Red Flag', 'Critical Failures', 'Critical Failure', 'Operations', 'QA Leads', 'Program Directors', 'Administrators', 'Compliant', 'Noncompliant', 'Active', 'Inactive'];
+const NAMES = ['Care Navigators', 'Care Navigator', 'My Work', 'Program Management', 'Datumline', 'Red Flags', 'Red Flag', 'Critical Failures', 'Critical Failure', 'Operations', 'QA Leads', 'Program Directors', 'Administrators', 'Compliant', 'Noncompliant', 'Active', 'Inactive'];
 const CALENDAR_WORD = /^(Mon|Tue|Wed|Thu|Fri|Sat|Sun|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday|Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec|January|February|March|April|June|July|August|September|October|November|December|Eastern|Central|Mountain|Pacific|Time)\b/;
 /** One fact, one label: the labels the design names, and the variants it rules out. */
 const OTHER_LABELS = Object.freeze({ requester: 'Requested by', 'request reason': 'Rationale', 'reason for request': 'Rationale', 'decision rationale': 'Decision reason', 'reason for decision': 'Decision reason' });
@@ -59,7 +59,7 @@ function titleCaseWords(text, names) {
 }
 
 function apiHeaders(user) {
-  return { Origin: BASE_URL, 'X-Groundline-Expected-User': user.id };
+  return { Origin: BASE_URL, 'X-Datumline-Expected-User': user.id };
 }
 
 /** The first record ID of a GET list read with the session's own cookies, or null. */

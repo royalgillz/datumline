@@ -51,7 +51,7 @@ async function signInAs(...args) {
 }
 
 function apiHeaders(user) {
-  return { Origin: BASE_URL, 'Content-Type': 'application/json', 'X-Groundline-Expected-User': user.id };
+  return { Origin: BASE_URL, 'Content-Type': 'application/json', 'X-Datumline-Expected-User': user.id };
 }
 
 /** The page's bundle as the server computes it, through the page's own session. */

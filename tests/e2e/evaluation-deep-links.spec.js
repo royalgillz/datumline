@@ -13,7 +13,7 @@
 // tests/e2e/, so the imports below are relative to that final place.
 //
 // Environment: playwright.config.js seeds a disposable store and starts the
-// Groundline server and Vite on 5174 with the clock frozen at the seed
+// Datumline server and Vite on 5174 with the clock frozen at the seed
 // anchor. The scenarios only read. Records are picked at run time from the QA
 // Lead's lists by status and by the read's history arrays, never by a
 // hard-coded ID.
@@ -39,7 +39,7 @@ const STAGE_TEXT = /QAS Submission|QAS Rework|QA Lead Review|Ops Coaching|QA Lea
 const ZONE_LABEL = /\b(?:[ECMP][DS]T|AK[DS]T|HST|UTC|GMT[+-]\d{1,2}(?::\d{2})?)\b/;
 
 function apiHeaders(user) {
-  return { 'X-Groundline-Expected-User': user.id };
+  return { 'X-Datumline-Expected-User': user.id };
 }
 
 /** The summaries of the evaluations `session` can read with `status`. */

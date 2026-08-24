@@ -34,7 +34,7 @@ import { THEMES, WCAG_22_AA_TAGS } from './helpers/dev-a11y-style.js';
 import { signInAs } from './helpers/sessions.js';
 
 const BASE_URL = 'http://localhost:5174';
-const PRODUCT = 'Groundline';
+const PRODUCT = 'Datumline';
 const LIVE_TIMEOUT = 30000;
 const ENTRY = 'Reassign stage owner';
 const TEAM_BOARD = '#/pipeline?status=assigned_ops,coaching_delivered&lanes=owner';
@@ -42,7 +42,7 @@ const DIALOG_ROLES = { administrator: 'submitted', qa_lead: 'submitted', ops_lea
 const TABLE_ROLES = ['administrator', 'qa_lead', 'program_director'];
 
 async function getData(page, user, url) {
-  const res = await page.request.get(`${BASE_URL}${url}`, { headers: { 'X-Groundline-Expected-User': user.id } });
+  const res = await page.request.get(`${BASE_URL}${url}`, { headers: { 'X-Datumline-Expected-User': user.id } });
   expect(res.status(), await res.text()).toBe(200);
   return (await res.json()).data;
 }

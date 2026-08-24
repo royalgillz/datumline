@@ -134,9 +134,9 @@ function labelledRouteTitle(routeId, capabilities) {
  * hash, "This page is not available for your role" for a route the user's
  * capabilities do not permit (no redirect), otherwise the route's page with
  * its params and query. Sets `document.title` on every navigation: "{title}
- * · Groundline" from the route's title(params, record); for a forbidden route
+ * · Datumline" from the route's title(params, record); for a forbidden route
  * from title(params) with no record (none is read); "Page not found ·
- * Groundline" for a hash that names no route. The record is the one the
+ * Datumline" for a hash that names no route. The record is the one the
  * page handed the shell (useRouteRecord), or the `record` prop. A route a
  * capability-labelled sidebar item opens takes that item's resolved label.
  * The page is keyed by the router's form-instance key: a move to another

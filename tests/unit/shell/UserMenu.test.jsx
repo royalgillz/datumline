@@ -104,7 +104,7 @@ describe('keyboard shortcuts switch', () => {
     let toggle = within(popup).getByRole('switch', { name: /keyboard shortcuts/i });
     const before = toggle.getAttribute('aria-checked') === 'true';
     await user.click(toggle);
-    await waitFor(() => expect(window.localStorage.getItem('groundline:shortcuts')).toBe(before ? 'off' : 'on'));
+    await waitFor(() => expect(window.localStorage.getItem('datumline:shortcuts')).toBe(before ? 'off' : 'on'));
 
     toggle = screen.queryByRole('switch', { name: /keyboard shortcuts/i });
     if (!toggle) {
@@ -114,12 +114,12 @@ describe('keyboard shortcuts switch', () => {
     }
     expect(toggle).toHaveAttribute('aria-checked', before ? 'false' : 'true');
     await user.click(toggle);
-    await waitFor(() => expect(window.localStorage.getItem('groundline:shortcuts')).toBe(before ? 'on' : 'off'));
+    await waitFor(() => expect(window.localStorage.getItem('datumline:shortcuts')).toBe(before ? 'on' : 'off'));
   });
 
   // @spec UI-DS-A11Y-010, UI-NAV-STORE-003
   it('shows the stored "off" choice on the next load', async () => {
-    window.localStorage.setItem('groundline:shortcuts', 'off');
+    window.localStorage.setItem('datumline:shortcuts', 'off');
     const { popup } = await renderAndOpen('qa_lead');
     expect(within(popup).getByRole('switch', { name: /keyboard shortcuts/i })).toHaveAttribute(
       'aria-checked',
@@ -152,26 +152,26 @@ describe('theme choice and the dark-theme gate', () => {
     const { user, popup } = await renderAndOpen('qa_lead');
     await user.click(getThemeOption(popup, 'Dark'));
     await waitFor(() => expect(document.documentElement).toHaveAttribute('data-theme', 'dark'));
-    expect(window.localStorage.getItem('groundline:theme')).toBe('dark');
+    expect(window.localStorage.getItem('datumline:theme')).toBe('dark');
   });
 
   // @spec UI-DS-THEME-014
   it('applies and stores Light, then System, as the user picks them', async () => {
     setGate('open');
-    window.localStorage.setItem('groundline:theme', 'dark');
+    window.localStorage.setItem('datumline:theme', 'dark');
     const { user, fixtureUser } = await renderAndOpen('administrator', { theme: 'dark' });
 
     let popup = screen.queryByRole('menu') ?? screen.queryByRole('dialog');
     await user.click(getThemeOption(popup, 'Light'));
     await waitFor(() => expect(document.documentElement).toHaveAttribute('data-theme', 'light'));
-    expect(window.localStorage.getItem('groundline:theme')).toBe('light');
+    expect(window.localStorage.getItem('datumline:theme')).toBe('light');
 
     popup = screen.queryByRole('menu') ?? screen.queryByRole('dialog');
     if (!popup || queryThemeOptions(popup).length === 0) {
       popup = (await openUserMenu(user, fixtureUser)).popup;
     }
     await user.click(getThemeOption(popup, 'System'));
-    await waitFor(() => expect(window.localStorage.getItem('groundline:theme')).toBe('system'));
+    await waitFor(() => expect(window.localStorage.getItem('datumline:theme')).toBe('system'));
     // matchMedia in these tests reports no dark preference, so System resolves to light.
     expect(document.documentElement).toHaveAttribute('data-theme', 'light');
   });
@@ -202,7 +202,7 @@ describe('theme choice and the dark-theme gate', () => {
   // @spec UI-DS-THEME-013, UI-DS-THEME-014
   it('marks the stored choice as the checked option', async () => {
     setGate('open');
-    window.localStorage.setItem('groundline:theme', 'dark');
+    window.localStorage.setItem('datumline:theme', 'dark');
     const { popup } = await renderAndOpen('qas');
     const checked = queryThemeOptions(popup).filter((o) => o.checked);
     expect(checked.map((o) => o.name)).toEqual(['Dark']);

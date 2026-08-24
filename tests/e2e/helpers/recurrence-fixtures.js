@@ -47,7 +47,7 @@
 // `page.request` from tests/e2e/helpers/sessions.js signInAs). The QAS and the
 // Administrator act through API contexts the helper signs in and disposes, so
 // a browser session open in the test is never signed out. Every write sends
-// the Origin header, an Idempotency-Key and `X-Groundline-Expected-User` with
+// the Origin header, an Idempotency-Key and `X-Datumline-Expected-User` with
 // the caller's own user ID, as the client does.
 //
 // The evaluations are built here rather than through review-fixtures.js
@@ -84,7 +84,7 @@ async function userOf(request) {
 }
 
 function headers(user, extra = {}) {
-  return { Origin: BASE_URL, 'Content-Type': 'application/json', 'X-Groundline-Expected-User': user.id, ...extra };
+  return { Origin: BASE_URL, 'Content-Type': 'application/json', 'X-Datumline-Expected-User': user.id, ...extra };
 }
 
 async function dataOf(res, status, what) {

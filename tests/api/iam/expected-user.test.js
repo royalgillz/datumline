@@ -7,8 +7,8 @@
 //
 // Expected behavior:
 //   - every authenticated /api route other than GET /api/auth/me and
-//     GET /api/events requires X-Groundline-Expected-User; absent is
-//     422 VALIDATION_FAILED with fields["header.X-Groundline-Expected-User"];
+//     GET /api/events requires X-Datumline-Expected-User; absent is
+//     422 VALIDATION_FAILED with fields["header.X-Datumline-Expected-User"];
 //   - GET /api/events carries the expected user as the expectedUserId query
 //     parameter; absent is 422 VALIDATION_FAILED with fields.expectedUserId;
 //   - an expected user different from the session user is
@@ -36,7 +36,7 @@ import { closeAllTestServers } from '../../helpers/server/test-server.js';
 const ADMIN = PIPELINE_USERS.admin;
 const QAS = PIPELINE_USERS.qas;
 const OPS_LEAD = PIPELINE_USERS.opsLead;
-const HEADER_FIELD = 'header.X-Groundline-Expected-User';
+const HEADER_FIELD = 'header.X-Datumline-Expected-User';
 
 const openStreams = [];
 
@@ -68,7 +68,7 @@ async function openEvents(server, cookie, query) {
 
 describe('missing expected-user header', () => {
   // @spec IAM-PIPE-013, DATA-CHECK-003
-  it('answers 422 at header.X-Groundline-Expected-User on GET and POST of a non-public route', async () => {
+  it('answers 422 at header.X-Datumline-Expected-User on GET and POST of a non-public route', async () => {
     const server = await startPipelineServer();
     const { client } = await signInUser(server, QAS);
     const bare = client.expecting(null);
@@ -78,7 +78,7 @@ describe('missing expected-user header', () => {
   });
 
   // @spec IAM-PIPE-013, DATA-CHECK-003
-  it('answers 422 at header.X-Groundline-Expected-User on every authenticated route other than auth/me and events', async () => {
+  it('answers 422 at header.X-Datumline-Expected-User on every authenticated route other than auth/me and events', async () => {
     const server = await startPipelineServer();
     const { client } = await signInUser(server, ADMIN);
     const bare = client.expecting(null);

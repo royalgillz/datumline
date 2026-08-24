@@ -2,8 +2,8 @@
 // Backups: files in <store directory>/backups named
 // data-<yyyymmddThhmmssZ>-<kind>.json, each a copy of the committed store
 // file; a startup backup after successful validation; interval backups after
-// commits once the newest backup is older than GL_BACKUP_INTERVAL_MIN; rolling
-// retention of GL_BACKUP_KEEP; preseed, premigration and prerestore never
+// commits once the newest backup is older than DL_BACKUP_INTERVAL_MIN; rolling
+// retention of DL_BACKUP_KEEP; preseed, premigration and prerestore never
 // pruned; and the newest parsable backup for a corrupt store.
 //
 // Module contracts this file relies on (data-platform design, Module Map):
@@ -152,11 +152,11 @@ describe('writeBackup', () => {
 
 describe('rolling retention', () => {
   // @spec DATA-BACKUP-008
-  it('defaults GL_BACKUP_KEEP to 50 and GL_BACKUP_INTERVAL_MIN to 10, and reads both from the environment', () => {
+  it('defaults DL_BACKUP_KEEP to 50 and DL_BACKUP_INTERVAL_MIN to 10, and reads both from the environment', () => {
     const defaults = loadConfig({});
     expect(defaults.backupKeep).toBe(50);
     expect(defaults.backupIntervalMin).toBe(10);
-    const set = loadConfig({ GL_BACKUP_KEEP: '7', GL_BACKUP_INTERVAL_MIN: '3' });
+    const set = loadConfig({ DL_BACKUP_KEEP: '7', DL_BACKUP_INTERVAL_MIN: '3' });
     expect(set.backupKeep).toBe(7);
     expect(set.backupIntervalMin).toBe(3);
   });
@@ -188,7 +188,7 @@ describe('rolling retention', () => {
   });
 
   // @spec DATA-BACKUP-008
-  it('prunes rolling backups to GL_BACKUP_KEEP when the server writes its startup backup', async () => {
+  it('prunes rolling backups to DL_BACKUP_KEEP when the server writes its startup backup', async () => {
     const temp = await tempStore();
     await writeStoreFile(temp.dataPath, buildDocument());
     await writeSiblingFile(temp.dataPath, 'fixture.json', { ok: true });
@@ -262,7 +262,7 @@ describe('server backups', () => {
   });
 
   // @spec DATA-BACKUP-003
-  it('uses GL_BACKUP_INTERVAL_MIN for the interval', async () => {
+  it('uses DL_BACKUP_INTERVAL_MIN for the interval', async () => {
     const server = await startTestServer({ config: { backupIntervalMin: 5 } });
     await waitUntil(async () => (await backupsOfKind(server.dir, 'startup')).length === 1);
     server.clock.set('2026-10-05T14:01:00.000Z');

@@ -252,12 +252,12 @@ export function createLockRegistry() {
 
 /** The Web Locks name of a user's live stream (DATA-LIVE-029). */
 export function sseLockName(userId) {
-  return `groundline:sse:${userId}`;
+  return `datumline:sse:${userId}`;
 }
 
 /** The BroadcastChannel name the leader rebroadcasts a user's events on (DATA-LIVE-031). */
 export function eventsChannelName(userId) {
-  return `groundline:events:${userId}`;
+  return `datumline:events:${userId}`;
 }
 
 // ---------------------------------------------------------------------------

@@ -5,7 +5,7 @@
 //
 // The Node half lives in tests/domain/purity.test.js (plain-Node import of
 // every file) and tests/domain/determinism.test.js (goldens under two host
-// time zones). This file loads the same files through the Groundline Vite dev
+// time zones). This file loads the same files through the Datumline Vite dev
 // server in Chromium:
 //   - every code file under src/domain imports in the page through its
 //     root-absolute /src/domain/... path, with the same export names a plain
@@ -109,7 +109,7 @@ for (const timezoneId of ['Asia/Karachi', 'America/Los_Angeles']) {
         const zone = await evaluateSettled(page, async (files) => {
           const modules = {};
           for (const [name, file] of Object.entries(files)) modules[name] = await import(`/src/domain/${file}`);
-          globalThis.__groundlineDomain = modules;
+          globalThis.__datumlineDomain = modules;
           return Intl.DateTimeFormat().resolvedOptions().timeZone;
         }, MODULE_FILES);
         expect(zone).toBe(timezoneId);

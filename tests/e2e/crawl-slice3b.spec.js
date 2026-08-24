@@ -5,7 +5,7 @@
 // tests/e2e/crawl.spec.js: each page is checked for console errors, exactly
 // one h1 holding the page title, the skip link, and @axe-core/playwright with
 // the WCAG 2.2 AA tags. On the real app it also checks:
-//   - the browser title "{route title} · Groundline", and the organization
+//   - the browser title "{route title} · Datumline", and the organization
 //     name shown only through the sidebar endorsement line (MDATA-ORG-010,
 //     UI-NAV-URL-012);
 //   - controls rendered only through the src/ui primitives: every button,
@@ -19,7 +19,7 @@
 // link and the not-found page's "Go to My Work" link (UI-DS-PRIM-017), and
 // the gallery's Record ID field and MrnText (UI-DS-STYLE-003).
 //
-// The dark-theme gate is closed in the Groundline build, so the dark pass
+// The dark-theme gate is closed in the Datumline build, so the dark pass
 // sets data-theme="dark" on <html> after each navigation, the way the gate
 // opening work evaluates the dark theme before the gate opens.
 //
@@ -61,7 +61,7 @@ async function openRoute(page, { hash, title }) {
   await page.evaluate((h) => {
     window.location.hash = h;
   }, hash);
-  await expect(page).toHaveTitle(`${title} · Groundline`, { timeout: 30000 });
+  await expect(page).toHaveTitle(`${title} · Datumline`, { timeout: 30000 });
   await expect(page.getByRole('main').getByRole('heading', { level: 1 }).first()).toBeVisible({ timeout: 30000 });
   // Let lazy chunks, fonts and the first reads settle before measuring.
   await page.evaluate(() => document.fonts.ready);
@@ -194,7 +194,7 @@ for (const role of ROLE_KEYS) {
 
             // MDATA-ORG-010, UI-NAV-URL-012.
             const places = await organizationPlaces(page, org);
-            expect.soft(places.title, `${label}: browser title`).toBe(`${visit.title} · Groundline`);
+            expect.soft(places.title, `${label}: browser title`).toBe(`${visit.title} · Datumline`);
             expect.soft(places.lineCount, `${label}: one endorsement line`).toBe(1);
             expect.soft(places.inSidebar, `${label}: the endorsement line sits in the sidebar`).toEqual([true]);
             expect.soft(places.leaks, `${label}: the organization name outside the endorsement line`).toEqual([]);
@@ -228,7 +228,7 @@ test.describe('slice-1 leftovers', () => {
       await page.evaluate(() => {
         window.location.hash = '#/no-such-page';
       });
-      await expect(page).toHaveTitle('Page not found · Groundline', { timeout: 30000 });
+      await expect(page).toHaveTitle('Page not found · Datumline', { timeout: 30000 });
       await expect(page.getByRole('heading', { level: 1, name: 'This page does not exist' })).toBeVisible();
 
       const home = page.getByRole('main').getByRole('link', { name: 'Go to My Work' });

@@ -76,7 +76,7 @@ describe('the slice-10a page registrations', () => {
   it.each([
     ['#/programs', 'Programs'],
     ['#/programs/HAVEN', 'HAVEN'],
-  ])('renders %s for the Administrator in place of the placeholder, titled "%s · Groundline"', async (hash, title) => {
+  ])('renders %s for the Administrator in place of the placeholder, titled "%s · Datumline"', async (hash, title) => {
     await openAdminScreen({ hash });
     await waitFor(() => expect(document.title).toBe(`${title} · ${PRODUCT_NAME}`), FIND);
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);

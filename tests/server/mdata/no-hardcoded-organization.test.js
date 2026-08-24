@@ -15,7 +15,7 @@
 //      server/services/master-data/*.js). The V1.103 app (server/index.cjs,
 //      server/data.json, server/test-users.json), its archive
 //      (server/archive/) and the runtime store directory (server/store/) are
-//      not Groundline server code and are skipped.
+//      not Datumline server code and are skipped.
 //   2. buildConfigSnapshot takes the organization name from its argument (the
 //      caller passes settings.organization.name), never from a constant, and
 //      its module holds no organization name.

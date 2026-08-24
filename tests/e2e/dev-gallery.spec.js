@@ -56,7 +56,7 @@ test.describe('availability', () => {
     await gotoGallery(page);
     await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Design system gallery');
-    await expect(page).toHaveTitle('Design system gallery · Groundline');
+    await expect(page).toHaveTitle('Design system gallery · Datumline');
     for (const name of SECTIONS) {
       await expect(page.getByRole('heading', { name, exact: true }), name).toBeVisible();
     }
@@ -76,21 +76,21 @@ test.describe('availability', () => {
 
 test.describe('theme parameter', () => {
   // @spec UI-DS-DEV-004
-  test('theme=dark applies the dark theme while the gate is closed, and never writes groundline:theme', async ({ page }) => {
+  test('theme=dark applies the dark theme while the gate is closed, and never writes datumline:theme', async ({ page }) => {
     await gotoGallery(page, 'dark');
     const html = page.locator('html');
     await expect(html).toHaveAttribute('data-theme', 'dark');
     // The dev server's HTML transform writes the gate; slice 1 keeps it closed.
     expect(await html.getAttribute('data-dark-theme-gate')).toMatch(/^(open|closed)$/);
     expect(await rootToken(page, '--bg')).toMatch(/^#13212b$/i);
-    expect(await page.evaluate(() => localStorage.getItem('groundline:theme'))).toBeNull();
+    expect(await page.evaluate(() => localStorage.getItem('datumline:theme'))).toBeNull();
   });
 
   // @spec UI-DS-DEV-004
-  test('keeps a stored groundline:theme value untouched, and applies light without a theme parameter', async ({ page }) => {
+  test('keeps a stored datumline:theme value untouched, and applies light without a theme parameter', async ({ page }) => {
     await page.addInitScript(() => {
       if (!sessionStorage.getItem('seeded')) {
-        localStorage.setItem('groundline:theme', 'dark');
+        localStorage.setItem('datumline:theme', 'dark');
         sessionStorage.setItem('seeded', '1');
       }
     });
@@ -98,7 +98,7 @@ test.describe('theme parameter', () => {
     await gotoGallery(page);
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
     expect(await rootToken(page, '--bg')).toMatch(/^#f5f7f8$/i);
-    expect(await page.evaluate(() => localStorage.getItem('groundline:theme'))).toBe('dark');
+    expect(await page.evaluate(() => localStorage.getItem('datumline:theme'))).toBe('dark');
 
     await gotoGallery(page, 'light');
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
@@ -106,7 +106,7 @@ test.describe('theme parameter', () => {
     await page.reload();
     await expect(page.getByRole('heading', { level: 1, name: 'Design system gallery' })).toBeVisible();
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
-    expect(await page.evaluate(() => localStorage.getItem('groundline:theme'))).toBe('dark');
+    expect(await page.evaluate(() => localStorage.getItem('datumline:theme'))).toBe('dark');
   });
 });
 

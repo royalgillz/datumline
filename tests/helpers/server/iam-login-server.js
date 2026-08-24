@@ -1,4 +1,4 @@
-// In-process Groundline server with the real IAM component, for the sign-in,
+// In-process Datumline server with the real IAM component, for the sign-in,
 // sign-out and auth-config API tests (sub-slice 2b). It assembles DATA, IAM
 // (through createIamComponent({ env, fs }), IAM's test seam), a stub MDATA
 // (the `programs` collection and `mdata.programByCode`, which IAM's user rules
@@ -29,7 +29,7 @@ import { dataComponent, startTestServer, TEST_ORIGIN } from './test-server.js';
 import { START_ISO } from './timings.js';
 
 /** The session cookie name on http localhost (identity-access design, Sessions, Configuration). */
-export const SESSION_COOKIE_NAME = 'groundline.sid';
+export const SESSION_COOKIE_NAME = 'datumline.sid';
 
 /** A 64-character session secret (at least 32 bytes), test only. */
 export const TEST_SESSION_SECRET = '4f9c2a7e1b8d3c6f0a5e9b2d7c1f4a8e3b6d0c9f2a5e8b1d4c7f0a3e6b9d2c5f';
@@ -169,7 +169,7 @@ export function createLoginStubMdata({ careNavigators = false } = {}) {
 
 /** IAM's environment for tests: loopback, test mode, a valid secret. */
 export function iamEnv(overrides = {}) {
-  return { NODE_ENV: 'test', GL_SESSION_SECRET: TEST_SESSION_SECRET, GL_HOST: '127.0.0.1', ...overrides };
+  return { NODE_ENV: 'test', DL_SESSION_SECRET: TEST_SESSION_SECRET, DL_HOST: '127.0.0.1', ...overrides };
 }
 
 /**
@@ -229,7 +229,7 @@ export function signOut(server, cookie, expectedUserId, { baseUrl = server.url }
       Origin: TEST_ORIGIN,
       'Content-Type': 'application/json',
       Cookie: cookie,
-      'X-Groundline-Expected-User': expectedUserId,
+      'X-Datumline-Expected-User': expectedUserId,
     },
     payload: '{}',
   });

@@ -135,7 +135,7 @@ const PASSWORD = 'CorrectHorse2026!';
 const EXPIRED_MESSAGE = 'Your session has expired. Sign in again to continue.';
 const CONFLICT_TITLE = `${EVAL_ID} changed while you were working`;
 const ALREADY_SENT = 'This change was already sent with different details.';
-const STORE_DOWN_TITLE = "Groundline's data store is unavailable";
+const STORE_DOWN_TITLE = "Datumline's data store is unavailable";
 const ACTION_TIMEOUT_MS = 30000;
 
 // Typed texts no fixture record holds, so finding them on the page means the panel kept (or leaked) the input.
@@ -694,7 +694,7 @@ describe.each(SURFACES)('the $name', (surface) => {
     it.each([
       ['IDEMPOTENCY_CONFLICT', () => idempotencyConflict('req-coach-idem'), 'req-coach-idem'],
       ['STORE_BUSY', () => replyError(503, 'STORE_BUSY', 'The data store is busy. Try again in a moment.', { requestId: 'req-coach-busy' }), 'req-coach-busy'],
-      ['INTERNAL_ERROR', () => replyError(500, 'INTERNAL_ERROR', 'Groundline hit an unexpected error. Try again.', { requestId: 'req-coach-internal' }), 'req-coach-internal'],
+      ['INTERNAL_ERROR', () => replyError(500, 'INTERNAL_ERROR', 'Datumline hit an unexpected error. Try again.', { requestId: 'req-coach-internal' }), 'req-coach-internal'],
       ['an unlisted code', () => replyError(418, 'TEAPOT_REFUSED', 'The server refused this change.', { requestId: 'req-coach-other' }), 'req-coach-other'],
     ])('offers the request ID of %s with Copy request ID in the panel that sent it', async (_label, answer, requestId) => {
       await open([answer()]);

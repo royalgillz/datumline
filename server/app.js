@@ -217,7 +217,7 @@ function recordingErrorHandler(logger) {
   const send = errorHandler({ logger });
   // Express recognizes error handlers by their four parameters.
   // eslint-disable-next-line no-unused-vars
-  return function groundlineErrors(error, req, res, next) {
+  return function datumlineErrors(error, req, res, next) {
     res.locals.error = error;
     if (isAppError(error) && error.code === 'STORE_UNAVAILABLE') res.locals.errorCode = error.code;
     return send(error, req, res, next);

@@ -1063,7 +1063,7 @@ function reportUnknown(map, key) {
   }
   if (reported.has(key)) return;
   reported.add(key);
-  console.error(`Groundline: no label for key "${key}" in ${MAP_NAMES.get(map) ?? 'a label map'}.`);
+  console.error(`Datumline: no label for key "${key}" in ${MAP_NAMES.get(map) ?? 'a label map'}.`);
 }
 
 function resolveEntry(entry, { role, short, status }) {

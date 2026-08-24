@@ -1,6 +1,6 @@
 // @vitest-environment node
 // `npm run seed` as a command (data-platform design: Seed generator, inputs
-// table): `node scripts/seed/generate.mjs` writes to GL_DATA_PATH by default
+// table): `node scripts/seed/generate.mjs` writes to DL_DATA_PATH by default
 // and to `--out <path>` when given, with IAM's credential file beside the
 // store file; `--seed <int>` and `--anchor <iso>` override the PRNG seed and
 // the anchor, `--anchor now` ends the seeded history at the current instant,
@@ -28,7 +28,7 @@ afterAll(async () => {
 });
 
 async function freshDir() {
-  const temp = await makeTempStoreDir({ prefix: 'groundline-seed-cli-' });
+  const temp = await makeTempStoreDir({ prefix: 'datumline-seed-cli-' });
   cleanups.push(temp.cleanup);
   return temp;
 }
@@ -39,12 +39,12 @@ async function readJson(path) {
 
 describe('node scripts/seed/generate.mjs', () => {
   // @spec DATA-SEED-005, DATA-SEED-003, DATA-SEED-004, DATA-SEED-006, DATA-SEED-009
-  it('writes to --out with --seed 7 and --anchor, leaving GL_DATA_PATH untouched', async () => {
+  it('writes to --out with --seed 7 and --anchor, leaving DL_DATA_PATH untouched', async () => {
     const { dir } = await freshDir();
     const out = join(dir, 'x.json');
     const ignored = join(dir, 'ignored', 'data.json');
 
-    const result = await runSeedCli(['--master-only', '--out', out, '--seed', '7', '--anchor', '2026-09-03T16:00:00Z'], { GL_DATA_PATH: ignored });
+    const result = await runSeedCli(['--master-only', '--out', out, '--seed', '7', '--anchor', '2026-09-03T16:00:00Z'], { DL_DATA_PATH: ignored });
 
     expect(result.code, result.stderr).toBe(0);
     const document = await readJson(out);
@@ -58,10 +58,10 @@ describe('node scripts/seed/generate.mjs', () => {
   }, CLI_TIMEOUT_MS);
 
   // @spec DATA-SEED-005, DATA-SEED-001, DATA-SEED-003, DATA-SEED-004
-  it('writes to GL_DATA_PATH when no --out is given, with the default seed and anchor', async () => {
+  it('writes to DL_DATA_PATH when no --out is given, with the default seed and anchor', async () => {
     const { dir, dataPath } = await freshDir();
 
-    const result = await runSeedCli(['--master-only'], { GL_DATA_PATH: dataPath });
+    const result = await runSeedCli(['--master-only'], { DL_DATA_PATH: dataPath });
 
     expect(result.code, result.stderr).toBe(0);
     expect(await snapshotDir(dir)).toEqual(expect.arrayContaining(['credentials.json', 'data.json']));

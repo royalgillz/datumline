@@ -4,7 +4,7 @@
 //
 // loadConfig(env) reads only the env object it is given (and package.json for
 // appVersion). An empty object yields every default. It refuses, synchronously
-// and before any file is opened, a GL_DATA_PATH that names the V1.103 store
+// and before any file is opened, a DL_DATA_PATH that names the V1.103 store
 // (server/data.json), the V1.103 test accounts file (server/test-users.json)
 // or any file under server/archive/.
 
@@ -22,7 +22,7 @@ const DEFAULT_BACKUP_INTERVAL_MIN = 10;
 const DEFAULT_BACKUP_KEEP = 50;
 const DEFAULT_NODE_ENV = 'development';
 
-/** The Groundline Vite and API origins on localhost and 127.0.0.1. */
+/** The Datumline Vite and API origins on localhost and 127.0.0.1. */
 export const DEFAULT_ALLOWED_ORIGINS = Object.freeze([
   'http://localhost:5174',
   'http://127.0.0.1:5174',
@@ -67,17 +67,17 @@ export function assertStorePathAllowed(dataPath) {
   const absolute = resolve(REPO_ROOT, String(dataPath));
   if (comparable(absolute) === comparable(V1103_STORE)) {
     throw new Error(
-      'GL_DATA_PATH names server/data.json, the V1.103 store. Groundline never uses it. Set GL_DATA_PATH to server/store/data.json or leave it unset.',
+      'DL_DATA_PATH names server/data.json, the V1.103 store. Datumline never uses it. Set DL_DATA_PATH to server/store/data.json or leave it unset.',
     );
   }
   if (comparable(absolute) === comparable(V1103_USERS)) {
     throw new Error(
-      'GL_DATA_PATH names server/test-users.json, the V1.103 test accounts file. Groundline never reads it. Set GL_DATA_PATH to server/store/data.json or leave it unset.',
+      'DL_DATA_PATH names server/test-users.json, the V1.103 test accounts file. Datumline never reads it. Set DL_DATA_PATH to server/store/data.json or leave it unset.',
     );
   }
   if (comparable(absolute) === comparable(ARCHIVE_DIR) || isInside(ARCHIVE_DIR, absolute)) {
     throw new Error(
-      'GL_DATA_PATH names a file under server/archive/, the read-only archive of the V1.103 store. Set GL_DATA_PATH to server/store/data.json or leave it unset.',
+      'DL_DATA_PATH names a file under server/archive/, the read-only archive of the V1.103 store. Set DL_DATA_PATH to server/store/data.json or leave it unset.',
     );
   }
   return absolute;
@@ -94,7 +94,7 @@ function readInteger(env, name, fallback, { min = 0, max = Number.MAX_SAFE_INTEG
 }
 
 function readOrigins(env) {
-  const raw = env.GL_ALLOWED_ORIGINS;
+  const raw = env.DL_ALLOWED_ORIGINS;
   if (raw === undefined || raw === null || String(raw).trim() === '') return [...DEFAULT_ALLOWED_ORIGINS];
   return String(raw)
     .split(',')
@@ -103,14 +103,14 @@ function readOrigins(env) {
 }
 
 function readClock(env, nodeEnv) {
-  const allowed = nodeEnv === 'test' || env.GL_ALLOW_CLOCK_OFFSET === '1';
+  const allowed = nodeEnv === 'test' || env.DL_ALLOW_CLOCK_OFFSET === '1';
   if (!allowed) return { clockOffsetMs: 0, clockFrozenIso: null };
-  const clockOffsetMs = readInteger(env, 'GL_CLOCK_OFFSET_MS', 0, { min: Number.MIN_SAFE_INTEGER });
-  const frozen = env.GL_CLOCK_FROZEN_ISO;
+  const clockOffsetMs = readInteger(env, 'DL_CLOCK_OFFSET_MS', 0, { min: Number.MIN_SAFE_INTEGER });
+  const frozen = env.DL_CLOCK_FROZEN_ISO;
   let clockFrozenIso = null;
   if (frozen !== undefined && frozen !== null && String(frozen).trim() !== '') {
     const ms = Date.parse(String(frozen).trim());
-    if (Number.isNaN(ms)) throw new Error(`GL_CLOCK_FROZEN_ISO must be an ISO 8601 instant, but it is "${frozen}".`);
+    if (Number.isNaN(ms)) throw new Error(`DL_CLOCK_FROZEN_ISO must be an ISO 8601 instant, but it is "${frozen}".`);
     clockFrozenIso = new Date(ms).toISOString();
   }
   return { clockOffsetMs, clockFrozenIso };
@@ -124,14 +124,14 @@ function readClock(env, nodeEnv) {
 export function loadConfig(env = {}) {
   const source = env ?? {};
   const dataPath = assertStorePathAllowed(
-    source.GL_DATA_PATH !== undefined && String(source.GL_DATA_PATH).trim() !== '' ? String(source.GL_DATA_PATH).trim() : DEFAULT_DATA_PATH,
+    source.DL_DATA_PATH !== undefined && String(source.DL_DATA_PATH).trim() !== '' ? String(source.DL_DATA_PATH).trim() : DEFAULT_DATA_PATH,
   );
   const nodeEnv = source.NODE_ENV !== undefined && String(source.NODE_ENV).trim() !== '' ? String(source.NODE_ENV).trim() : DEFAULT_NODE_ENV;
-  const host = source.GL_HOST !== undefined && String(source.GL_HOST).trim() !== '' ? String(source.GL_HOST).trim() : DEFAULT_HOST;
-  const port = readInteger(source, 'GL_PORT', DEFAULT_PORT, { min: 0, max: 65535 });
-  const backupIntervalMin = readInteger(source, 'GL_BACKUP_INTERVAL_MIN', DEFAULT_BACKUP_INTERVAL_MIN, { min: 1 });
-  const backupKeep = readInteger(source, 'GL_BACKUP_KEEP', DEFAULT_BACKUP_KEEP, { min: 1 });
-  const jobsEnabled = String(source.GL_JOBS ?? '').trim().toLowerCase() !== 'off';
+  const host = source.DL_HOST !== undefined && String(source.DL_HOST).trim() !== '' ? String(source.DL_HOST).trim() : DEFAULT_HOST;
+  const port = readInteger(source, 'DL_PORT', DEFAULT_PORT, { min: 0, max: 65535 });
+  const backupIntervalMin = readInteger(source, 'DL_BACKUP_INTERVAL_MIN', DEFAULT_BACKUP_INTERVAL_MIN, { min: 1 });
+  const backupKeep = readInteger(source, 'DL_BACKUP_KEEP', DEFAULT_BACKUP_KEEP, { min: 1 });
+  const jobsEnabled = String(source.DL_JOBS ?? '').trim().toLowerCase() !== 'off';
   const allowedOrigins = Object.freeze(readOrigins(source));
   const { clockOffsetMs, clockFrozenIso } = readClock(source, nodeEnv);
 

@@ -234,13 +234,13 @@ describe('in-process scheduling', () => {
   });
 
   // @spec DATA-JOB-015
-  it('maps GL_JOBS=off to jobsEnabled false and leaves scheduling on otherwise', () => {
-    expect(loadConfig({ GL_DATA_PATH: 'groundline-test-store/data.json', GL_JOBS: 'off' }).jobsEnabled).toBe(false);
-    expect(loadConfig({ GL_DATA_PATH: 'groundline-test-store/data.json' }).jobsEnabled).toBe(true);
+  it('maps DL_JOBS=off to jobsEnabled false and leaves scheduling on otherwise', () => {
+    expect(loadConfig({ DL_DATA_PATH: 'datumline-test-store/data.json', DL_JOBS: 'off' }).jobsEnabled).toBe(false);
+    expect(loadConfig({ DL_DATA_PATH: 'datumline-test-store/data.json' }).jobsEnabled).toBe(true);
   });
 
   // @spec DATA-JOB-015
-  it('schedules nothing with GL_JOBS=off: no startup run, no interval run and no commit-triggered run, while runner.run still works', async () => {
+  it('schedules nothing with DL_JOBS=off: no startup run, no interval run and no commit-triggered run, while runner.run still works', async () => {
     const server = await startJobServer({ jobs: false, fixtureOptions: { jobEveryMs: 50 } });
     await sleep(300);
     expect(server.fixture.job.runs).toHaveLength(0);

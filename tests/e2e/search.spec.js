@@ -1,4 +1,4 @@
-// Global search in Chromium against the seeded Groundline store on port 5174
+// Global search in Chromium against the seeded Datumline store on port 5174
 // (sub-slice 3b, area B8; shell-and-navigation design, App Shell, Keyboard
 // Shortcuts, Global Search and Command Palette, URL state; identity-access
 // design, MRN rules).
@@ -221,7 +221,7 @@ test.describe('global search', () => {
   test('Recent lists an opened evaluation, stores its reference only and is cleared on sign-out', async ({ browser }) => {
     const target = pickEvaluation();
     const { context, page, user, watch } = await signInAs(browser, 'qa_lead', { path: `#/evaluations/${target.id}` });
-    const key = `groundline:recent:${user.id}`;
+    const key = `datumline:recent:${user.id}`;
     try {
       await expect.poll(() => page.evaluate((k) => window.localStorage.getItem(k), key)).not.toBeNull();
       const stored = JSON.parse(await page.evaluate((k) => window.localStorage.getItem(k), key));

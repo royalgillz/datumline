@@ -34,7 +34,7 @@
 //       `confirmedOpenWorkIds`. Resolves to { user, openWork }.
 //
 // Every write sends the Origin header, an Idempotency-Key and
-// `X-Groundline-Expected-User` with the caller's own user ID, read from
+// `X-Datumline-Expected-User` with the caller's own user ID, read from
 // GET /api/auth/me, as the client does.
 //
 // Staged under tests/_pending/slice10/e2e/helpers/; the 10b pre-flight moves
@@ -73,7 +73,7 @@ async function userOf(request) {
 }
 
 function headers(user, extra = {}) {
-  return { Origin: BASE_URL, 'Content-Type': 'application/json', 'X-Groundline-Expected-User': user.id, ...extra };
+  return { Origin: BASE_URL, 'Content-Type': 'application/json', 'X-Datumline-Expected-User': user.id, ...extra };
 }
 
 async function dataOf(res, status, what) {

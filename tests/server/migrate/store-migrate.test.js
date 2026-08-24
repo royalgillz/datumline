@@ -468,7 +468,7 @@ describe('refusals that change nothing', () => {
   // @spec DATA-MIGRATE-012
   it.each([
     ['not an integer', 'two', 'no integer schemaVersion'],
-    ['newer than the code', CURRENT_SCHEMA_VERSION + 1, 'newer Groundline'],
+    ['newer than the code', CURRENT_SCHEMA_VERSION + 1, 'newer Datumline'],
     ['older than the baseline', 0, 'Stop the server, then run npm run seed -- --force'],
   ])(
     'a schemaVersion %s is refused and nothing changes',

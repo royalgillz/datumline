@@ -9,7 +9,7 @@
 // Pipeline and Session Checks):
 //   - when GET /api/events opens, the server sets a timer for the session's
 //     absoluteExpiresAtIso, or for the earlier of it and idleExpiresAtIso
-//     where GL_IDLE_TIMEOUT_MINUTES is set, and closes the stream when it
+//     where DL_IDLE_TIMEOUT_MINUTES is set, and closes the stream when it
 //     fires;
 //   - the browser's reconnect then meets 401 UNAUTHENTICATED with reason
 //     `expired` (absolute deadline) or `idle_expired` (idle deadline);
@@ -45,7 +45,7 @@ const QAS = PIPELINE_USERS.qas;
 
 const MINUTE_MS = 60 * 1000;
 const IDLE_MS = 15 * MINUTE_MS;
-const IDLE_ENV = Object.freeze({ GL_IDLE_TIMEOUT_MINUTES: '15' });
+const IDLE_ENV = Object.freeze({ DL_IDLE_TIMEOUT_MINUTES: '15' });
 const CLOSE_WAIT_MS = 2000;
 const EVENT_WAIT_MS = 3000;
 
@@ -143,7 +143,7 @@ describe('absolute deadline', () => {
   });
 });
 
-describe('idle deadline (GL_IDLE_TIMEOUT_MINUTES set)', () => {
+describe('idle deadline (DL_IDLE_TIMEOUT_MINUTES set)', () => {
   // @spec IAM-STREAM-001, IAM-STREAM-003
   it('closes a stream at the idle deadline when it comes before the absolute deadline, and the reconnect gets 401 idle_expired', async () => {
     const server = await startPipelineServer({ env: IDLE_ENV });

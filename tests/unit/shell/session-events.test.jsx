@@ -67,9 +67,9 @@ const SIGNED_OUT_TEXT = 'You were signed out';
 const UPDATING = 'Updating your workspace';
 const RECORD_GONE = 'This record is not available to you';
 const NOT_PERMITTED = 'This page is not available for your role';
-const UNAVAILABLE_TITLE = "Groundline's data store is unavailable";
+const UNAVAILABLE_TITLE = "Datumline's data store is unavailable";
 const DEACTIVATED_MESSAGE = 'Your account was deactivated.';
-const SERVER_MESSAGE = 'Groundline hit an unexpected error. Try again.';
+const SERVER_MESSAGE = 'Datumline hit an unexpected error. Try again.';
 const TYPED = 'EV-10';
 const CN_ID = 'CN-01JA4M3Z8K0000000000000001';
 
@@ -485,7 +485,7 @@ describe('workspace loads', () => {
     expect(mainEl().querySelector('[data-slot="skeleton"]')).not.toBeNull();
     expect(screen.getByRole('link', { name: 'My Work' })).toBeInTheDocument();
     expect(screen.queryByText('Loading your workspace')).toBeNull();
-    expect(screen.queryByText('Groundline could not load your workspace')).toBeNull();
+    expect(screen.queryByText('Datumline could not load your workspace')).toBeNull();
 
     await act(async () => {
       listGate.release(replyError(500, 'INTERNAL_ERROR', SERVER_MESSAGE, { requestId: 'req-center-0500' }));
@@ -499,7 +499,7 @@ describe('workspace loads', () => {
     expect(retry).toBeDefined();
     expect(screen.getByRole('heading', { level: 1, name: 'Notifications' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'My Work' })).toBeInTheDocument();
-    expect(screen.queryByText('Groundline could not load your workspace')).toBeNull();
+    expect(screen.queryByText('Datumline could not load your workspace')).toBeNull();
     expect(fake.requestsTo('GET', '/api/bootstrap')).toHaveLength(1);
 
     session.notifications = null;

@@ -88,7 +88,7 @@ function duplicates(values) {
   return values.filter((value) => (seen.has(value) ? true : (seen.add(value), false)));
 }
 
-describe('the switch gate: concurrency on the Groundline app', () => {
+describe('the switch gate: concurrency on the Datumline app', () => {
   // @spec DATA-BUILD-013
   it('gives every create sent in parallel from two sessions its own ID, with no duplicate ID among evaluations or audit events', async () => {
     const before = (await server.repo.list('evaluations', {})).length;

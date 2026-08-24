@@ -1,7 +1,7 @@
 // Source rules for the primitives: every primitive lives in src/ui and
 // composes classes with cn(); Radix (radix-ui) and cmdk are the only
 // accessible-primitive libraries; no raw button, input, select or textarea
-// element appears in Groundline code outside src/ui.
+// element appears in Datumline code outside src/ui.
 import { describe, it, expect } from 'vitest';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import path from 'node:path';
@@ -113,9 +113,9 @@ function walk(dir) {
   return out;
 }
 
-// Groundline source files outside src/ui (src/app, src/shell, src/domain,
+// Datumline source files outside src/ui (src/app, src/shell, src/domain,
 // src/data and the screen folders of later slices).
-function groundlineFilesOutsideUi() {
+function datumlineFilesOutsideUi() {
   if (!existsSync(srcDir)) return [];
   return readdirSync(srcDir)
     .filter((entry) => !V1103_ENTRIES.has(entry) && entry !== 'ui')
@@ -178,7 +178,7 @@ describe('primitive source rules', () => {
 
   // @spec UI-DS-PRIM-001
   it('defines no primitive outside src/ui', () => {
-    const files = groundlineFilesOutsideUi();
+    const files = datumlineFilesOutsideUi();
     // Guard against a vacuous pass on an empty tree: src/app, src/shell and
     // src/domain hold well over ten files from slice 1 on.
     expect(files.length, 'files scanned outside src/ui').toBeGreaterThanOrEqual(10);
@@ -270,8 +270,8 @@ describe('primitive source rules', () => {
   });
 
   // @spec UI-DS-PRIM-016
-  it('imports no second accessible-primitive library anywhere in Groundline code', () => {
-    const files = [...walk(uiDir), ...groundlineFilesOutsideUi()];
+  it('imports no second accessible-primitive library anywhere in Datumline code', () => {
+    const files = [...walk(uiDir), ...datumlineFilesOutsideUi()];
     // Guard against a vacuous pass: the scan must cover the slice 1 tree.
     expect(files.length, 'files scanned').toBeGreaterThanOrEqual(20);
     const offenders = [];
@@ -300,10 +300,10 @@ describe('primitive source rules', () => {
 
   // @spec UI-DS-PRIM-017
   it('renders no raw button, input, select or textarea element outside src/ui', () => {
-    // The scan must cover the Groundline app and shell code of slice 1.
+    // The scan must cover the Datumline app and shell code of slice 1.
     expect(existsSync(path.join(srcDir, 'app'))).toBe(true);
     expect(existsSync(path.join(srcDir, 'shell'))).toBe(true);
-    const files = groundlineFilesOutsideUi();
+    const files = datumlineFilesOutsideUi();
     const scanned = files.map(rel);
     expect(scanned).toEqual(expect.arrayContaining(['src/app/App.jsx', 'src/shell/AppShell.jsx']));
     const offenders = [];

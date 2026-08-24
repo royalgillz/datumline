@@ -143,7 +143,7 @@ describe('#/set-password', () => {
     expect(readRecent(userId)).toEqual(recentBefore);
     for (let i = 0; i < window.localStorage.length; i += 1) {
       const key = window.localStorage.key(i);
-      if (!key.startsWith('groundline:recent:')) continue;
+      if (!key.startsWith('datumline:recent:')) continue;
       expect(window.localStorage.getItem(key), key).not.toMatch(/set-?password/i);
     }
     expect(window.localStorage.getItem(recentKey(userId))).not.toMatch(/set-?password/i);

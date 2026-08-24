@@ -12,7 +12,7 @@
 // tests/e2e/, so the imports below are relative to that final place.
 //
 // Environment: playwright.config.js seeds a disposable store and starts the
-// Groundline server and Vite on 5174 with the clock frozen at the seed
+// Datumline server and Vite on 5174 with the clock frozen at the seed
 // anchor. Records are picked at run time from each role's own list
 // (GET /api/evaluations) and read (GET /api/evaluations/:id), never by a
 // hard-coded ID. The seeded store holds no evaluation with an open reopened
@@ -65,7 +65,7 @@ async function signedIn(browser, role) {
 }
 
 function apiHeaders(user, extra = {}) {
-  return { 'X-Groundline-Expected-User': user.id, ...extra };
+  return { 'X-Datumline-Expected-User': user.id, ...extra };
 }
 
 async function getData(session, path) {

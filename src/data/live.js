@@ -6,10 +6,10 @@
 //     BroadcastChannel, onEvent }) -> { start(), stop() }
 //
 // Tabs of one browser profile elect a leader with the Web Locks lock
-// "groundline:sse:<userId>", held for the tab's life. Only the leader opens
+// "datumline:sse:<userId>", held for the tab's life. Only the leader opens
 // GET /api/events?expectedUserId=<userId> (plus lastEventId on a handover,
 // since EventSource cannot set Last-Event-ID itself) and rebroadcasts every
-// event on BroadcastChannel("groundline:events:<userId>"); every tab applies
+// event on BroadcastChannel("datumline:events:<userId>"); every tab applies
 // the events. Without Web Locks each tab opens its own stream; without
 // EventSource (jsdom) none is opened. After 60 s without a connection the
 // leader polls GET /api/changes every 60 s until the stream is back.
@@ -209,7 +209,7 @@ export function createLiveClient({ api, getCache, status, userId, EventSource, l
   return {
     start() {
       if (BroadcastChannel) {
-        channel = new BroadcastChannel(`groundline:events:${userId}`);
+        channel = new BroadcastChannel(`datumline:events:${userId}`);
         channel.onmessage = (event) => {
           if (!leader && event.data && typeof event.data.type === 'string') handle(event.data.type, event.data.data, event.data.id);
         };
@@ -221,7 +221,7 @@ export function createLiveClient({ api, getCache, status, userId, EventSource, l
       }
       lockAbort = new AbortController();
       locks
-        .request(`groundline:sse:${userId}`, { signal: lockAbort.signal }, () => {
+        .request(`datumline:sse:${userId}`, { signal: lockAbort.signal }, () => {
           if (stopped) return undefined;
           becomeLeader();
           // Held for the tab's life: released by stop().

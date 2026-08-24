@@ -350,7 +350,7 @@ describe("a 'signed-out' message from another tab while forms are dirty", () => 
     const { hub, user } = await openSignedIn();
     await typeInto(user, FORM_A, TYPED_A);
 
-    const otherTab = new hub.BroadcastChannel('groundline-auth');
+    const otherTab = new hub.BroadcastChannel('datumline-auth');
     await act(async () => {
       otherTab.postMessage('signed-out');
     });

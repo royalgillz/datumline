@@ -527,7 +527,7 @@ describe('what is not a revocation', () => {
   // @spec IAM-CRED-012
   it('replaces the hash at sign-in for a bcrypt cost upgrade without incrementing sessionEpoch', async () => {
     // The test accounts are hashed at cost 4; a target cost of 5 makes sign-in rehash.
-    const server = await startUserAdminServer({ env: { GL_TEST_PASSWORD_COST: '5' }, signIn: [] });
+    const server = await startUserAdminServer({ env: { DL_TEST_PASSWORD_COST: '5' }, signIn: [] });
     const epochBefore = await epochOf(server, QAS.id);
     const session = await newSession(server, 'qas');
 

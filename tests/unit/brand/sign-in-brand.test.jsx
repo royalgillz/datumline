@@ -1,12 +1,12 @@
 // The sign-in screen's brand block and its fields (UI-DS Brand and
 // Accessibility Foundations): once GET /api/public/branding has succeeded,
-// the Groundline mark at 48 px, "Groundline" at display size and the
+// the Datumline mark at 48 px, "Datumline" at display size and the
 // endorsement line beneath it; the Work email and Password fields accept
 // paste and password managers.
 //
 // Rendered through the real App (src/app/App.jsx) with the scripted fetch
 // double of boot-fake-api.js, as tests/unit/shell/SignInScreen.test.jsx
-// does. DOM contract: the Groundline mark is the UI-DS BrandMark
+// does. DOM contract: the Datumline mark is the UI-DS BrandMark
 // (data-brand-tone; the colour tone draws its images at the requested size),
 // the display size is the type-scale class text-display.
 //
@@ -75,11 +75,11 @@ afterEach(() => {
 
 describe('sign-in brand block', () => {
   // @spec UI-DS-BRAND-017
-  it('shows the Groundline mark at 48 px once GET /api/public/branding has succeeded', async () => {
+  it('shows the Datumline mark at 48 px once GET /api/public/branding has succeeded', async () => {
     const { container, fake } = await openSignIn();
     expect(fake.requestsTo('GET', '/api/public/branding').length).toBeGreaterThanOrEqual(1);
     const marks = [...container.querySelectorAll('[data-brand-tone]')];
-    expect(marks, 'one Groundline mark on the sign-in screen').toHaveLength(1);
+    expect(marks, 'one Datumline mark on the sign-in screen').toHaveLength(1);
     expect(markSize(marks[0])).toBe(48);
     // The colour mark: the full mark at 48 px, never the small favicon geometry.
     expect(marks[0].getAttribute('data-brand-tone')).toBe('color');
@@ -91,9 +91,9 @@ describe('sign-in brand block', () => {
   });
 
   // @spec UI-DS-BRAND-017
-  it('shows "Groundline" at display size with the endorsement line beneath it', async () => {
+  it('shows "Datumline" at display size with the endorsement line beneath it', async () => {
     const { container } = await openSignIn();
-    const names = screen.getAllByText('Groundline', { exact: true });
+    const names = screen.getAllByText('Datumline', { exact: true });
     expect(names, 'one product name on the sign-in screen').toHaveLength(1);
     const name = names[0];
     expect(classes(name)).toContain('text-display');

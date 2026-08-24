@@ -5,7 +5,7 @@
 // settings), the one unauthenticated master-data read, used by the sign-in
 // and error screens before a session exists.
 //
-// The server is the in-process Groundline server with the real IAM, MDATA and
+// The server is the in-process Datumline server with the real IAM, MDATA and
 // SLA components (tests/helpers/server/mdata-test-server.js); the
 // unavailable-mode test starts the same assembly on a corrupt store file
 // through startTestServer (tests/helpers/server/test-server.js).
@@ -75,7 +75,7 @@ describe('GET /api/public/branding', () => {
   // @spec MDATA-READ-023
   it('answers with a session cookie that names no session, without asking for the expected user', async () => {
     const server = await startMasterDataServer({ signInAs: null });
-    const stranger = createSessionClient(server.url, { cookie: 'groundline.sid=not-a-real-session', expectedUserId: null, origin: TEST_ORIGIN });
+    const stranger = createSessionClient(server.url, { cookie: 'datumline.sid=not-a-real-session', expectedUserId: null, origin: TEST_ORIGIN });
     const res = await stranger.get(BRANDING_PATH);
     expect(res.status).toBe(200);
     expect(brandingPayload(res)).toEqual({

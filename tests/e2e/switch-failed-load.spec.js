@@ -4,7 +4,7 @@
 // shell-and-navigation design, Boot and Session States).
 //
 // For every role, the browser signs in through the real sign-in screen while
-// GET /api/bootstrap answers 500. The client shows "Groundline could not
+// GET /api/bootstrap answers 500. The client shows "Datumline could not
 // load your workspace" with the server's message, shows no workspace (no top
 // bar, no navigation, no record ID such as EV-, CN-, RC- or USR- anywhere on
 // the page) and sends no write request: apart from reads (GET and the
@@ -62,7 +62,7 @@ for (const roleKey of ROLE_KEYS) {
       await page.getByLabel('Password', { exact: true }).fill(account.password);
       await page.getByRole('button', { name: 'Sign in', exact: true }).click();
 
-      await expect(page.getByRole('heading', { name: 'Groundline could not load your workspace' })).toBeVisible({ timeout: 30000 });
+      await expect(page.getByRole('heading', { name: 'Datumline could not load your workspace' })).toBeVisible({ timeout: 30000 });
       await expect(page.getByText(FAILURE_MESSAGE)).toBeVisible();
       await expect(page.getByRole('banner')).toHaveCount(0);
       await expect(page.getByRole('navigation')).toHaveCount(0);

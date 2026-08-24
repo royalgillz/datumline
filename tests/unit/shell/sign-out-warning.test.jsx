@@ -106,8 +106,8 @@ const MARK_ALL_READ_PATH = '/api/notifications/actions/markAllRead';
 const LOGOUT_PATH = '/api/auth/logout';
 const NOT_MARKED = 'Notifications were not marked as read';
 const FORMS_WARNING = 'Sign out without saving? These forms have unsaved changes:';
-const UNAVAILABLE_TITLE = "Groundline's data store is unavailable";
-const LOAD_FAILED_TITLE = 'Groundline could not load your workspace';
+const UNAVAILABLE_TITLE = "Datumline's data store is unavailable";
+const LOAD_FAILED_TITLE = 'Datumline could not load your workspace';
 const FORM_A = 'EV-1040 rework';
 const TYPED_A = 'Caller confirmed the follow-up plan twice';
 
@@ -355,7 +355,7 @@ describe('Sign out from the boot screens', () => {
     const { fake, session, user } = await openWithFailedIntent();
     await enterStoreUnavailable(session);
     fake.on('GET', '/api/health', reply(200, { status: 'ok' }));
-    session.bootstrap = replyError(500, 'INTERNAL_ERROR', 'Groundline hit an unexpected error. Try again.', { requestId: 'req-boot-0500' });
+    session.bootstrap = replyError(500, 'INTERNAL_ERROR', 'Datumline hit an unexpected error. Try again.', { requestId: 'req-boot-0500' });
     await user.click(screen.getByRole('button', { name: 'Retry' }));
     await screen.findByText(LOAD_FAILED_TITLE, { exact: false }, FIND);
 

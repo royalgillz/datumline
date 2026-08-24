@@ -1,4 +1,4 @@
-// Groundline bundle entry: the self-hosted Inter Variable font, the compiled
+// Datumline bundle entry: the self-hosted Inter Variable font, the compiled
 // stylesheet (Tailwind, tokens, base layer), and the App mounted into #root.
 // @spec UI-DS-BUILD-017, UI-DS-BUILD-011, UI-DS-STYLE-001
 import '@fontsource-variable/inter';

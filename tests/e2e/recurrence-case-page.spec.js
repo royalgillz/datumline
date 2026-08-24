@@ -13,7 +13,7 @@
 // so the imports below are relative to that final place.
 //
 // Environment: playwright.config.js seeds a disposable store and starts the
-// Groundline server (clock frozen at the seed anchor 2026-10-08T16:00:00.000Z)
+// Datumline server (clock frozen at the seed anchor 2026-10-08T16:00:00.000Z)
 // and Vite on 5174. The seed's recurrence stories (scripts/seed/plan.js,
 // RECUR-SEED-005 to 009) open cases that notify the HAVEN QA Lead
 // (`recurrence_case_opened` and others, link entity type `recurrence_case`)
@@ -58,7 +58,7 @@ function bell(page) {
 }
 
 function apiHeaders(user) {
-  return { Origin: BASE_URL, 'Content-Type': 'application/json', 'X-Groundline-Expected-User': user.id };
+  return { Origin: BASE_URL, 'Content-Type': 'application/json', 'X-Datumline-Expected-User': user.id };
 }
 
 /** Checks shared by both readers: the case page, named by its display label, with no MRN. */

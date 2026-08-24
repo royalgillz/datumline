@@ -2,7 +2,7 @@
 //
 // `npm run store:restore -- <file>` as a command (sub-slice 2h, area A7):
 // `node scripts/store-restore.mjs <backup>` restores the store at
-// GL_DATA_PATH and exits 0, and refuses with exit code 1 while a live
+// DL_DATA_PATH and exits 0, and refuses with exit code 1 while a live
 // process holds the store lock.
 //
 // Expected behavior comes from
@@ -56,11 +56,11 @@ afterAll(async () => {
 describe('node scripts/store-restore.mjs <backup>', () => {
   // @spec DATA-BUILD-020, DATA-BACKUP-006, DATA-BACKUP-013, DATA-BACKUP-014, DATA-BACKUP-016, DATA-BACKUP-018, DATA-BACKUP-019
   it(
-    'restores the store at GL_DATA_PATH and exits 0',
+    'restores the store at DL_DATA_PATH and exits 0',
     async () => {
       const prepared = await prepareStandardRestore();
 
-      const result = await runRestoreCli([prepared.backupPath], { GL_DATA_PATH: prepared.dataPath });
+      const result = await runRestoreCli([prepared.backupPath], { DL_DATA_PATH: prepared.dataPath });
 
       expect(result.code, `${result.stdout}\n${result.stderr}`).toBe(0);
       const restored = await readJson(prepared.dataPath);
@@ -90,7 +90,7 @@ describe('node scripts/store-restore.mjs <backup>', () => {
     async () => {
       const prepared = await prepareStandardRestore({ lock: { pid: process.pid, startedAtIso: LOCK_STARTED_ISO } });
 
-      const result = await runRestoreCli([prepared.backupPath], { GL_DATA_PATH: prepared.dataPath });
+      const result = await runRestoreCli([prepared.backupPath], { DL_DATA_PATH: prepared.dataPath });
 
       expect(result.code).toBe(1);
       expect(`${result.stdout}\n${result.stderr}`).toContain(liveLockText(process.pid, LOCK_STARTED_ISO));

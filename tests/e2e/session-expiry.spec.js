@@ -1,5 +1,5 @@
 // Session expiry and re-authentication in Chromium against the seeded
-// Groundline store on port 5174 (sub-slice 3b, area B3; shell-and-navigation
+// Datumline store on port 5174 (sub-slice 3b, area B3; shell-and-navigation
 // design, Boot and Session States and Forced navigation; identity-access
 // design, Client behavior).
 //

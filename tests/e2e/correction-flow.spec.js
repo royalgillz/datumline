@@ -88,7 +88,7 @@ function bell(page) {
 }
 
 function apiHeaders(user) {
-  return { Origin: BASE_URL, 'Content-Type': 'application/json', 'X-Groundline-Expected-User': user.id };
+  return { Origin: BASE_URL, 'Content-Type': 'application/json', 'X-Datumline-Expected-User': user.id };
 }
 
 async function readOf(session, id) {

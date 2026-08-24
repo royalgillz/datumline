@@ -14,7 +14,7 @@
 // tests/e2e/, so the imports below are relative to that final place.
 //
 // Environment: playwright.config.js seeds a disposable store and starts the
-// Groundline server and Vite on 5174 with the clock frozen at the seed
+// Datumline server and Vite on 5174 with the clock frozen at the seed
 // anchor (decision G26). The scenarios only read, so they leave the store
 // as seeded. The Care Navigator is picked at run time through the API: the
 // first row of the QA Lead's overview (last_30_days, the Insights default of
@@ -45,7 +45,7 @@ test.describe.configure({ mode: 'serial' });
 
 // A query is a POST, which the server accepts only from its own origin (as drill.spec.js sends it).
 function apiHeaders(user) {
-  return { Origin: BASE_URL, 'X-Groundline-Expected-User': user.id, 'Content-Type': 'application/json' };
+  return { Origin: BASE_URL, 'X-Datumline-Expected-User': user.id, 'Content-Type': 'application/json' };
 }
 
 async function postQuery(session, name, body) {
@@ -113,7 +113,7 @@ test('a QA Lead opens the full profile titled with the Care Navigator name', asy
   const { page } = lead;
   await goToHash(page, `#/care-navigators/${target.id}`);
   await expect(main(page).getByRole('heading', { level: 1 })).toContainText(target.name, { timeout: LIVE_TIMEOUT });
-  await expect(page).toHaveTitle(`${target.name} · Groundline`);
+  await expect(page).toHaveTitle(`${target.name} · Datumline`);
 
   const crumbs = page.getByRole('navigation', { name: 'Breadcrumb' });
   await expect(crumbs).toHaveText(new RegExp(`^\\s*Care Navigators\\s*/\\s*${target.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*$`));
@@ -140,7 +140,7 @@ test('Operational Personnel open the same profile and see only their visible eva
   const { page } = ops;
   await goToHash(page, `#/care-navigators/${target.id}`);
   await expect(main(page).getByRole('heading', { level: 1 })).toContainText(target.name, { timeout: LIVE_TIMEOUT });
-  await expect(page).toHaveTitle(`${target.name} · Groundline`);
+  await expect(page).toHaveTitle(`${target.name} · Datumline`);
 
   const crumbs = page.getByRole('navigation', { name: 'Breadcrumb' });
   await expect(crumbs).toContainText('Care Navigators');

@@ -16,7 +16,7 @@
 // tests/e2e/, so the imports below are relative to that final place.
 //
 // Environment: playwright.config.js seeds a disposable store and starts the
-// Groundline server (clock frozen at the seed anchor) and Vite on 5174. The
+// Datumline server (clock frozen at the seed anchor) and Vite on 5174. The
 // scenario creates its own submitted evaluations through
 // tests/e2e/helpers/review-fixtures.js (decision G130, helper owned by 5c
 // A7): createSubmittedEvaluation(request, { careNavigator, severity }) takes

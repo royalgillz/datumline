@@ -73,7 +73,7 @@ const PASSWORD = 'CorrectHorse2026!';
 const EXPIRED_MESSAGE = 'Your session has expired. Sign in again to continue.';
 const CONFLICT_TITLE = `${EVAL_ID} changed while you were working`;
 const ALREADY_SENT = 'This change was already sent with different details.';
-const STORE_DOWN_TITLE = "Groundline's data store is unavailable";
+const STORE_DOWN_TITLE = "Datumline's data store is unavailable";
 const NO_LONGER = 'Reopen is no longer available:';
 const ACTION_TIMEOUT_MS = 30000;
 const confirmName = COPY.reopenButton(EVAL_ID);
@@ -341,7 +341,7 @@ describe('409 IDEMPOTENCY_CONFLICT', () => {
 describe('the request ID of a failure', () => {
   // @spec UI-PAGE-ERR-047
   it('offers the failed response\'s details.requestId for copy in the dialog', async () => {
-    await openWith([replyError(500, 'INTERNAL_ERROR', 'Groundline hit an unexpected error. Try again.', { requestId: 'req-reopen-500' })]);
+    await openWith([replyError(500, 'INTERNAL_ERROR', 'Datumline hit an unexpected error. Try again.', { requestId: 'req-reopen-500' })]);
     await typeAndSend();
     const dialog = reopenDialog();
     expect(dialog.textContent).toContain('req-reopen-500');

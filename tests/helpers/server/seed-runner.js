@@ -16,12 +16,12 @@
 //     configuration file operation of the generator goes through (the
 //     faulty-fs adapter records each call and its path).
 // An option left undefined is not passed, so the generator's defaults apply
-// (PRNG seed 20261008, anchor 2026-10-08T16:00:00Z, GL_DATA_PATH unless an
+// (PRNG seed 20261008, anchor 2026-10-08T16:00:00Z, DL_DATA_PATH unless an
 // `out` is given; runSeed always gives `out` as `<dir>/data.json`).
 //
 // masterSeed() and fullSeed() generate the default master-only and full
 // stores once per source hash (scripts/seed, server and src/domain) into
-// os.tmpdir()/groundline-seed-cache/<hash>/<kind>. A worker generates into a
+// os.tmpdir()/datumline-seed-cache/<hash>/<kind>. A worker generates into a
 // staging directory beside the target and publishes it with one directory
 // rename, so parallel Vitest workers never see a half-written store: the
 // first rename wins and a worker whose rename fails uses the published one.
@@ -100,7 +100,7 @@ export const SEED_ACCOUNTS = Object.freeze([
 
 /** The environment a child seed process runs with (IAM's test secret, NODE_ENV=test). */
 export function seedChildEnv(overrides = {}) {
-  const env = { ...process.env, NODE_ENV: 'test', GL_SESSION_SECRET: IAM_TEST_SECRET, ...overrides };
+  const env = { ...process.env, NODE_ENV: 'test', DL_SESSION_SECRET: IAM_TEST_SECRET, ...overrides };
   for (const [name, value] of Object.entries(env)) if (value === undefined) delete env[name];
   return env;
 }
@@ -130,7 +130,7 @@ export async function runSeed({ masterOnly, seed, anchorIso, force, dir, compone
   let cleanup = async () => {};
   let storeDir = dir;
   if (!storeDir) {
-    const temp = await makeTempStoreDir({ prefix: 'groundline-seed-' });
+    const temp = await makeTempStoreDir({ prefix: 'datumline-seed-' });
     storeDir = temp.dir;
     cleanup = temp.cleanup;
   }
@@ -236,7 +236,7 @@ function deepFreeze(value) {
 
 async function publishSeed(kind) {
   const hash = await seedSourceHash();
-  const root = join(tmpdir(), 'groundline-seed-cache', hash);
+  const root = join(tmpdir(), 'datumline-seed-cache', hash);
   const target = join(root, kind);
   if (!(await hasSeedFiles(target))) {
     await mkdir(root, { recursive: true });

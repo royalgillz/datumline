@@ -194,7 +194,7 @@ describe('the #/search route', () => {
   it.each(ROLE_KEYS)('renders the search page for %s with the title "Search" and no current nav item', async (role) => {
     await openApp(role, { hash: '#/search?type=evaluation' });
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/^Search$/);
-    await waitFor(() => expect(document.title).toBe('Search · Groundline'));
+    await waitFor(() => expect(document.title).toBe('Search · Datumline'));
     expect(screen.queryByText(/Arrives in slice/)).toBeNull();
     expect(document.querySelector('nav a[aria-current="page"]')).toBeNull();
     expect(searchBox()).toHaveValue('');

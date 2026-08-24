@@ -10,7 +10,7 @@
 //
 // register(platform):
 //   - reads IAM's settings with loadIamConfig(env), which refuses a missing or
-//     short GL_SESSION_SECRET, so createServer rejects naming
+//     short DL_SESSION_SECRET, so createServer rejects naming
 //     `npm run iam:init-env`;
 //   - registers the `users` collection with its standard reads, the USR, IDN
 //     and TKN prefixes, IAM's error codes, the user creates, actions and

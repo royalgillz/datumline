@@ -1,4 +1,4 @@
-// In-process Groundline server with the real NOTIF component (sub-slice 2g),
+// In-process Datumline server with the real NOTIF component (sub-slice 2g),
 // for the notification pipeline tests (area A2) under
 // tests/server/notifications/ and tests/api/notifications/.
 //

@@ -1,4 +1,4 @@
-// Groundline unit, component, domain, server and API tests. A separate config
+// Datumline unit, component, domain, server and API tests. A separate config
 // so Vitest never loads the V1.103 vite.config.js.
 //
 // Three Vitest projects, as the data platform design's repository layout

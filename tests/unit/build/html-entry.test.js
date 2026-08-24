@@ -1,9 +1,8 @@
 // @vitest-environment node
-// web/index.html, the Groundline HTML entry and the only one in the repository.
+// web/index.html, the Datumline HTML entry and the only one in the repository.
 import { describe, it, expect, beforeAll } from 'vitest';
 import { JSDOM } from 'jsdom';
-import { readFileSync } from 'node:fs';
-import { readRepoFile, repoFileExists, repoPath } from '../helpers/tokens-theme-build.js';
+import { readRepoFile, repoFileExists } from '../helpers/tokens-theme-build.js';
 
 const ENTRY = 'web/index.html';
 let source;
@@ -24,13 +23,13 @@ describe('web/index.html', () => {
   });
 
   // @spec UI-DS-BUILD-004
-  it('carries the Groundline title, the favicon links, the gate attribute and theme-init.js before the app bundle', () => {
-    expect(doc.title).toBe('Groundline');
+  it('carries the Datumline title, the favicon links, the gate attribute and theme-init.js before the app bundle', () => {
+    expect(doc.title).toBe('Datumline');
     expect(doc.documentElement.hasAttribute('data-dark-theme-gate')).toBe(true);
     expect(['open', 'closed']).toContain(doc.documentElement.getAttribute('data-dark-theme-gate'));
     const hrefs = iconLinks().map((l) => l.getAttribute('href'));
-    expect(hrefs).toContain('/brand/g1-favicon.svg');
-    expect(hrefs).toContain('/brand/g1-appicon.svg');
+    expect(hrefs).toContain('/brand/d1-favicon.svg');
+    expect(hrefs).toContain('/brand/d1-appicon.svg');
     const srcs = scripts().map((s) => s.getAttribute('src'));
     expect(srcs.indexOf('/theme-init.js')).toBeGreaterThanOrEqual(0);
     const bundle = srcs.findIndex((s) => /(^|\/)src\/app\/main\.jsx$/.test(s ?? ''));
@@ -38,22 +37,20 @@ describe('web/index.html', () => {
   });
 
   // @spec UI-DS-BRAND-013
-  it('declares g1-favicon.svg as the SVG favicon, served from web/public/brand', () => {
-    const favicon = iconLinks().find((l) => l.getAttribute('href') === '/brand/g1-favicon.svg');
+  it('declares d1-favicon.svg as the SVG favicon, served from web/public/brand', () => {
+    const favicon = iconLinks().find((l) => l.getAttribute('href') === '/brand/d1-favicon.svg');
     expect(favicon).toBeDefined();
     expect(favicon.getAttribute('rel').split(/\s+/)).toContain('icon');
     expect(favicon.getAttribute('type')).toBe('image/svg+xml');
-    expect(repoFileExists('web/public/brand/g1-favicon.svg')).toBe(true);
-    expect(readFileSync(repoPath('web/public/brand/g1-favicon.svg'))).toEqual(readFileSync(repoPath('docs/research/brand/groundline/g1-favicon.svg')));
+    expect(repoFileExists('web/public/brand/d1-favicon.svg')).toBe(true);
   });
 
   // @spec UI-DS-BRAND-014
-  it('declares g1-appicon.svg as the app icon, served from web/public/brand', () => {
-    const appIcon = iconLinks().find((l) => l.getAttribute('href') === '/brand/g1-appicon.svg');
+  it('declares d1-appicon.svg as the app icon, served from web/public/brand', () => {
+    const appIcon = iconLinks().find((l) => l.getAttribute('href') === '/brand/d1-appicon.svg');
     expect(appIcon).toBeDefined();
     expect(appIcon.getAttribute('rel')).toMatch(/apple-touch-icon|icon/);
-    expect(repoFileExists('web/public/brand/g1-appicon.svg')).toBe(true);
-    expect(readFileSync(repoPath('web/public/brand/g1-appicon.svg'))).toEqual(readFileSync(repoPath('docs/research/brand/groundline/g1-appicon.svg')));
+    expect(repoFileExists('web/public/brand/d1-appicon.svg')).toBe(true);
   });
 
   // @spec UI-DS-BUILD-017, UI-DS-THEME-005

@@ -125,7 +125,7 @@ describe('one CSV writer for every export', () => {
     const exportsSource = readFileSync(path.join(repoRoot, 'server/services/reports/exports.js'), 'utf8');
     expect(exportsSource).toMatch(/import\s*\{[^}]*\btoCsv\b[^}]*\}\s*from\s*['"](?:\.\.\/)+src\/domain\/csv\.js['"]/);
 
-    // The V1.103 app keeps its own writer and is not Groundline code.
+    // The V1.103 app keeps its own writer and is not Datumline code.
     const legacy = new Set(['src/App.jsx', 'src/main.jsx', 'server/index.cjs']);
     const legacyDirs = ['src/lib/', 'src/components/', 'server/archive/', 'server/store/'];
     const walk = (dir) =>
@@ -341,7 +341,7 @@ describe('encoding', () => {
 
   // @spec RPT-CSV-015, RPT-CSV-016
   it('writes the byte-order mark before the metadata block too', () => {
-    const csv = toCsv({ columns: [{ key: 'n', label: 'Name', type: 'text' }], rows: [], metadata: [{ key: 'product', label: 'Product', value: 'Groundline' }], includeMetadata: true });
+    const csv = toCsv({ columns: [{ key: 'n', label: 'Name', type: 'text' }], rows: [], metadata: [{ key: 'product', label: 'Product', value: 'Datumline' }], includeMetadata: true });
     expect(csv.startsWith(`${BOM}Field,Value${CRLF}`)).toBe(true);
   });
 });
@@ -350,7 +350,7 @@ describe('metadata block', () => {
   const columns = [{ key: 'id', label: 'ID', type: 'text' }, { key: 'score', label: 'Score', type: 'number' }];
   const rows = [{ id: 'EVL-1', score: 91.5 }];
   const metadata = [
-    { key: 'product', label: 'Product', value: 'Groundline' },
+    { key: 'product', label: 'Product', value: 'Datumline' },
     { key: 'organization', label: 'Organization', value: 'Riverbend, Test Org' },
     { key: 'rowCount', label: 'Row count', value: 1 },
     { key: 'filters', label: 'Filters', value: '-none-' },
@@ -361,7 +361,7 @@ describe('metadata block', () => {
     const csv = toCsv({ columns, rows, metadata, includeMetadata: true });
     expect(csv).toBe(
       `${BOM}Field,Value${CRLF}` +
-        `Product,Groundline${CRLF}` +
+        `Product,Datumline${CRLF}` +
         `Organization,"Riverbend, Test Org"${CRLF}` +
         `Row count,1${CRLF}` +
         `Filters,"'-none-"${CRLF}` +

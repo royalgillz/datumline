@@ -1,4 +1,4 @@
-// In-process Groundline servers with the My Work read model (sub-slice 3a,
+// In-process Datumline servers with the My Work read model (sub-slice 3a,
 // area A7) for tests/api/work-items/my-work.test.js and
 // tests/server/work/my-work-sources.test.js.
 //

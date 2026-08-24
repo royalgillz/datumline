@@ -56,7 +56,7 @@ import { HAVEN_CONFIG_PATH, REPO_ROOT, SEED_HOOK_TIMEOUT_MS } from '../../helper
 import { SEEDED_ROLE_KEYS, SEEDED_SERVER_START_ISO, startSeededAppServer } from '../../helpers/server/seeded-server.js';
 import { closeAllTestServers } from '../../helpers/server/test-server.js';
 
-const EXPECTED_USER_FIELD = 'header.X-Groundline-Expected-User';
+const EXPECTED_USER_FIELD = 'header.X-Datumline-Expected-User';
 
 /** Keys every bootstrap `data` object carries in slice 2. */
 const REQUIRED_KEYS = Object.freeze([
@@ -150,7 +150,7 @@ describe('GET /api/bootstrap session checks', () => {
   });
 
   // @spec DATA-ROUTE-001
-  it('answers 422 VALIDATION_FAILED at header.X-Groundline-Expected-User when a signed-in request omits that header', async () => {
+  it('answers 422 VALIDATION_FAILED at header.X-Datumline-Expected-User when a signed-in request omits that header', async () => {
     const res = await sessions.administrator.client.expecting(null).get('/api/bootstrap');
     expectErrorEnvelope(res, { status: 422, code: 'VALIDATION_FAILED', fields: [EXPECTED_USER_FIELD] });
   });

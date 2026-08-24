@@ -1,4 +1,4 @@
-// In-process Groundline server with the real IAM component, for the request
+// In-process Datumline server with the real IAM component, for the request
 // pipeline API tests of sub-slice 2b (tests/api/iam/public-routes,
 // session-pipeline, expected-user, auth-me and idle-timeout). It assembles:
 //   - the `data` component;
@@ -14,7 +14,7 @@
 //
 // The store holds the users in PIPELINE_USERS; credentials.json beside it
 // holds one entry per user with the bcrypt cost-4 hash of PIPELINE_PASSWORD
-// and sessionEpoch 1; IAM runs with GL_TEST_PASSWORD_COST=4 (IAM-CONFIG-018),
+// and sessionEpoch 1; IAM runs with DL_TEST_PASSWORD_COST=4 (IAM-CONFIG-018),
 // so no sign-in rehashes and each comparison is cheap.
 //
 // Contracts this helper relies on beyond the data-platform Module Map:
@@ -48,7 +48,7 @@ import { dataComponent, startTestServer, TEST_ORIGIN } from './test-server.js';
 import { START_ISO, START_MS } from './timings.js';
 
 /** The password every pipeline test account holds (fictional). */
-export const PIPELINE_PASSWORD = 'Groundline-Test-Pass-2026';
+export const PIPELINE_PASSWORD = 'Datumline-Test-Pass-2026';
 
 /** bcrypt cost-4 hash of PIPELINE_PASSWORD, at IAM's test password cost. */
 export const PIPELINE_PASSWORD_HASH = bcrypt.hashSync(PIPELINE_PASSWORD, 4);
@@ -59,13 +59,13 @@ export const PIPELINE_SESSION_SECRET = '4f1c2e9a7b3d5f60e8a1c4b7d2e9f03a6c8b1d4e
 /** The Origin the clients send: in the test server's allowlist. */
 export const ALLOWED_ORIGIN = TEST_ORIGIN;
 
-/** The V1.103 Vite origin: never in the Groundline allowlist. */
+/** The V1.103 Vite origin: never in the Datumline allowlist. */
 export const FOREIGN_ORIGIN = 'http://localhost:5173';
 
 /** The probe route of the `iamprobe` component. */
 export const PROBE_PATH = '/api/iamfix/probe';
 
-/** Default absolute session lifetime: 8 hours (GL_SESSION_ABSOLUTE_HOURS unset). */
+/** Default absolute session lifetime: 8 hours (DL_SESSION_ABSOLUTE_HOURS unset). */
 export const ABSOLUTE_LIFETIME_MS = 8 * 60 * 60 * 1000;
 
 /** START_ISO plus `ms`, as an ISO string. */
@@ -153,7 +153,7 @@ export function createPipelineStubMdata() {
       platform.routes(
         (router) => {
           router.get('/api/public/branding', (req, res) => {
-            res.status(200).json({ data: { productName: 'Groundline', organizationName: 'Test Organization' } });
+            res.status(200).json({ data: { productName: 'Datumline', organizationName: 'Test Organization' } });
           });
         },
         { public: true },
@@ -214,11 +214,11 @@ export function createIamProbeComponent() {
 /**
  * Starts the server with real IAM, signing nobody in.
  * @param {{ env?: Record<string, string>, users?: object[], clock?: object }} [opts]
- *   env: extra IAM environment entries (for example GL_IDLE_TIMEOUT_MINUTES).
+ *   env: extra IAM environment entries (for example DL_IDLE_TIMEOUT_MINUTES).
  */
 export async function startPipelineServer(opts = {}) {
   const users = opts.users ?? Object.values(PIPELINE_USERS);
-  const env = { NODE_ENV: 'test', GL_HOST: '127.0.0.1', GL_SESSION_SECRET: PIPELINE_SESSION_SECRET, GL_TEST_PASSWORD_COST: '4', ...(opts.env ?? {}) };
+  const env = { NODE_ENV: 'test', DL_HOST: '127.0.0.1', DL_SESSION_SECRET: PIPELINE_SESSION_SECRET, DL_TEST_PASSWORD_COST: '4', ...(opts.env ?? {}) };
   const probe = createIamProbeComponent();
   const notify = createStubNotify();
   const components = [dataComponent, createIamComponent({ env, fs: fsPromises }), createPipelineStubMdata(), notify.component, probe.component];

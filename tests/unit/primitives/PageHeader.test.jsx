@@ -51,7 +51,7 @@ describe('PageHeader', () => {
     const { container } = render(
       <PageHeader
         title="Users"
-        description="Accounts for this Groundline workspace."
+        description="Accounts for this Datumline workspace."
         actions={
           <>
             <Button variant="secondary">Export</Button>
@@ -73,7 +73,7 @@ describe('PageHeader', () => {
     expect(actions).not.toContainElement(h1);
     expect(within(actions).getAllByRole('button')).toHaveLength(2);
     // The description stays with the title, not with the actions.
-    expect(actions).not.toContainElement(screen.getByText('Accounts for this Groundline workspace.'));
+    expect(actions).not.toContainElement(screen.getByText('Accounts for this Datumline workspace.'));
   });
 
   // The description wraps (UI-DS-PAGE-017, PageHeader-wrap.test.jsx); here it sits beneath the h1 and the actions at the right edge.

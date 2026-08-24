@@ -25,7 +25,7 @@
 // imports below are relative to that final place.
 //
 // Environment: playwright.config.js seeds a disposable store and starts the
-// Groundline server (clock frozen at the seed anchor) and Vite on 5174. Each
+// Datumline server (clock frozen at the seed anchor) and Vite on 5174. Each
 // scenario creates and consumes its own record through
 // tests/e2e/helpers/review-fixtures.js and tests/e2e/helpers/coaching-
 // fixtures.js; no seeded coaching record is touched. With the clock frozen,

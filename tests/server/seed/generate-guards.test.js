@@ -33,7 +33,7 @@ afterAll(async () => {
 });
 
 async function freshDir() {
-  const temp = await makeTempStoreDir({ prefix: 'groundline-seed-guard-' });
+  const temp = await makeTempStoreDir({ prefix: 'datumline-seed-guard-' });
   cleanups.push(temp.cleanup);
   return temp;
 }
@@ -90,7 +90,7 @@ describe('the store lockfile', () => {
     }
 
     expect(error).toBeInstanceOf(Error);
-    expect(error.message).toBe(`Stop the Groundline server (pid ${process.pid}, started ${LOCK_STARTED_ISO}) first, then run the command again.`);
+    expect(error.message).toBe(`Stop the Datumline server (pid ${process.pid}, started ${LOCK_STARTED_ISO}) first, then run the command again.`);
     expect(await snapshotDir(dir)).toEqual(['data.json.lock']);
     expect(await readFile(lockPath, 'utf8')).toBe(lockBefore);
   }, SEED_TEST_TIMEOUT_MS);

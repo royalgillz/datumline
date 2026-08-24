@@ -31,7 +31,7 @@
 // unsaved-changes guard fires and the seeded governance records keep their
 // states (decision G217: `scr-pending` is never decided in the browser).
 //
-// The dark-theme gate is closed in the Groundline build, so the dark pass
+// The dark-theme gate is closed in the Datumline build, so the dark pass
 // sets data-theme="dark" on <html> after each navigation, as the earlier
 // slice crawls do.
 //
@@ -53,7 +53,7 @@ import { THEMES } from './helpers/dev-a11y-style.js';
 import { seededGovernanceIds } from './helpers/governance-flow.js';
 import { signInAs } from './helpers/sessions.js';
 
-const PRODUCT = 'Groundline';
+const PRODUCT = 'Datumline';
 const ID_FONT = 'ui-monospace, "Cascadia Mono", Consolas, monospace';
 const LIVE_TIMEOUT = 30000;
 const WIDE = { width: 1440, height: 900 };

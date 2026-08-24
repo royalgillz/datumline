@@ -27,7 +27,7 @@
 //
 // createCommitBackups({ repo, storeDir, config, fs, logger }) is the commit
 // side of the interval backup (DATA-BACKUP-003): after each successful commit,
-// whatever GL_JOBS says, it writes an `interval` backup when the newest backup
+// whatever DL_JOBS says, it writes an `interval` backup when the newest backup
 // is older than config.backupIntervalMin, then prunes rolling backups. It
 // remembers the newest backup's stamp, so a commit inside the interval costs
 // no file operation; when one may be due it copies the file while holding the

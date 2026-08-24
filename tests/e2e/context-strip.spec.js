@@ -12,7 +12,7 @@
 // tests/e2e/, so the imports below are relative to that final place.
 //
 // Environment: playwright.config.js seeds a disposable store and starts the
-// Groundline server (clock frozen at the seed anchor) and Vite on 5174. The
+// Datumline server (clock frozen at the seed anchor) and Vite on 5174. The
 // seed's recurrence stories open active cases for Care Navigators who also
 // have submitted evaluations awaiting review; the scenario picks one such
 // pair at run time from the QA Lead's own reads (GET /api/recurrence-cases
@@ -46,7 +46,7 @@ const STRIP_NAME = /: recent context$/;
 test.describe.configure({ mode: 'serial' });
 
 function apiHeaders(user) {
-  return { 'X-Groundline-Expected-User': user.id };
+  return { 'X-Datumline-Expected-User': user.id };
 }
 
 /** Every item of a paged list read. */

@@ -14,7 +14,7 @@
 // tests/e2e/, so the imports below are relative to that final place.
 //
 // Environment: playwright.config.js seeds a disposable store and starts the
-// Groundline server (clock frozen at 2026-10-08T16:00:00.000Z, 12:00 EDT)
+// Datumline server (clock frozen at 2026-10-08T16:00:00.000Z, 12:00 EDT)
 // and Vite on 5174. The seeded QAS holds one active program (HAVEN), so the
 // Program is preselected. The create and save change the store, so the
 // scenarios run in order in one worker and the store is reseeded by the next
@@ -160,7 +160,7 @@ test('the QAS creates a draft from + New evaluation, the URL is replaced without
 
     // Mark the MRN input element to prove the form is not remounted by the URL replace.
     await field(page, 'MRN').evaluate((el) => {
-      el.__groundlineMark = 'same-instance';
+      el.__datumlineMark = 'same-instance';
     });
     const historyBefore = await page.evaluate(() => window.history.length);
 
@@ -177,7 +177,7 @@ test('the QAS creates a draft from + New evaluation, the URL is replaced without
     await expect(main(page).getByRole('heading', { level: 1 })).toContainText(id);
     await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
     expect(await page.evaluate(() => window.history.length), 'a history replace, not a push').toBe(historyBefore);
-    expect(await field(page, 'MRN').evaluate((el) => el.__groundlineMark), 'the same form instance').toBe('same-instance');
+    expect(await field(page, 'MRN').evaluate((el) => el.__datumlineMark), 'the same form instance').toBe('same-instance');
     await expect(field(page, 'MRN')).toHaveValue(MRN);
     expect(await squashed(page.getByRole('navigation', { name: 'Breadcrumb' }))).toBe(`Myevaluations/${id}`);
 
@@ -215,7 +215,7 @@ test('the QAS opens a seeded draft in score mode: the form left, the score panel
   const qas = await signedIn(browser, 'qas');
   const { page, watch } = qas;
   try {
-    const res = await page.request.get(`${BASE_URL}/api/evaluations?status=draft&limit=200`, { headers: { 'X-Groundline-Expected-User': qas.user.id } });
+    const res = await page.request.get(`${BASE_URL}/api/evaluations?status=draft&limit=200`, { headers: { 'X-Datumline-Expected-User': qas.user.id } });
     expect(res.status(), await res.text()).toBe(200);
     const drafts = (await res.json()).data.filter((row) => row.assignedQasUserId === qas.user.id && !row.deleted);
     expect(drafts.length, 'the seeded QAS has an open draft').toBeGreaterThan(0);
@@ -325,7 +325,7 @@ test('every rubric rating segment is at least 40 px wide by 36 px high, at deskt
   const qas = await signedIn(browser, 'qas');
   const { page, watch } = qas;
   try {
-    const res = await page.request.get(`${BASE_URL}/api/evaluations?status=draft&limit=200`, { headers: { 'X-Groundline-Expected-User': qas.user.id } });
+    const res = await page.request.get(`${BASE_URL}/api/evaluations?status=draft&limit=200`, { headers: { 'X-Datumline-Expected-User': qas.user.id } });
     expect(res.status(), await res.text()).toBe(200);
     const drafts = (await res.json()).data.filter((row) => row.assignedQasUserId === qas.user.id && !row.deleted);
     expect(drafts.length, 'the seeded QAS has an open draft').toBeGreaterThan(0);

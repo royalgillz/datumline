@@ -149,7 +149,7 @@ function sendAbortable(server, path, body, key, userId = ADMIN.id) {
       'Content-Length': Buffer.byteLength(payload),
       Origin: TEST_ORIGIN,
       'X-Test-User': userId,
-      'X-Groundline-Expected-User': userId,
+      'X-Datumline-Expected-User': userId,
       'Idempotency-Key': key,
     },
   });

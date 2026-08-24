@@ -321,11 +321,11 @@ describe('the two list requests', () => {
 
   // @spec UI-WORK-TABLE-026
   it('shows a failed Active load as an error in that group while Completed shows its rows', async () => {
-    server.activeResponder = () => replyError(500, 'INTERNAL', 'Groundline hit an unexpected error. Try again.', { requestId: 'req-active-0007' });
+    server.activeResponder = () => replyError(500, 'INTERNAL', 'Datumline hit an unexpected error. Try again.', { requestId: 'req-active-0007' });
     await openMyCoaching();
     const active = await findGroup('Active');
     const completed = await findGroup('Completed');
-    await within(active).findByText('Groundline hit an unexpected error. Try again.', {}, FIND);
+    await within(active).findByText('Datumline hit an unexpected error. Try again.', {}, FIND);
     expect(within(active).getByText('req-active-0007')).toBeTruthy();
     expect(within(active).getByRole('button', { name: 'Retry' })).toBeTruthy();
     expect(within(active).queryByRole('table')).toBeNull();

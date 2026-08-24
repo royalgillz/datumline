@@ -71,7 +71,7 @@ export const REAL_SOURCES = Object.freeze({
  *   <root>/server/archive/ uncreated, to show extract refuses a missing archive.
  */
 export async function makeSeedArchiveTree({ archive: withArchive = true } = {}) {
-  const temp = await makeTempStoreDir({ prefix: 'groundline-seed-extract-' });
+  const temp = await makeTempStoreDir({ prefix: 'datumline-seed-extract-' });
   const root = temp.dir;
   const serverDir = path.join(root, 'server');
   const archiveDirPath = path.join(serverDir, 'archive');

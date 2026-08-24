@@ -575,7 +575,7 @@ const failedAfterData = (data) => ({
 const BRIEF = {
   asOfIso: AS_OF,
   period: { preset: 'previous_week', fromDate: '2026-09-28', toDate: '2026-10-04', timezone: 'America/New_York' },
-  header: { productName: 'Groundline', organizationName: 'CARE NETWORK', period: { preset: 'previous_week', fromDate: '2026-09-28', toDate: '2026-10-04', timezone: 'America/New_York' }, programs: [{ code: 'HAVEN', name: 'Haven Health' }], asOfIso: AS_OF, storeEpoch: 'ep-test', storeRev: 4 },
+  header: { productName: 'Datumline', organizationName: 'CARE NETWORK', period: { preset: 'previous_week', fromDate: '2026-09-28', toDate: '2026-10-04', timezone: 'America/New_York' }, programs: [{ code: 'HAVEN', name: 'Haven Health' }], asOfIso: AS_OF, storeEpoch: 'ep-test', storeRev: 4 },
   summaryStrip: { bottomLine: 'Previous week: a brief bottom line for the test.', bullets: [], needsAttention: { items: [], more: 0, errors: [] } },
   chartHeadlines: [],
   breachReasons: [],

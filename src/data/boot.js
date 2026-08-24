@@ -36,7 +36,7 @@ import { createLiveClient } from './live.js';
 import { createNotificationStore } from './notifications.js';
 import { createStatusStore, INITIAL_LOAD_STATUS, serverNowMs } from './status.js';
 
-const AUTH_CHANNEL = 'groundline-auth';
+const AUTH_CHANNEL = 'datumline-auth';
 const SIGNED_OUT_MESSAGE = 'signed-out';
 const STILL_LOADING_MS = 10000;
 const HEALTH_DELAYS_MS = [5000, 10000, 20000, 30000];

@@ -128,7 +128,7 @@ let temp;
 let credentialsPath;
 
 beforeEach(async () => {
-  temp = await makeTempStoreDir({ prefix: 'groundline-cred-writer-' });
+  temp = await makeTempStoreDir({ prefix: 'datumline-cred-writer-' });
   credentialsPath = join(temp.dir, 'credentials.json');
 });
 

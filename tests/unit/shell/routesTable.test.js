@@ -359,7 +359,7 @@ describe('route titles', () => {
       expect(typeof title, sample.hash).toBe('string');
       expect(title.length, sample.hash).toBeGreaterThan(0);
       expect(title, sample.hash).not.toBe('Workspace');
-      expect(title, sample.hash).not.toContain('Groundline');
+      expect(title, sample.hash).not.toContain('Datumline');
     }
   });
 });

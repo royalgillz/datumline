@@ -176,7 +176,7 @@ describe('check order: each request fails two adjacent checks and the earlier on
     const res = await server
       .as(ADMIN.id, { expectedUserId: null })
       .create('widgets', { code: 'CW1', name: 'Widget one' }, { idempotencyKey: null });
-    expectErrorEnvelope(res, { status: 422, code: 'VALIDATION_FAILED', fields: ['header.X-Groundline-Expected-User'] });
+    expectErrorEnvelope(res, { status: 422, code: 'VALIDATION_FAILED', fields: ['header.X-Datumline-Expected-User'] });
   });
 
   // @spec DATA-CHECK-001, DATA-CHECK-006

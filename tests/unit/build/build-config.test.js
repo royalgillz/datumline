@@ -1,5 +1,5 @@
 // @vitest-environment node
-// Groundline build setup: vite.web.config.js, the dark-theme gate transform,
+// Datumline build setup: vite.web.config.js, the dark-theme gate transform,
 // package scripts and pinned versions, vitest.config.js and
 // playwright.config.js.
 import { describe, it, expect, beforeAll, vi } from 'vitest';
@@ -88,10 +88,10 @@ describe('vite.web.config.js', () => {
   });
 
   // @spec DATA-BUILD-028
-  it('serves on GL_WEB_PORT and proxies to GL_PORT from the environment, keeping its own dependency cache off port 5174', async () => {
+  it('serves on DL_WEB_PORT and proxies to DL_PORT from the environment, keeping its own dependency cache off port 5174', async () => {
     expect(abs(webConfig.cacheDir)).toBe(repoPath('node_modules/.vite-web'));
-    vi.stubEnv('GL_WEB_PORT', '5262');
-    vi.stubEnv('GL_PORT', '3262');
+    vi.stubEnv('DL_WEB_PORT', '5262');
+    vi.stubEnv('DL_PORT', '3262');
     try {
       vi.resetModules();
       const scratch = await resolveConfig(await import('../../../vite.web.config.js'));
@@ -143,7 +143,7 @@ describe('vite.web.config.js', () => {
     for (const k of keys) expect(webConfig.define[k]).toBe(JSON.stringify(pkg.version));
     const { APP_VERSION, PRODUCT_NAME } = await import('@/ui/brand.js');
     expect(APP_VERSION).toBe(pkg.version);
-    expect(PRODUCT_NAME).toBe('Groundline');
+    expect(PRODUCT_NAME).toBe('Datumline');
   });
 });
 
@@ -186,8 +186,8 @@ describe('package.json', () => {
   });
 
   // @spec UI-DS-BUILD-020, DATA-BUILD-003
-  it('starts the Groundline server and client with npm run dev, builds the client with npm run build:app and keeps no V1.103 script', () => {
-    // The Groundline server and the client dev server together (workspace-ui
+  it('starts the Datumline server and client with npm run dev, builds the client with npm run build:app and keeps no V1.103 script', () => {
+    // The Datumline server and the client dev server together (workspace-ui
     // design, Commands; data-platform design, Two apps side by side).
     expect(pkg.scripts.dev).toBe('concurrently -k -n server,client "node --env-file-if-exists=.env server/main.js" "vite --config vite.web.config.js"');
     expect(pkg.scripts['build:app']).toBe('vite build --config vite.web.config.js');
@@ -224,7 +224,7 @@ describe('test tooling configuration', () => {
     expect(text).toMatch(/name:\s*'chromium'/);
     expect(text).toMatch(/devices\['Desktop Chrome'\]/);
     // The web servers start Vite on 5174, then seed a disposable store and
-    // start the Groundline server on it (data-platform design, Test seams:
+    // start the Datumline server on it (data-platform design, Test seams:
     // Browser tests; DATA-SEAM-019 in tests/server/build/e2e-web-servers.test.js).
     expect(text).toMatch(/command:\s*'npx vite --config vite\.web\.config\.js'/);
     expect(text).toMatch(/url:\s*'http:\/\/localhost:5174\/'/);
@@ -247,7 +247,7 @@ describe('test tooling configuration', () => {
   });
 
   // @spec UI-DS-BUILD-013
-  it('never compares Groundline screenshots against the V1.103 captures in docs/research/shots/before', () => {
+  it('never compares Datumline screenshots against the V1.103 captures in docs/research/shots/before', () => {
     const config = readRepoFile('playwright.config.js');
     expect(stripComments(config)).not.toMatch(/shots[\\/]+before/);
     expect(stripComments(config)).not.toMatch(/snapshot(Dir|PathTemplate)[^\n]*research/);

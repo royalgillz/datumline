@@ -1,4 +1,4 @@
-// The Groundline HTML entry in the dev server: theme before first paint, the
+// The Datumline HTML entry in the dev server: theme before first paint, the
 // closed dark-theme gate, compiled CSS with the tokens, no request leaving
 // localhost, and the token values the browser actually paints.
 import { test, expect } from '@playwright/test';
@@ -31,14 +31,14 @@ const cssVar = (page, name) => page.evaluate((n) => getComputedStyle(document.do
 
 test.describe('HTML entry', () => {
   // @spec UI-DS-A11Y-023, UI-DS-BUILD-004, UI-DS-THEME-004
-  test('serves lang="en", the Groundline title, the closed gate and theme-init.js before the bundle', async ({ request }) => {
+  test('serves lang="en", the Datumline title, the closed gate and theme-init.js before the bundle', async ({ request }) => {
     const res = await request.get('/');
     expect(res.status()).toBe(200);
     const html = await res.text();
     const tag = html.match(/<html\b[^>]*>/i)[0];
     expect(tag).toMatch(/\blang="en"/);
     expect(tag).toMatch(/data-dark-theme-gate="closed"/);
-    expect(html).toMatch(/<title>Groundline<\/title>/);
+    expect(html).toMatch(/<title>Datumline<\/title>/);
     const init = html.indexOf('src="/theme-init.js"');
     const bundle = html.search(/<script type="module" src="[^"]*src\/app\/main\.jsx(\?t=\d+)?"/); // a long-running Vite dev server adds ?t= to the entry after a reload
     expect(init).toBeGreaterThan(-1);
@@ -55,14 +55,14 @@ test.describe('HTML entry', () => {
 
   // @spec UI-DS-BRAND-013, UI-DS-BRAND-014
   test('serves the favicon and the app icon from /brand/', async ({ page, request }) => {
-    for (const asset of ['/brand/g1-favicon.svg', '/brand/g1-appicon.svg']) {
+    for (const asset of ['/brand/d1-favicon.svg', '/brand/d1-appicon.svg']) {
       const res = await request.get(asset);
       expect(res.status(), asset).toBe(200);
       expect(res.headers()['content-type'], asset).toMatch(/image\/svg\+xml/);
     }
     await page.goto('/');
-    await expect(page.locator('link[rel~="icon"][type="image/svg+xml"]')).toHaveAttribute('href', '/brand/g1-favicon.svg');
-    await expect(page.locator('link[href="/brand/g1-appicon.svg"]')).toHaveCount(1);
+    await expect(page.locator('link[rel~="icon"][type="image/svg+xml"]')).toHaveAttribute('href', '/brand/d1-favicon.svg');
+    await expect(page.locator('link[href="/brand/d1-appicon.svg"]')).toHaveCount(1);
   });
 });
 
@@ -85,7 +85,7 @@ test.describe('theme before first paint with the gate closed', () => {
     await page.emulateMedia({ colorScheme: 'dark' });
     await page.addInitScript(() => {
       try {
-        window.localStorage.setItem('groundline:theme', 'dark');
+        window.localStorage.setItem('datumline:theme', 'dark');
       } catch {
         /* storage unavailable */
       }
@@ -97,7 +97,7 @@ test.describe('theme before first paint with the gate closed', () => {
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
     await page.waitForLoadState('networkidle');
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
-    expect(await page.evaluate(() => window.localStorage.getItem('groundline:theme'))).toBe('dark');
+    expect(await page.evaluate(() => window.localStorage.getItem('datumline:theme'))).toBe('dark');
   });
 
   // @spec UI-DS-THEME-016
@@ -156,7 +156,7 @@ test.describe('compiled CSS and tokens in the browser', () => {
     expect(await cssVar(page, '--brand')).toBe('#5fc1cf');
     expect(await cssVar(page, '--viz-critical')).toBe('#ef4444');
     // The stored choice is untouched by the gallery's theme parameter.
-    expect(await page.evaluate(() => window.localStorage.getItem('groundline:theme'))).toBeNull();
+    expect(await page.evaluate(() => window.localStorage.getItem('datumline:theme'))).toBeNull();
   });
 
   // @spec UI-DS-TOKEN-015
@@ -257,7 +257,7 @@ test.describe('colour mark ground', () => {
   test('draws the opening screen colour mark on a --surface card centred on the --bg page', async ({ page }) => {
     await holdSessionCheck(page);
     await page.goto('/');
-    const status = page.getByRole('status').filter({ hasText: 'Opening Groundline' });
+    const status = page.getByRole('status').filter({ hasText: 'Opening Datumline' });
     await expect(status).toBeVisible();
     const grounds = await colourMarkGrounds(page);
     expect(grounds.length, 'the opening screen shows the colour mark').toBeGreaterThan(0);
@@ -280,7 +280,7 @@ test.describe('colour mark ground', () => {
     const rendered = [];
     await holdSessionCheck(page);
     await page.goto('/');
-    await expect(page.getByRole('status').filter({ hasText: 'Opening Groundline' })).toBeVisible();
+    await expect(page.getByRole('status').filter({ hasText: 'Opening Datumline' })).toBeVisible();
     rendered.push(...(await colourMarkGrounds(page)));
     for (const theme of ['light', 'dark']) {
       await page.goto('about:blank');

@@ -50,7 +50,7 @@ import { createFakeEventSources, liveBootOptions, scriptLiveRoutes } from '../..
 
 const MY_WORK_PATH = '/api/work-items/queries/myWork';
 const MY_WORK_BODY = Object.freeze({ data: { items: [] }, meta: { storeEpoch: STORE_EPOCH, storeRev: 42, nextChangeAtIso: null } });
-const SERVER_MESSAGE = 'Groundline hit an unexpected error. Try again.';
+const SERVER_MESSAGE = 'Datumline hit an unexpected error. Try again.';
 
 describe('myWorkQueriesFor from build slice 3', () => {
   // @spec UI-NAV-WORKQ-001

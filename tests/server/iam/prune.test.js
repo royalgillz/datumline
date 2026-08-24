@@ -147,7 +147,7 @@ describe('registration', () => {
     const jobs = [];
     const users = Object.values(PIPELINE_USERS);
     const notify = createStubNotify();
-    const env = { NODE_ENV: 'test', GL_HOST: '127.0.0.1', GL_SESSION_SECRET: PIPELINE_SESSION_SECRET };
+    const env = { NODE_ENV: 'test', DL_HOST: '127.0.0.1', DL_SESSION_SECRET: PIPELINE_SESSION_SECRET };
     const iam = recordingJobs(createIamComponent({ env }), jobs);
     const store = buildDocument(
       {
@@ -225,8 +225,8 @@ describe('expired session records', () => {
   });
 
   // @spec IAM-STORE-016
-  it('removes session records past their idle deadline when GL_IDLE_TIMEOUT_MINUTES is set, and keeps sessions still within it', async () => {
-    const server = await startPipelineServer({ env: { GL_IDLE_TIMEOUT_MINUTES: '15' } });
+  it('removes session records past their idle deadline when DL_IDLE_TIMEOUT_MINUTES is set, and keeps sessions still within it', async () => {
+    const server = await startPipelineServer({ env: { DL_IDLE_TIMEOUT_MINUTES: '15' } });
     const qas = await signInUser(server, QAS);
     server.clock.set(isoAfterStart(10 * MINUTE_MS));
     const admin = await signInUser(server, ADMIN);

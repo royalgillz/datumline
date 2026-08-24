@@ -52,7 +52,7 @@ import { watchPage } from './helpers/dev-a11y-style.js';
 import { signInAs } from './helpers/sessions.js';
 
 const BASE_URL = 'http://localhost:5174';
-const PRODUCT = 'Groundline';
+const PRODUCT = 'Datumline';
 const LIVE_TIMEOUT = 30000;
 const VIEWPORT = { width: 1280, height: 800 };
 const RUN = Date.now().toString(36);
@@ -97,7 +97,7 @@ function main(page) {
 }
 
 function apiHeaders(user, extra = {}) {
-  return { Origin: BASE_URL, 'Content-Type': 'application/json', 'X-Groundline-Expected-User': user.id, ...extra };
+  return { Origin: BASE_URL, 'Content-Type': 'application/json', 'X-Datumline-Expected-User': user.id, ...extra };
 }
 
 async function goToHash(page, hash) {

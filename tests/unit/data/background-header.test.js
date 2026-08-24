@@ -1,4 +1,4 @@
-// Unit tests for the background marker header, X-Groundline-Background: 1
+// Unit tests for the background marker header, X-Datumline-Background: 1
 // (sub-slice 3b, area B1): the client sends it on background refreshes and on
 // GET /api/auth/me checks, and on nothing else, so only the user's own
 // requests keep a session's activity time moving.
@@ -8,10 +8,10 @@
 //
 // Expected behavior comes from
 // docs/intent/identity-access/identity-access-design.md (Inactivity Timeout:
-// "A request is interactive unless the client marks it X-Groundline-Background:
+// "A request is interactive unless the client marks it X-Datumline-Background:
 // 1 (background refreshes, /api/auth/me checks) or it is the live-update
 // stream") and the plan notes of area B1 ("src/data/api.js sends
-// X-Groundline-Background on background reads and auth/me checks").
+// X-Datumline-Background on background reads and auth/me checks").
 //
 // Module contract under test:
 //   createApiClient({ fetch }).get(path, { background }) marks a read as
@@ -41,7 +41,7 @@ import {
   useBootClock,
 } from '../../helpers/server/boot-fake-api.js';
 
-const HEADER = 'x-groundline-background';
+const HEADER = 'x-datumline-background';
 const LIST_KEY = '/api/evaluations?status=draft';
 const LIST_BODY = Object.freeze({ data: [], meta: { storeEpoch: STORE_EPOCH, storeRev: 42, nextCursor: null } });
 const MY_WORK_BODY = Object.freeze({ data: { items: [] }, meta: { storeEpoch: STORE_EPOCH, storeRev: 42, nextChangeAtIso: null } });

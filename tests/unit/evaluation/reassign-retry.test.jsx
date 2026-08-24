@@ -93,7 +93,7 @@ const UUID_V4 = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f
 const REASON = 'Covering the review while the pool is short this week.';
 const OWNER = PEOPLE.qa_lead;
 const ALREADY_SENT = 'This change was already sent with different details.';
-const STORE_DOWN_TITLE = "Groundline's data store is unavailable";
+const STORE_DOWN_TITLE = "Datumline's data store is unavailable";
 const ACTION_TIMEOUT_MS = 30000;
 
 const ROLES = [
@@ -449,7 +449,7 @@ describe.each(ROLES)('the request ID of a failed Reassign send by %s', (_who, ro
         }),
       'req-reassign-validation',
     ],
-    ['INTERNAL_ERROR', () => replyError(500, 'INTERNAL_ERROR', 'Groundline hit an unexpected error. Try again.', { requestId: 'req-reassign-internal' }), 'req-reassign-internal'],
+    ['INTERNAL_ERROR', () => replyError(500, 'INTERNAL_ERROR', 'Datumline hit an unexpected error. Try again.', { requestId: 'req-reassign-internal' }), 'req-reassign-internal'],
     ['an unlisted code', () => replyError(418, 'TEAPOT_REFUSED', 'The server refused this change.', { requestId: 'req-reassign-other' }), 'req-reassign-other'],
   ])('offers the request ID of %s with Copy request ID in the dialog that sent it', async (_label, answer, requestId) => {
     await openAs(role, [answer()]);

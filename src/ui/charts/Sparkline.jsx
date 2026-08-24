@@ -52,7 +52,7 @@ export function Sparkline({ points = [], markers = [], label, domain, className 
     if (indexOfKey.has(m.key)) return true;
     if (!reportedOrphans.has(m.key)) {
       reportedOrphans.add(m.key);
-      console.error(`Groundline: Sparkline marker "${m.key}" matches no point and is not drawn.`);
+      console.error(`Datumline: Sparkline marker "${m.key}" matches no point and is not drawn.`);
     }
     return false;
   });

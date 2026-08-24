@@ -7,7 +7,7 @@
 // placeholder-like text).
 //
 // The values are read through parseTokens (src/ui/contrast.js); the usage is
-// scanned over the Groundline client files (src/ without the V1.103 files,
+// scanned over the Datumline client files (src/ without the V1.103 files,
 // plus web/), comments stripped.
 //
 // Final location: tests/unit/tokens/dark-border-tokens.test.js (Vitest
@@ -18,7 +18,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { parseTokens } from '@/ui/contrast.js';
 import {
   isMixOf,
-  listGroundlineFiles,
+  listDatumlineFiles,
   rawDeclarations,
   rawThemeBlocks,
   readRepoFile,
@@ -72,16 +72,16 @@ function misusedTextDisabled(code) {
 }
 
 function codeFiles() {
-  const list = listGroundlineFiles()
+  const list = listDatumlineFiles()
     .filter(({ rel }) => /\.(js|jsx)$/.test(rel))
     .map(({ abs, rel }) => ({ rel, text: stripComments(readFileSync(abs, 'utf8')) }));
   // Guard against a vacuous pass over an empty or missing tree.
-  expect(list.length, 'Groundline code files scanned').toBeGreaterThanOrEqual(20);
+  expect(list.length, 'Datumline code files scanned').toBeGreaterThanOrEqual(20);
   return list;
 }
 
 function cssFiles() {
-  return listGroundlineFiles({ extensions: ['.css'] }).map(({ abs, rel }) => ({ rel, text: stripComments(readFileSync(abs, 'utf8')) }));
+  return listDatumlineFiles({ extensions: ['.css'] }).map(({ abs, rel }) => ({ rel, text: stripComments(readFileSync(abs, 'utf8')) }));
 }
 
 describe('dark theme values', () => {

@@ -44,7 +44,7 @@ function refusal(message, code, holder) {
 
 /** The operator message for a lock held by a live process on this host (DATA-LOCK-004). */
 export function liveLockMessage(pid, startedAtIso) {
-  return `Stop the Groundline server (pid ${pid}, started ${startedAtIso}) first, then run the command again.`;
+  return `Stop the Datumline server (pid ${pid}, started ${startedAtIso}) first, then run the command again.`;
 }
 
 async function tryCreate(fs, lockPath, text) {
@@ -97,14 +97,14 @@ export async function acquireLock({ lockPath, pid = process.pid, host = hostname
     if (read.gone) continue;
     if (read.unreadable) {
       throw refusal(
-        `The store lock ${lockPath} could not be read. Make sure no Groundline server or store command is running, delete the lock file, then run the command again.`,
+        `The store lock ${lockPath} could not be read. Make sure no Datumline server or store command is running, delete the lock file, then run the command again.`,
         'LOCK_UNREADABLE',
       );
     }
     const holder = read.holder;
     if (holder.host !== host) {
       throw refusal(
-        `The store lock was written on another computer (${holder.host}, pid ${holder.pid}, started ${holder.startedAtIso}). Check that no Groundline process uses this store there, delete ${lockPath}, then run the command again.`,
+        `The store lock was written on another computer (${holder.host}, pid ${holder.pid}, started ${holder.startedAtIso}). Check that no Datumline process uses this store there, delete ${lockPath}, then run the command again.`,
         'LOCK_OTHER_HOST',
         holder,
       );

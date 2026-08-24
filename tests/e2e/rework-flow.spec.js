@@ -14,7 +14,7 @@
 // tests/e2e/, so the imports below are relative to that final place.
 //
 // Environment: playwright.config.js seeds a disposable store and starts the
-// Groundline server (clock frozen at the seed anchor) and Vite on 5174. The
+// Datumline server (clock frozen at the seed anchor) and Vite on 5174. The
 // scenario creates and returns its own evaluation through
 // tests/e2e/helpers/review-fixtures.js, so it never consumes a seeded record.
 //
@@ -78,7 +78,7 @@ test('the evaluation_returned_for_rework notification opens the returned evaluat
     expect(unreadBefore).not.toBeNull();
 
     // The QA Lead returns it with one code on the whole evaluation and one on the first rubric.
-    const readRes = await lead.page.request.get(`${BASE_URL}/api/evaluations/${id}`, { headers: { 'X-Groundline-Expected-User': lead.user.id } });
+    const readRes = await lead.page.request.get(`${BASE_URL}/api/evaluations/${id}`, { headers: { 'X-Datumline-Expected-User': lead.user.id } });
     expect(readRes.status(), await readRes.text()).toBe(200);
     const submitted = (await readRes.json()).data;
     const options = submitted.returnReasonOptions ?? [];

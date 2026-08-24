@@ -1,7 +1,7 @@
 // Source rules for the router context and entity references (UI-NAV, Router
 // context and Entity references): only src/shell/router.jsx touches
 // location.hash, and only src/shell/routes.js builds record URLs.
-// V1.103 files are outside Groundline and are not scanned.
+// V1.103 files are outside Datumline and are not scanned.
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -36,8 +36,8 @@ function walk(dir, out) {
   return out;
 }
 
-/** Groundline source files: src (minus V1.103) and the web entry. */
-function groundlineFiles() {
+/** Datumline source files: src (minus V1.103) and the web entry. */
+function datumlineFiles() {
   const files = [...walk(path.join(repoRoot, 'src'), []), ...walk(path.join(repoRoot, 'web'), [])];
   return files.filter((f) => !isV1103(f)).sort();
 }
@@ -63,8 +63,8 @@ const HAND_BUILT_RECORD_URL = [
 
 describe('router context is the only access to location.hash', () => {
   // @spec UI-NAV-ROUTE-032
-  it('scans the Groundline router, route table and app files', () => {
-    const files = groundlineFiles();
+  it('scans the Datumline router, route table and app files', () => {
+    const files = datumlineFiles();
     expect(files).toContain(ROUTER_FILE);
     expect(files).toContain(ROUTES_FILE);
     expect(files).toContain('src/app/App.jsx');
@@ -75,7 +75,7 @@ describe('router context is the only access to location.hash', () => {
   // @spec UI-NAV-ROUTE-032
   it('finds no read, write or hashchange listener of location.hash outside src/shell/router.jsx', () => {
     const offenders = [];
-    const files = groundlineFiles();
+    const files = datumlineFiles();
     // Guard against a vacuous pass on an empty tree.
     expect(files.length, 'files scanned').toBeGreaterThanOrEqual(20);
     for (const file of files) {
@@ -92,7 +92,7 @@ describe('router context is the only access to location.hash', () => {
 describe('record URLs come only from routeFor', () => {
   // @spec UI-NAV-LINK-001
   it('finds no hand-built record URL outside src/shell/routes.js', () => {
-    const files = groundlineFiles();
+    const files = datumlineFiles();
     expect(files).toContain(ROUTES_FILE);
     // Guard against a vacuous pass on an almost empty tree.
     expect(files.length, 'files scanned').toBeGreaterThanOrEqual(20);

@@ -6,7 +6,7 @@
 // are the creates of program, rubric, flag and Care Navigator, program
 // `activate`, Care Navigator `deactivate` and `updateOrganization`.
 //
-// The server is the in-process Groundline server with the real IAM, MDATA and
+// The server is the in-process Datumline server with the real IAM, MDATA and
 // SLA components (tests/helpers/server/mdata-test-server.js), a temporary
 // store, the manual clock at 2026-10-05T14:00:00.000Z and the Administrator
 // test account signed in.

@@ -18,7 +18,7 @@
 // `baseVersion`, Check order: visibility before permission). The sub-slice
 // 2c writes keep their tests in write-conventions.test.js.
 //
-// The server is the in-process Groundline server with the real IAM, MDATA and
+// The server is the in-process Datumline server with the real IAM, MDATA and
 // SLA components (tests/helpers/server/mdata-test-server.js), started once for
 // the file with every account signed in once. Non-Administrator accounts are
 // scoped to HAVEN, which the file creates first through the API as the

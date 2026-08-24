@@ -650,7 +650,7 @@ describe('in the App with a registered form', () => {
   });
 
   describe('Reload in the new-version banner', () => {
-    const NEW_VERSION = 'A new version of Groundline is available';
+    const NEW_VERSION = 'A new version of Datumline is available';
 
     async function clickReload(user) {
       await screen.findByText(NEW_VERSION, { exact: false }, FIND);

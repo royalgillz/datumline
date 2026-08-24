@@ -85,7 +85,7 @@ export function BulletGraph({ value, display, ranges, tick = null, tickSuppresse
     const key = JSON.stringify(ranges ?? null);
     if (!reportedRanges.has(key)) {
       reportedRanges.add(key);
-      console.error(`Groundline: BulletGraph ranges must be a non-empty, ascending, contiguous list; got ${key}.`);
+      console.error(`Datumline: BulletGraph ranges must be a non-empty, ascending, contiguous list; got ${key}.`);
     }
     return (
       <div data-slot="bullet-graph" className={className}>

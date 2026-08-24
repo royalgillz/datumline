@@ -1,4 +1,4 @@
-// Renders the real Groundline App against the scripted fetch double of
+// Renders the real Datumline App against the scripted fetch double of
 // boot-fake-api.js, for the sign-in screen, boot screen and branding display
 // tests (UI-NAV Sign-in Screen and Boot and Session States). Client-only:
 // nothing here starts a server. It lives in tests/helpers/server/ beside

@@ -195,9 +195,9 @@ describe('drawer built on the Sheet primitive', () => {
   });
 
   // @spec UI-NAV-SHELL-014
-  it('names the drawer as the Groundline navigation and keeps 40 px touch targets for its items', async () => {
+  it('names the drawer as the Datumline navigation and keeps 40 px touch targets for its items', async () => {
     const { drawer } = await openDrawer();
-    expect(drawer).toHaveAccessibleName('Groundline navigation');
+    expect(drawer).toHaveAccessibleName('Datumline navigation');
     for (const link of within(drawer).getAllByRole('link')) {
       expect(link.className, link.textContent).toMatch(/(^|\s)h-10(\s|$)/);
     }

@@ -27,7 +27,7 @@
 // imports below are relative to that final place.
 //
 // Environment: playwright.config.js seeds a disposable store and starts the
-// Groundline server (clock frozen at the seed anchor) and Vite on 5174.
+// Datumline server (clock frozen at the seed anchor) and Vite on 5174.
 // Every scenario creates and consumes its own record through
 // tests/e2e/helpers/review-fixtures.js `createSubmittedEvaluation` (and
 // coaching-fixtures.js `assignedToOps` for the assigned_ops record); no
@@ -84,7 +84,7 @@ function expectNoConsoleErrors(watch) {
 }
 
 async function getData(session, pathname) {
-  const res = await session.page.request.get(`${BASE_URL}${pathname}`, { headers: { 'X-Groundline-Expected-User': session.user.id } });
+  const res = await session.page.request.get(`${BASE_URL}${pathname}`, { headers: { 'X-Datumline-Expected-User': session.user.id } });
   expect(res.status(), await res.text()).toBe(200);
   return (await res.json()).data;
 }

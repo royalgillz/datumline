@@ -82,7 +82,7 @@ import {
 import { TIMELINE_KINDS } from '@/domain/timeline.js';
 import { WORK_VERBS } from '@/domain/schemas/workItems.js';
 import { EARLIER_COACHING_OUTCOMES } from '@/domain/metrics.js';
-import { REPO_ROOT, groundlineSourceFiles, readRepoFile, stripComments } from '../helpers/formatting.js';
+import { REPO_ROOT, datumlineSourceFiles, readRepoFile, stripComments } from '../helpers/formatting.js';
 
 const LEDGER_REASON_KEYS = Object.values(LEDGER_REASONS ?? {}).flat();
 
@@ -324,7 +324,7 @@ describe('missing-owner reason wording has one source', () => {
 
   // @spec UI-DS-LABEL-026
   it('writes no missing-owner reason wording in any client file other than src/ui/labels.js', () => {
-    const files = groundlineSourceFiles({ extensions: ['.js', '.jsx'] }).filter((f) => f !== 'src/ui/labels.js');
+    const files = datumlineSourceFiles({ extensions: ['.js', '.jsx'] }).filter((f) => f !== 'src/ui/labels.js');
     expect(files.length).toBeGreaterThan(0);
     const hits = [];
     for (const rel of files) {

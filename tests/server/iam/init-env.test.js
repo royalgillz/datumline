@@ -2,7 +2,7 @@
 // `npm run iam:init-env` (sub-slice 2b; identity-access design: Sessions >
 // Configuration, Code modules `scripts/iam-init-env.mjs`).
 //
-// The script writes a random GL_SESSION_SECRET of at least 32 random bytes
+// The script writes a random DL_SESSION_SECRET of at least 32 random bytes
 // to `.env`, the gitignored file the server reads its secret from, so the
 // server's refusal message (IAM-CONFIG-002) can point at one command.
 //
@@ -10,7 +10,7 @@
 //   - scripts/iam-init-env.mjs exports initEnv({ envPath }), which writes to
 //     the .env file at envPath (sync or async; this file awaits it) and
 //     runs nothing on import;
-//   - the secret line is `GL_SESSION_SECRET=<value>`, the value hex or
+//   - the secret line is `DL_SESSION_SECRET=<value>`, the value hex or
 //     base64/base64url text that decodes to 32 or more bytes;
 //   - other lines of an existing .env are kept unchanged.
 // Test data only: no record holds PHI.
@@ -28,12 +28,12 @@ import { initEnv } from '../../../scripts/iam-init-env.mjs';
 import { removeWithRetry } from '../../helpers/server/temp-store.js';
 
 const REPO_ROOT = fileURLToPath(new URL('../../../', import.meta.url));
-const SECRET_LINE_RE = /^GL_SESSION_SECRET=(.*)$/gm;
+const SECRET_LINE_RE = /^DL_SESSION_SECRET=(.*)$/gm;
 
 const dirs = [];
 
 async function tempEnvPath() {
-  const dir = await mkdtemp(join(tmpdir(), 'groundline-init-env-'));
+  const dir = await mkdtemp(join(tmpdir(), 'datumline-init-env-'));
   dirs.push(dir);
   return join(dir, '.env');
 }
@@ -55,7 +55,7 @@ function decodedBytes(value) {
 
 describe('iam:init-env', () => {
   // @spec IAM-CONFIG-006
-  it('creates .env with one GL_SESSION_SECRET of 32 or more random bytes that the server accepts', async () => {
+  it('creates .env with one DL_SESSION_SECRET of 32 or more random bytes that the server accepts', async () => {
     const envPath = await tempEnvPath();
     await initEnv({ envPath });
     const text = await readFile(envPath, 'utf8');
@@ -65,7 +65,7 @@ describe('iam:init-env', () => {
     expect(secret).not.toContain(',');
     expect(decodedBytes(secret)).toBeGreaterThanOrEqual(32);
     expect(Buffer.byteLength(secret, 'utf8')).toBeGreaterThanOrEqual(32);
-    expect(loadIamConfig({ GL_SESSION_SECRET: secret }).sessionSecrets).toEqual([secret]);
+    expect(loadIamConfig({ DL_SESSION_SECRET: secret }).sessionSecrets).toEqual([secret]);
   });
 
   // @spec IAM-CONFIG-006
@@ -84,13 +84,13 @@ describe('iam:init-env', () => {
   // @spec IAM-CONFIG-006
   it('keeps the other lines of an existing .env and adds the secret once', async () => {
     const envPath = await tempEnvPath();
-    const existing = ['# Groundline local settings', 'GL_PORT=3101', 'GL_ENVIRONMENT_NAME=Pilot test'].join('\n') + '\n';
+    const existing = ['# Datumline local settings', 'DL_PORT=3101', 'DL_ENVIRONMENT_NAME=Pilot test'].join('\n') + '\n';
     await writeFile(envPath, existing, 'utf8');
     await initEnv({ envPath });
     const text = await readFile(envPath, 'utf8');
-    expect(text).toContain('# Groundline local settings\n');
-    expect(text).toContain('GL_PORT=3101\n');
-    expect(text).toContain('GL_ENVIRONMENT_NAME=Pilot test\n');
+    expect(text).toContain('# Datumline local settings\n');
+    expect(text).toContain('DL_PORT=3101\n');
+    expect(text).toContain('DL_ENVIRONMENT_NAME=Pilot test\n');
     const secrets = secretLines(text);
     expect(secrets).toHaveLength(1);
     expect(decodedBytes(secrets[0])).toBeGreaterThanOrEqual(32);

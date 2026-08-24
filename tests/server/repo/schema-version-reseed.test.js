@@ -158,7 +158,7 @@ describe('an older store before the switch', () => {
   it(
     'is absorbed by npm run seed -- --force: the new store is current and valid, and the older one is kept as a preseed backup',
     async () => {
-      const temp = await makeTempStoreDir({ prefix: 'groundline-reseed-' });
+      const temp = await makeTempStoreDir({ prefix: 'datumline-reseed-' });
       temps.push(temp.cleanup);
       const older = olderStore(seed.document);
       const olderText = `${JSON.stringify(older, null, 2)}\n`;

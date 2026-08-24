@@ -104,7 +104,7 @@ const EMPTY_TEXT = 'Nothing else needs you right now.';
 const FAILED_TEXT = 'Your next item could not be loaded.';
 const NEXT_TEXT = `Next in My Work: Continue draft ${NEXT_ID}`;
 const LATER_TEXT = `Next in My Work: Continue draft ${LATER_ID}`;
-const SERVER_ERROR_MESSAGE = 'Groundline hit an unexpected error. Try again.';
+const SERVER_ERROR_MESSAGE = 'Datumline hit an unexpected error. Try again.';
 
 // ---------------------------------------------------------------------------
 // Fixtures

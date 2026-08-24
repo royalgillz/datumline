@@ -17,7 +17,7 @@ import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { REPO_ROOT, stripComments } from '../helpers/tokens-theme-build.js';
 
-// The V1.103 files are not part of the Groundline client.
+// The V1.103 files are not part of the Datumline client.
 const EXCLUDED = [/^src\/lib\//, /^src\/components\//, /^src\/App\.jsx$/, /^src\/main\.jsx$/];
 
 function sourceFiles(dir = 'src') {

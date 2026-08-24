@@ -217,7 +217,7 @@ describe('the Recently deleted page', () => {
 
   // @spec UI-WORK-TABLE-001, UI-WORK-TABLE-040
   it('shows a load failure with the message and Retry, and no skeleton', async () => {
-    const message = 'Groundline hit an unexpected error. Try again.';
+    const message = 'Datumline hit an unexpected error. Try again.';
     const { fake } = await openRecentlyDeleted('qas', [deletedRow(OWN_DELETED)], {
       list: [replyError(500, 'INTERNAL', message, { requestId: 'req-deleted-0007' }), reply(200, { data: [deletedRow(OWN_DELETED)], meta: { storeEpoch: STORE_EPOCH, storeRev: 42, nextCursor: null, total: 1, excluded: {} } })],
     });

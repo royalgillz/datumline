@@ -1,5 +1,5 @@
 /*
- * Groundline theme before first paint. An external classic script, loaded
+ * Datumline theme before first paint. An external classic script, loaded
  * in <head> before the app bundle (never inline, so a Content Security
  * Policy needs no unsafe-inline). It cannot import modules, so it repeats
  * the decision of resolveTheme in src/ui/theme.js; one shared unit-test
@@ -19,7 +19,7 @@
   if (root.getAttribute('data-dark-theme-gate') === 'open') {
     var stored = null;
     try {
-      stored = window.localStorage.getItem('groundline:theme');
+      stored = window.localStorage.getItem('datumline:theme');
     } catch (e) {
       stored = null;
     }

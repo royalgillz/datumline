@@ -16,7 +16,7 @@ export const DIST_DIR = path.join(REPO_ROOT, 'dist-web');
 const BUILD_TIMEOUT_MS = 240_000;
 
 function runDir() {
-  const dir = path.join(os.tmpdir(), `groundline-build-app-${process.ppid}`);
+  const dir = path.join(os.tmpdir(), `datumline-build-app-${process.ppid}`);
   return { lock: `${dir}.lock`, result: `${dir}.json` };
 }
 

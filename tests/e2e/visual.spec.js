@@ -1,14 +1,14 @@
 // Build slice 1 screenshots (UI-DS Build Setup): the design-system gallery
 // and the shell preview for every role, in the light theme and in the dark
 // theme through the routes' theme parameter. Captures are evidence for human
-// review, written under docs/research/shots/groundline/slice-1/; they are
+// review, written under docs/research/shots/datumline/slice-1/; they are
 // never compared against the V1.103 captures in docs/research/shots/before.
 import { test, expect } from '@playwright/test';
 import { mkdirSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { REPO_ROOT, ROLE_KEYS, THEMES, gotoGallery, gotoPreview } from './helpers/dev-a11y-style.js';
 
-const SHOTS_DIR = path.join(REPO_ROOT, 'docs', 'research', 'shots', 'groundline', 'slice-1');
+const SHOTS_DIR = path.join(REPO_ROOT, 'docs', 'research', 'shots', 'datumline', 'slice-1');
 const BEFORE_DIR = path.join(REPO_ROOT, 'docs', 'research', 'shots', 'before');
 const VIEWPORT = { width: 1280, height: 800 };
 

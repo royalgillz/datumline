@@ -13,7 +13,7 @@
 // tests/e2e/, so the imports below are relative to that final place.
 //
 // Environment: playwright.config.js seeds a disposable store and starts the
-// Groundline server and Vite on 5174 with the clock frozen at the seed anchor
+// Datumline server and Vite on 5174 with the clock frozen at the seed anchor
 // 2026-10-08T16:00:00.000Z (decision G26). The seeded HAVEN store holds
 // evaluations assigned to the one seeded Operational Personnel user
 // (operations@test.local) and closed evaluations whose accepted coaching
@@ -74,7 +74,7 @@ test.describe.configure({ mode: 'serial' });
 // API helpers (each call carries the session's cookies through page.request)
 
 function readHeaders(session) {
-  return { 'X-Groundline-Expected-User': session.user.id };
+  return { 'X-Datumline-Expected-User': session.user.id };
 }
 
 async function apiGet(session, path) {

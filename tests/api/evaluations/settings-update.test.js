@@ -53,7 +53,7 @@ const ORGANIZATION = Object.freeze({
   supportContact: 'help@northwind.test',
   timezone: 'America/New_York',
 });
-const FUTURE_SECTION = Object.freeze({ enabled: true, note: 'Kept for a later Groundline version.' });
+const FUTURE_SECTION = Object.freeze({ enabled: true, note: 'Kept for a later Datumline version.' });
 
 let prepared;
 let h;

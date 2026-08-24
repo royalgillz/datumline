@@ -1,6 +1,6 @@
 // The missing-owner notice and UI-DS-LABEL-026 (build slice 7, sub-slice 7b,
 // area B6; decision G168 in docs/research/slice7/decisions-7.md): wherever
-// Groundline text names a missing-owner reason, the wording comes only from
+// Datumline text names a missing-owner reason, the wording comes only from
 // MISSING_OWNER_REASON_LABELS through label(). The evaluation's SLA section
 // is that place (its label() read and the source scans live in
 // tests/unit/labels/slice3-label-maps.test.js); NOTIF's missing-owner notice

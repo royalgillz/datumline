@@ -228,7 +228,7 @@ describe('refused store paths', () => {
     ['the archived V1.103 store', ARCHIVE_STORE],
     ['any file under server/archive', join(REPO_ROOT, 'server', 'archive', 'nested', 'copy.json')],
   ])('loadConfig refuses %s', (_label, path) => {
-    expect(() => loadConfig({ GL_DATA_PATH: path })).toThrow();
+    expect(() => loadConfig({ DL_DATA_PATH: path })).toThrow();
   });
 
   // @spec DATA-START-001
@@ -238,7 +238,7 @@ describe('refused store paths', () => {
     const lockPath = `${V1103_STORE}.lock`;
     const lockExisted = existsSync(lockPath);
     const before = existsSync(V1103_STORE) ? await readFile(V1103_STORE, 'utf8') : null;
-    const base = loadConfig({ NODE_ENV: 'test', GL_DATA_PATH: temp.dataPath, GL_HOST: '127.0.0.1', GL_PORT: '0', GL_JOBS: 'off' });
+    const base = loadConfig({ NODE_ENV: 'test', DL_DATA_PATH: temp.dataPath, DL_HOST: '127.0.0.1', DL_PORT: '0', DL_JOBS: 'off' });
     const config = Object.freeze({ ...base, dataPath: V1103_STORE, storeDir: dirname(V1103_STORE), host: '127.0.0.1', port: 0, jobsEnabled: false, nodeEnv: 'test' });
     const fs = createFaultyFs();
     const iam = createStubIam();
@@ -317,7 +317,7 @@ describe('schemaVersion at startup', () => {
     const server = await startTestServer({ store: corruptDocument('newSchema') });
     const health = await healthOf(server);
     expect(health.status).toBe('unavailable');
-    expect(textOf(health.reason)).toContain('Data was written by a newer Groundline');
+    expect(textOf(health.reason)).toContain('Data was written by a newer Datumline');
   });
 });
 

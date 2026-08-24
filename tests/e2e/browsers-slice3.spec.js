@@ -19,7 +19,7 @@ import { expect, firefox, test, webkit } from '@playwright/test';
 import { watchPage } from './helpers/dev-a11y-style.js';
 import { ROLE_ACCOUNTS, signInAs } from './helpers/sessions.js';
 
-const PRODUCT = 'Groundline';
+const PRODUCT = 'Datumline';
 const ENGINES = [
   { name: 'webkit', type: webkit },
   { name: 'firefox', type: firefox },
@@ -56,7 +56,7 @@ function unexpectedErrors(errors, signedOutChecks) {
  * record, a coaching_delivered one, opens verify mode with the Record, Timeline and Versions tabs).
  */
 async function firstEvaluationId(page, user) {
-  const res = await page.request.get('/api/evaluations?status=assigned_ops&limit=1', { headers: { 'X-Groundline-Expected-User': user.id } });
+  const res = await page.request.get('/api/evaluations?status=assigned_ops&limit=1', { headers: { 'X-Datumline-Expected-User': user.id } });
   expect(res.status(), await res.text()).toBe(200);
   return (await res.json()).data[0]?.id ?? null;
 }

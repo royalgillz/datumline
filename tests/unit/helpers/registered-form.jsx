@@ -71,7 +71,7 @@ export const EXPIRED_MESSAGE = 'Your session has expired. Sign in again to conti
 // ---------------------------------------------------------------------------
 // Controls shared across module copies
 
-const STORE_KEY = '__groundlineRegisteredFormControls';
+const STORE_KEY = '__datumlineRegisteredFormControls';
 
 function controls() {
   globalThis[STORE_KEY] ??= { saves: new Map(), pageMounts: 0 };

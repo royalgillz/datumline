@@ -132,7 +132,7 @@ const MY_WORK_PATH = '/api/work-items/queries/myWork';
 const SUMMARY_PATH = '/api/notifications/queries/summary';
 const EXPIRED_MESSAGE = 'Your session has expired. Sign in again to continue.';
 const CHECKING = 'Checking your access';
-const UNAVAILABLE_TITLE = "Groundline's data store is unavailable";
+const UNAVAILABLE_TITLE = "Datumline's data store is unavailable";
 const SWITCHED_TEXT = 'This browser is now signed in as Test QA Lead';
 const PASSWORD = 'QasTest2026!';
 
@@ -362,7 +362,7 @@ describe('UserSwitched Reload', () => {
     await user.click(switched);
 
     // The Reload ran boot.reload(): the boot is back in CheckingSession, which shows the opening screen.
-    expect(await screen.findByText('Opening Groundline', {}, FIND)).toBeInTheDocument();
+    expect(await screen.findByText('Opening Datumline', {}, FIND)).toBeInTheDocument();
     expect(screen.queryByRole('heading', { level: 1, name: 'My Work' })).toBeNull();
     expect(screen.queryByRole('textbox', { name: `${FORM_A} notes` })).toBeNull();
 

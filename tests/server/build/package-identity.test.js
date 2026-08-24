@@ -1,8 +1,8 @@
 // @vitest-environment node
-// The Groundline package (data-platform design, Decisions: "The Groundline
+// The Datumline package (data-platform design, Decisions: "The Datumline
 // package name and version", "Packages only the V1.103 app used"): package.json
-// names the app "groundline" at version 0.1.0, the version the server reports
-// as appVersion, and declares no runtime dependency that no Groundline file
+// names the app "datumline" at version 0.1.0, the version the server reports
+// as appVersion, and declares no runtime dependency that no Datumline file
 // imports (react-is, the Recharts peer, apart).
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
@@ -19,7 +19,7 @@ const lock = JSON.parse(readFileSync(join(REPO_ROOT, 'package-lock.json'), 'utf8
 const SOURCE_DIRS = ['src', 'server', 'scripts', 'web'];
 const SKIPPED = new Set([join('server', 'archive'), join('server', 'store'), 'node_modules']);
 const SOURCE_FILE = /\.(c|m)?jsx?$|\.css$|\.html$/;
-/** Recharts' peer, pinned to the installed React; no Groundline file imports it. */
+/** Recharts' peer, pinned to the installed React; no Datumline file imports it. */
 const PEERS_ONLY = new Set(['react-is']);
 
 function sourceFiles(dir, out = []) {
@@ -36,20 +36,20 @@ const escape = (s) => s.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&');
 /** `from 'pkg'`, `import 'pkg'`, `import('pkg')`, `require('pkg')` or `@import "pkg"`, with or without a subpath. */
 const importsOf = (name) => new RegExp(`(?:\\bfrom\\s*|\\bimport\\s*\\(?\\s*|\\brequire\\s*\\(\\s*|@import\\s+)["']${escape(name)}(?:/[^"']*)?["']`);
 
-describe('the Groundline package', () => {
+describe('the Datumline package', () => {
   // @spec DATA-BUILD-029
-  it('is named "groundline" at version 0.1.0 in package.json and package-lock.json, and the server reports that version', () => {
-    expect(pkg.name).toBe('groundline');
+  it('is named "datumline" at version 0.1.0 in package.json and package-lock.json, and the server reports that version', () => {
+    expect(pkg.name).toBe('datumline');
     expect(pkg.version).toBe('0.1.0');
-    expect(lock.name).toBe('groundline');
+    expect(lock.name).toBe('datumline');
     expect(lock.version).toBe('0.1.0');
-    expect(lock.packages[''].name).toBe('groundline');
+    expect(lock.packages[''].name).toBe('datumline');
     expect(lock.packages[''].version).toBe('0.1.0');
     expect(loadConfig({}).appVersion).toBe('0.1.0');
   });
 
   // @spec DATA-BUILD-030
-  it('declares no runtime dependency that no Groundline file imports', () => {
+  it('declares no runtime dependency that no Datumline file imports', () => {
     const texts = SOURCE_DIRS.flatMap((dir) => sourceFiles(dir)).map((rel) => ({ rel: relative(REPO_ROOT, join(REPO_ROOT, rel)).split(sep).join('/'), text: readFileSync(join(REPO_ROOT, rel), 'utf8') }));
     expect(texts.length).toBeGreaterThan(100);
     const unused = Object.keys(pkg.dependencies)

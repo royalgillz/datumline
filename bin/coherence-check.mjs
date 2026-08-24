@@ -1,15 +1,15 @@
 #!/usr/bin/env node
-// Groundline LID coherence check.
+// Datumline LID coherence check.
 //
 // Adapted from the LID arrow-maintenance reference implementation
 // (references/coherence-check.mjs and references/audit-checklist.md).
-// Groundline keeps no docs/arrows overlay, so the arrow reference, staleness
+// Datumline keeps no docs/arrows overlay, so the arrow reference, staleness
 // and orphan-artifact checks are dropped. What remains is deterministic:
 //
 //   1. Spec definitions: every "- [<marker>] **<ID>**: <text>" line in
 //      docs/intent/**/*-specs.md (marker x, space or D).
 //   2. Annotation integrity: spec-ID annotations in src/, web/, server/,
-//      scripts/, tests/, bin/ and the Groundline root configs (V1.103 files,
+//      scripts/, tests/, bin/ and the Datumline root configs (V1.103 files,
 //      the store archive and the store directory excluded). Orphans are
 //      cited IDs that no specs file defines; spec files that mention an ID
 //      no specs file defines are reported as references to deleted IDs.
@@ -20,7 +20,7 @@
 //      and test-results/playwright.json (Playwright JSON reporter) and
 //      matched by file and line, then by line range, then by title.
 //   4. Static checks: the em dash character, imports of V1.103 files from
-//      Groundline code, Tailwind CDN references, non-exact package versions.
+//      Datumline code, Tailwind CDN references, non-exact package versions.
 //
 // Produce the inputs (Playwright empties test-results/ when it starts, so
 // run the e2e suite first):
@@ -51,8 +51,8 @@ const ANNOTATION_TAG = '@' + 'spec';
 const SCAN_DIRS = ['src', 'web', 'server', 'scripts', 'tests', 'bin'];
 const ROOT_CONFIGS = ['vite.web.config.js', 'vitest.config.js', 'playwright.config.js'];
 
-// V1.103 reference app: never scanned as Groundline code, never imported.
-// The Groundline server modules also live under server/, so the V1.103
+// V1.103 reference app: never scanned as Datumline code, never imported.
+// The Datumline server modules also live under server/, so the V1.103
 // server is listed file by file, never as the whole directory.
 const V1103_FILES = [
   'src/App.jsx',
@@ -65,7 +65,7 @@ const V1103_FILES = [
   'scripts/hash-users.cjs',
 ];
 const V1103_DIRS = ['src/lib/', 'src/components/'];
-// Data beside the Groundline server, scanned for nothing: the read-only
+// Data beside the Datumline server, scanned for nothing: the read-only
 // archive of the V1.103 store and the pilot store directory (not committed).
 const DATA_DIRS = ['server/archive/', 'server/store/'];
 
@@ -119,8 +119,8 @@ function walk(absDir, out = []) {
   return out;
 }
 
-// Groundline files in scope: SCAN_DIRS plus ROOT_CONFIGS, minus V1.103 files.
-function groundlineFiles() {
+// Datumline files in scope: SCAN_DIRS plus ROOT_CONFIGS, minus V1.103 files.
+function datumlineFiles() {
   const files = [];
   for (const d of SCAN_DIRS) files.push(...walk(join(ROOT, d)));
   for (const f of ROOT_CONFIGS) if (existsSync(join(ROOT, f))) files.push(join(ROOT, f));
@@ -397,9 +397,9 @@ function matchCitations(testCitations, testDecls, allResults) {
 function staticChecks(files) {
   const violations = [];
 
-  // Em dash in Groundline code, tests and tooling.
+  // Em dash in Datumline code, tests and tooling.
   for (const f of files) {
-    // Every Groundline file in scope, root configs included.
+    // Every Datumline file in scope, root configs included.
     const text = readText(f.abs);
     if (text == null || !text.includes(EM_DASH)) continue;
     text.split(/\r?\n/).forEach((l, i) => {
@@ -407,7 +407,7 @@ function staticChecks(files) {
     });
   }
 
-  // Imports of V1.103 files from Groundline code.
+  // Imports of V1.103 files from Datumline code.
   const IMPORT_RES = [
     /\bimport\s+(?:[^'"`;]*?\sfrom\s+)?['"]([^'"]+)['"]/g,
     /\bexport\s+[^'"`;]*?\sfrom\s+['"]([^'"]+)['"]/g,
@@ -470,12 +470,12 @@ function staticChecks(files) {
 
 function run() {
   const generated = new Date().toISOString();
-  console.log('Groundline LID coherence report');
+  console.log('Datumline LID coherence report');
   console.log(`Generated: ${generated}`);
   console.log(`Root: ${ROOT}`);
 
   const { defs, duplicates, specFiles, fileTexts } = collectSpecDefs();
-  const files = groundlineFiles();
+  const files = datumlineFiles();
   const { codeRefs, testCitations, testDecls } = collectAnnotations(files);
   const deletedRefs = deletedIdReferences(fileTexts, defs);
 

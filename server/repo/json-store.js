@@ -1,4 +1,4 @@
-// The JSON store: one document at GL_DATA_PATH, written atomically
+// The JSON store: one document at DL_DATA_PATH, written atomically
 // (data-platform design: Writer queue and commit steps 5 and 6, Test seams >
 // File system; Module Map `server/repo/json-store.js`).
 //

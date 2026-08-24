@@ -8,7 +8,7 @@
 // browser share one BroadcastChannel hub.
 //
 // Expected behavior:
-//   - sign-out posts 'signed-out' on BroadcastChannel('groundline-auth'), calls
+//   - sign-out posts 'signed-out' on BroadcastChannel('datumline-auth'), calls
 //     POST /api/auth/logout and clears all loaded data from memory;
 //   - another tab that receives 'signed-out' clears its loaded data and shows
 //     the sign-in screen (signed_out) without calling logout itself;
@@ -50,7 +50,7 @@ import {
 } from '../../helpers/server/boot-fake-api.js';
 import { createFakeEventSources, liveBootOptions, scriptLiveRoutes } from '../../helpers/ui/fake-event-source.js';
 
-const AUTH_CHANNEL = 'groundline-auth';
+const AUTH_CHANNEL = 'datumline-auth';
 
 const boots = [];
 
@@ -104,7 +104,7 @@ describe('signing out in this tab', () => {
   });
 
   // @spec IAM-CLIENT-028, UI-NAV-SESSION-011
-  it("posts 'signed-out' on BroadcastChannel('groundline-auth')", async () => {
+  it("posts 'signed-out' on BroadcastChannel('datumline-auth')", async () => {
     const hub = createBroadcastHub();
     const { boot } = await startReadyTab(hub);
 

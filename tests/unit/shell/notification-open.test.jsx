@@ -333,7 +333,7 @@ describe('markRead failures', () => {
     const user = userEvent.setup();
     const item = notification(1, AUTH_ME_QA_LEAD.data.user.id);
     const { fake } = await openWorkspace({ items: [item] });
-    fake.on('POST', markReadPath(item), replyError(500, 'INTERNAL_ERROR', 'Groundline hit an unexpected error. Try again.', { requestId: 'req-mark-0007' }));
+    fake.on('POST', markReadPath(item), replyError(500, 'INTERNAL_ERROR', 'Datumline hit an unexpected error. Try again.', { requestId: 'req-mark-0007' }));
 
     let popover = await openPopover(user);
     await user.click(rowFor(popover, 'EV-1041').querySelector('a[href]'));

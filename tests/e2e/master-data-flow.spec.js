@@ -68,7 +68,7 @@ import { expect, test } from '@playwright/test';
 import { signInAs } from './helpers/sessions.js';
 
 const BASE_URL = 'http://localhost:5174';
-const PRODUCT = 'Groundline';
+const PRODUCT = 'Datumline';
 const PROGRAM = 'HAVEN';
 const LIVE_TIMEOUT = 30000;
 const VIEWPORT = { width: 1440, height: 900 };
@@ -108,7 +108,7 @@ const ADMIN = {
 // API steps through a signed-in session (Origin, expected user, Idempotency-Key)
 
 function apiHeaders(session, extra = {}) {
-  return { Origin: BASE_URL, 'Content-Type': 'application/json', 'X-Groundline-Expected-User': session.user.id, ...extra };
+  return { Origin: BASE_URL, 'Content-Type': 'application/json', 'X-Datumline-Expected-User': session.user.id, ...extra };
 }
 
 async function dataOf(res, status, what) {

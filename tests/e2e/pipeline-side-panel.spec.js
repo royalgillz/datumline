@@ -11,7 +11,7 @@
 // tests/e2e/, so the imports below are relative to that final place.
 //
 // Environment: playwright.config.js seeds a disposable store and starts the
-// Groundline server and Vite on 5174 with the clock frozen at the seed anchor.
+// Datumline server and Vite on 5174 with the clock frozen at the seed anchor.
 // The QAS change is an `update` (a working-copy save) of one of the QAS's own
 // returned records or drafts, picked at run time from the QAS's list by its
 // `allowedActions`; EV-1150 is left alone because
@@ -58,7 +58,7 @@ async function goToHash(page, hash) {
 }
 
 function apiHeaders(user, extra = {}) {
-  return { 'X-Groundline-Expected-User': user.id, ...extra };
+  return { 'X-Datumline-Expected-User': user.id, ...extra };
 }
 
 /** The IDs of the evaluations `session` can read with the given status filter. */

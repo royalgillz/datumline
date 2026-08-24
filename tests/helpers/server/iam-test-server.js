@@ -1,4 +1,4 @@
-// In-process Groundline server with the real IAM component (sub-slice 2b),
+// In-process Datumline server with the real IAM component (sub-slice 2b),
 // for API tests under tests/api/iam/. It builds on startTestServer: the same
 // temporary store directory, manual clock, seeded ULIDs and shortened
 // timings, with the `data` component, the real `iam` component built by
@@ -12,7 +12,7 @@
 // with a consistent credential file (identity-access design, Credentials
 // Store, Startup validation). Every account except `unset` has the same
 // test password, hashed at bcrypt cost 4 for speed; IAM verifies a lower
-// cost normally (IAM-LOGIN-021). iamTestEnv sets GL_TEST_PASSWORD_COST to 4
+// cost normally (IAM-LOGIN-021). iamTestEnv sets DL_TEST_PASSWORD_COST to 4
 // (IAM-CONFIG-018), so a sign-in keeps that hash instead of spending a
 // cost-12 bcrypt run on the upgrade and every later sign-in compares at cost 4.
 //
@@ -52,7 +52,7 @@ import { dataComponent, startTestServer, TEST_ORIGIN } from './test-server.js';
 import { START_ISO } from './timings.js';
 
 /** The password every seeded test account (except `unset`) signs in with. Fictional. */
-export const IAM_TEST_PASSWORD = 'Groundline-Pilot-Test-2026';
+export const IAM_TEST_PASSWORD = 'Datumline-Pilot-Test-2026';
 
 /** A fixed session secret of 64 characters (at least 32 bytes, IAM-CONFIG-003). */
 export const IAM_TEST_SECRET = 'a3f1c9e07b5d4c2a8e6f1b0d9c7a5e3f2b4d6c8e0a1f3b5d7c9e1a2b4c6d8e0f';
@@ -64,9 +64,9 @@ export const IAM_TEST_PASSWORD_COST = 4;
 export function iamTestEnv(overrides = {}) {
   return {
     NODE_ENV: 'test',
-    GL_HOST: '127.0.0.1',
-    GL_SESSION_SECRET: IAM_TEST_SECRET,
-    GL_TEST_PASSWORD_COST: String(IAM_TEST_PASSWORD_COST),
+    DL_HOST: '127.0.0.1',
+    DL_SESSION_SECRET: IAM_TEST_SECRET,
+    DL_TEST_PASSWORD_COST: String(IAM_TEST_PASSWORD_COST),
     ...overrides,
   };
 }

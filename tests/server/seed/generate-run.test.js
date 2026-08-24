@@ -50,7 +50,7 @@ afterAll(async () => {
 });
 
 async function freshDir() {
-  const temp = await makeTempStoreDir({ prefix: 'groundline-seed-run-' });
+  const temp = await makeTempStoreDir({ prefix: 'datumline-seed-run-' });
   cleanups.push(temp.cleanup);
   return temp;
 }

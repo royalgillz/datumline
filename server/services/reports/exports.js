@@ -125,7 +125,7 @@ function localStamp(atIso, timezone, joiner = '-') {
   return joiner === '-' ? `${parts.year}${parts.month}${parts.day}-${parts.hour}${parts.minute}` : `${parts.year}-${parts.month}-${parts.day} ${parts.hour}:${parts.minute}`;
 }
 
-/** `groundline-<slug>-<YYYYMMDD-HHmm>.csv` in the viewer's zone (RPT-CSV-021). */
+/** `datumline-<slug>-<YYYYMMDD-HHmm>.csv` in the viewer's zone (RPT-CSV-021). */
 // @spec RPT-CSV-021, MDATA-ORG-015
 export function exportFileName({ name, atIso, timezone }) {
   const slug = String(name ?? '').toLowerCase().replace(/[^\p{L}\p{N}-]/gu, '') || 'export';

@@ -1,5 +1,5 @@
 // @vitest-environment node
-// JSON store: one document at GL_DATA_PATH, atomic write (temp file, fsync,
+// JSON store: one document at DL_DATA_PATH, atomic write (temp file, fsync,
 // rename), rename retries on Windows, temp-file cleanup on failure, async I/O
 // through an injected fs/promises adapter, and every file kept inside the
 // store directory.
@@ -93,15 +93,15 @@ function twoDocuments() {
 
 describe('store location', () => {
   // @spec DATA-STORE-001
-  it('defaults GL_DATA_PATH to server/store/data.json', () => {
+  it('defaults DL_DATA_PATH to server/store/data.json', () => {
     const config = loadConfig({});
     expect(resolve(config.dataPath).endsWith(join('server', 'store', 'data.json'))).toBe(true);
   });
 
   // @spec DATA-STORE-001, DATA-SEAM-003
-  it('takes the store path from GL_DATA_PATH and derives the store directory from it', () => {
-    const dataPath = join(tmpdir(), 'groundline-config-check', 'nested', 'data.json');
-    const config = loadConfig({ GL_DATA_PATH: dataPath });
+  it('takes the store path from DL_DATA_PATH and derives the store directory from it', () => {
+    const dataPath = join(tmpdir(), 'datumline-config-check', 'nested', 'data.json');
+    const config = loadConfig({ DL_DATA_PATH: dataPath });
     expect(resolve(config.dataPath)).toBe(resolve(dataPath));
     expect(resolve(config.storeDir)).toBe(resolve(dirname(dataPath)));
   });
@@ -363,7 +363,7 @@ describe('file system adapter', () => {
 
 describe('store directory', () => {
   // @spec DATA-SEAM-003
-  it('writes the store, its temp files, the lockfile and backups only inside the directory of GL_DATA_PATH', async () => {
+  it('writes the store, its temp files, the lockfile and backups only inside the directory of DL_DATA_PATH', async () => {
     const fs = createFaultyFs();
     const server = await startTestServer({ fs });
     await insertGadget(server.repo, 'Inside the store directory');

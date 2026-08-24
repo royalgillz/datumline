@@ -692,7 +692,7 @@ export function ActionPanel({ evaluation, panel, action = null, host = 'page', o
           </RadioGroup>
         ) : null}
         {unknown.map((key) => (
-          <p key={key} className="text-sm text-muted">{`An action this version of Groundline does not support: ${key}. Reload to update.`}</p>
+          <p key={key} className="text-sm text-muted">{`An action this version of Datumline does not support: ${key}. Reload to update.`}</p>
         ))}
         {form}
       </section>

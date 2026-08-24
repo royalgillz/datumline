@@ -22,7 +22,7 @@
 // tests/e2e/, so the imports below are relative to that final place.
 //
 // Environment: playwright.config.js seeds a disposable store and starts the
-// Groundline server (clock frozen at the seed anchor) and Vite on 5174. The
+// Datumline server (clock frozen at the seed anchor) and Vite on 5174. The
 // first test creates its own submitted evaluation through
 // tests/e2e/helpers/review-fixtures.js (G130). An overdue review cannot be
 // created at the frozen clock, so the second test decides on the seeded
@@ -94,7 +94,7 @@ const escapeRegExp = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const squash = (text) => (text ?? '').replace(/\s+/g, ' ').trim();
 
 function apiHeaders(user) {
-  return { 'X-Groundline-Expected-User': user.id };
+  return { 'X-Datumline-Expected-User': user.id };
 }
 
 async function readOf(session, id) {

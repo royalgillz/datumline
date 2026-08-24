@@ -66,7 +66,7 @@ const SHEET = {
 };
 
 function apiHeaders(session, extra = {}) {
-  return { Origin: BASE_URL, 'Content-Type': 'application/json', 'X-Groundline-Expected-User': session.user.id, ...extra };
+  return { Origin: BASE_URL, 'Content-Type': 'application/json', 'X-Datumline-Expected-User': session.user.id, ...extra };
 }
 
 async function dataOf(res, status, what) {

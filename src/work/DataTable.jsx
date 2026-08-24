@@ -40,7 +40,7 @@ import { Skeleton } from '../ui/Skeleton.jsx';
 import { StaleMarker } from '../ui/StaleMarker.jsx';
 import { readStored, writeStored } from '../ui/storage.js';
 
-const DENSITY_KEY = 'groundline:table-density';
+const DENSITY_KEY = 'datumline:table-density';
 const DENSITIES = Object.freeze([
   { value: 'comfortable', label: 'Comfortable' },
   { value: 'compact', label: 'Compact' },

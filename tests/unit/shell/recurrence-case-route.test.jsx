@@ -204,7 +204,7 @@ describe('Recent', () => {
     const p = await open({ role: 'program_director', record: caseRecord('routed') });
     const userId = p.authMe.data.user.id;
     expect(readRecent(userId)).toContainEqual({ type: 'recurrence_case', id: CASE_ID });
-    const stored = window.localStorage.getItem(`groundline:recent:${userId}`) ?? '';
+    const stored = window.localStorage.getItem(`datumline:recent:${userId}`) ?? '';
     expect(stored).not.toContain(CN_NAME);
   });
 });

@@ -1,6 +1,6 @@
 /*
- * Groundline stylesheet: compiled Tailwind v4, the colour tokens and the
- * base layer. Tailwind takes its sources only from the Groundline client:
+ * Datumline stylesheet: compiled Tailwind v4, the colour tokens and the
+ * base layer. Tailwind takes its sources only from the Datumline client:
  * web/index.html and src/, never server/.
  *
  * @spec UI-DS-BUILD-001, UI-DS-BUILD-007, UI-DS-BUILD-008, UI-DS-BUILD-009, UI-DS-BUILD-010, UI-DS-BUILD-024, UI-DS-TOKEN-002, UI-DS-STYLE-004, UI-DS-STYLE-021
@@ -8,7 +8,7 @@
 @import "tailwindcss" source(none);
 @import "./tokens.css";
 
-/* Sources: the Groundline HTML entry and src/; every directive names a path that exists. */
+/* Sources: the Datumline HTML entry and src/; every directive names a path that exists. */
 @source "../../web/index.html";
 @source "..";
 @source not "../../server";

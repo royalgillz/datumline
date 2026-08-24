@@ -31,7 +31,7 @@ import { expect, test } from '@playwright/test';
 import { THEMES, WCAG_22_AA_TAGS } from './helpers/dev-a11y-style.js';
 import { signInAs } from './helpers/sessions.js';
 
-const PRODUCT = 'Groundline';
+const PRODUCT = 'Datumline';
 const LIVE_TIMEOUT = 30000;
 const WIDE = { width: 1280, height: 800 };
 const MEDIUM = { width: 1024, height: 768 };
@@ -154,7 +154,7 @@ test.describe('slice-10a axe', () => {
         expect((await previewed).status()).toBe(200);
       });
       // Nothing was deactivated.
-      const res = await admin.page.request.get('/api/programs/HAVEN', { headers: { 'X-Groundline-Expected-User': admin.user.id } });
+      const res = await admin.page.request.get('/api/programs/HAVEN', { headers: { 'X-Datumline-Expected-User': admin.user.id } });
       expect(res.status()).toBe(200);
       expect((await res.json()).data.status).toBe('active');
     } finally {

@@ -43,7 +43,7 @@ const MANUAL = Object.freeze({ kind: 'manual' });
 const BACKUP = 'store.backup';
 const PRUNE = 'idempotency.prune';
 const HOUR_MS = 3_600_000;
-const STUB_DATA_PATH = 'groundline-test-store/data.json';
+const STUB_DATA_PATH = 'datumline-test-store/data.json';
 
 function isoAt(ms) {
   return new Date(ms).toISOString();
@@ -108,16 +108,16 @@ afterEach(async () => {
 
 describe('store.backup', () => {
   // @spec DATA-JOB-026
-  it('reads GL_BACKUP_INTERVAL_MIN into config.backupIntervalMin, 10 by default', () => {
-    expect(loadConfig({ GL_DATA_PATH: STUB_DATA_PATH }).backupIntervalMin).toBe(10);
-    expect(loadConfig({ GL_DATA_PATH: STUB_DATA_PATH, GL_BACKUP_INTERVAL_MIN: '3' }).backupIntervalMin).toBe(3);
+  it('reads DL_BACKUP_INTERVAL_MIN into config.backupIntervalMin, 10 by default', () => {
+    expect(loadConfig({ DL_DATA_PATH: STUB_DATA_PATH }).backupIntervalMin).toBe(10);
+    expect(loadConfig({ DL_DATA_PATH: STUB_DATA_PATH, DL_BACKUP_INTERVAL_MIN: '3' }).backupIntervalMin).toBe(3);
   });
 
   // @spec DATA-JOB-026, DATA-JOB-008
   it('writes an interval backup only when a commit has occurred since the newest backup', async () => {
     // A 1-minute interval, so the newest backup is older than the interval at
     // each two-minute step (DATA-BACKUP-003: an interval backup also needs the
-    // newest backup to be older than GL_BACKUP_INTERVAL_MIN).
+    // newest backup to be older than DL_BACKUP_INTERVAL_MIN).
     // Commits made while the newest backup is younger than the interval get no
     // backup from the commit itself (DATA-BACKUP-003), so each run below shows
     // what the job alone writes.
@@ -221,7 +221,7 @@ describe('idempotency.prune', () => {
 
 describe('cadence', () => {
   // @spec DATA-JOB-026, DATA-JOB-027
-  it('schedules store.backup every GL_BACKUP_INTERVAL_MIN minutes and idempotency.prune every 60 minutes', async () => {
+  it('schedules store.backup every DL_BACKUP_INTERVAL_MIN minutes and idempotency.prune every 60 minutes', async () => {
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'] });
     const server = await startTestServer({ config: { jobsEnabled: true, backupIntervalMin: 3 } });
     try {

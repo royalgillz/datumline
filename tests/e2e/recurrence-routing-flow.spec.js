@@ -42,7 +42,7 @@
 // to tests/e2e/, so the imports below are relative to that final place.
 //
 // Environment: playwright.config.js seeds a disposable store and starts the
-// Groundline server (clock frozen at the seed anchor) and Vite on 5174.
+// Datumline server (clock frozen at the seed anchor) and Vite on 5174.
 //
 // Expected behavior comes from the HLD (Recurrence escalation; Success
 // criteria: the scripted scenarios with two or more role sessions), the
@@ -85,7 +85,7 @@ const RESOLVE_NOTE = 'Completion evidence reviewed; the pattern is addressed and
 test.describe.configure({ mode: 'serial' });
 
 function apiHeaders(user) {
-  return { Origin: BASE_URL, 'Content-Type': 'application/json', 'X-Groundline-Expected-User': user.id };
+  return { Origin: BASE_URL, 'Content-Type': 'application/json', 'X-Datumline-Expected-User': user.id };
 }
 
 function bell(page) {

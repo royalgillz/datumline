@@ -1328,7 +1328,7 @@ describe('column load states', SLOW, () => {
     serveColumns({
       ...api.columns,
       submitted: { rows: [row(1, 'submitted')] },
-      returned: () => (failing ? replyError(500, 'INTERNAL_ERROR', 'Groundline hit an unexpected error. Try again.') : reply(200, listBody([row(2, 'returned')]))),
+      returned: () => (failing ? replyError(500, 'INTERNAL_ERROR', 'Datumline hit an unexpected error. Try again.') : reply(200, listBody([row(2, 'returned')]))),
       assigned_ops: { rows: [row(3, 'assigned_ops')] },
       coaching_delivered: { rows: [row(4, 'coaching_delivered')] },
     });
@@ -1368,7 +1368,7 @@ describe('column load states', SLOW, () => {
     for (const status of shown) {
       const reads = readsOf(status);
       expect(reads.length, status).toBe(before[status] + 1);
-      expect(reads.at(-1).headers['x-groundline-background'], status).toBe('1');
+      expect(reads.at(-1).headers['x-datumline-background'], status).toBe('1');
       expect(column(status).querySelector('[data-slot="skeleton"]'), status).toBeNull();
     }
   });
@@ -1380,7 +1380,7 @@ describe('column load states', SLOW, () => {
       ...api.columns,
       submitted: () => {
         calls += 1;
-        return calls === 1 ? reply(200, listBody([row(1, 'submitted')])) : replyError(500, 'INTERNAL_ERROR', 'Groundline hit an unexpected error. Try again.');
+        return calls === 1 ? reply(200, listBody([row(1, 'submitted')])) : replyError(500, 'INTERNAL_ERROR', 'Datumline hit an unexpected error. Try again.');
       },
       returned: { rows: [row(2, 'returned')] },
     });

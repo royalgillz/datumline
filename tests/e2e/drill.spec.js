@@ -60,7 +60,7 @@ const KPI_COUNTS = Object.freeze({
 test.describe.configure({ mode: 'serial' });
 
 function apiHeaders(user, extra = {}) {
-  return { Origin: BASE_URL, 'Content-Type': 'application/json', 'X-Groundline-Expected-User': user.id, ...extra };
+  return { Origin: BASE_URL, 'Content-Type': 'application/json', 'X-Datumline-Expected-User': user.id, ...extra };
 }
 
 /** The work counts `keys` as RPT serves them to this session, keyed by metric key. */

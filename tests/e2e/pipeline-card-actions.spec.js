@@ -17,7 +17,7 @@
 // tests/e2e/, so the imports below are relative to that final place.
 //
 // Environment: playwright.config.js seeds a disposable store and starts the
-// Groundline server (clock frozen at the seed anchor) and Vite on 5174. The
+// Datumline server (clock frozen at the seed anchor) and Vite on 5174. The
 // draft is chosen by query, never by a fixed ID: a draft the Administrator
 // may delete (`deleteDraft` among its row's allowedActions), other than the
 // notification scenario's draft (EV-1150), one with no open SLA attempt
@@ -52,7 +52,7 @@ const DELETE_REASON = 'Duplicate draft created by mistake for the same call.';
 test.describe.configure({ mode: 'serial' });
 
 function apiHeaders(user, extra = {}) {
-  return { Origin: BASE_URL, 'X-Groundline-Expected-User': user.id, ...extra };
+  return { Origin: BASE_URL, 'X-Datumline-Expected-User': user.id, ...extra };
 }
 
 const allows = (row, action) => (row.allowedActions ?? []).some((entry) => (entry?.action ?? entry) === action);

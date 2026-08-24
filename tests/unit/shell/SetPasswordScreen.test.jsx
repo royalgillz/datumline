@@ -4,7 +4,7 @@
 // docs/research/slice10/decisions-10.md).
 //
 // Expected behavior comes from the identity-access design (Setup, reset and
-// link tokens: the link is `{GL_PUBLIC_ORIGIN}/#/set-password?token=...`, the
+// link tokens: the link is `{DL_PUBLIC_ORIGIN}/#/set-password?token=...`, the
 // token in the URL fragment "so it is not sent in request lines or Referer
 // headers"; the page sends `POST /api/auth/password/inspect {token}` and
 // answers `{name, emailMasked, purpose, expiresAtIso}` or `422

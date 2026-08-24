@@ -60,7 +60,7 @@ const BACKUP_NAME = 'credentials-20261005T130000Z-interval.json';
 let temp;
 
 beforeEach(async () => {
-  temp = await makeTempStoreDir({ prefix: 'groundline-iam-validation-' });
+  temp = await makeTempStoreDir({ prefix: 'datumline-iam-validation-' });
 });
 
 afterEach(async () => {
@@ -129,7 +129,7 @@ function withOrphans(doc) {
 }
 
 function buildRegistry() {
-  const base = loadConfig({ NODE_ENV: 'test', GL_DATA_PATH: temp.dataPath, GL_HOST: '127.0.0.1', GL_PORT: '0', GL_JOBS: 'off' });
+  const base = loadConfig({ NODE_ENV: 'test', DL_DATA_PATH: temp.dataPath, DL_HOST: '127.0.0.1', DL_PORT: '0', DL_JOBS: 'off' });
   const config = Object.freeze({ ...base, dataPath: temp.dataPath, storeDir: temp.dir, host: '127.0.0.1', port: 0, jobsEnabled: false, nodeEnv: 'test' });
   const registry = createRegistry({ config, fs: fsPromises });
   for (const component of [dataComponent, createIamComponent({ env: iamTestEnv(), fs: fsPromises }), createStubMdata()]) {

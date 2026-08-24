@@ -22,7 +22,7 @@
 //       returns it (`coaching_delivered`).
 //
 // Both read the record first for its `baseVersion`, and send the Origin
-// header, an Idempotency-Key and `X-Groundline-Expected-User` with the
+// header, an Idempotency-Key and `X-Datumline-Expected-User` with the
 // caller's own user ID, read from GET /api/auth/me, as the client does.
 //
 // Final location: tests/e2e/helpers/coaching-fixtures.js.
@@ -47,7 +47,7 @@ async function userOf(request) {
 }
 
 function headers(user, extra = {}) {
-  return { Origin: BASE_URL, 'Content-Type': 'application/json', 'X-Groundline-Expected-User': user.id, ...extra };
+  return { Origin: BASE_URL, 'Content-Type': 'application/json', 'X-Datumline-Expected-User': user.id, ...extra };
 }
 
 async function dataOf(res, status, what) {

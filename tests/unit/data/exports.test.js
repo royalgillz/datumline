@@ -90,9 +90,9 @@ describe('requestExport', () => {
     const requests = fake.requestsTo('POST', exportPath('evaluations'));
     expect(requests).toHaveLength(1);
     expect(requests[0].body).toEqual(FILTER_BODY);
-    expect(expectedUserOf(requests[0]), 'X-Groundline-Expected-User').toBe(QA_LEAD_ID);
+    expect(expectedUserOf(requests[0]), 'X-Datumline-Expected-User').toBe(QA_LEAD_ID);
     expect(requests[0].headers['idempotency-key'], 'an export is not an intent').toBeUndefined();
-    expect(requests[0].headers['x-groundline-background'], 'an export is the user\'s own request').toBeUndefined();
+    expect(requests[0].headers['x-datumline-background'], 'an export is the user\'s own request').toBeUndefined();
     // Only an intent's confirmed save moves the save status (DATA, Client Data Layer).
     expect(boot.getSnapshot().clientHealth.lastSuccessfulSaveAtIso).toBeNull();
   });
@@ -139,7 +139,7 @@ describe('saveCsv', () => {
 
   // @spec RPT-CSV-022, UI-WORK-EXPORT-005, IAM-CLIENT-009
   it('starts a download of data.csv from a Blob typed text/csv with the file name, byte for byte', async () => {
-    const { data } = exportResponse({ rowCount: 2, fileName: 'groundline-all-evaluations-20261008-1200.csv' });
+    const { data } = exportResponse({ rowCount: 2, fileName: 'datumline-all-evaluations-20261008-1200.csv' });
 
     const saved = saveCsv({ fileName: data.fileName, csv: data.csv });
 

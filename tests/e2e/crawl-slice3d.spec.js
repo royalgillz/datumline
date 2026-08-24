@@ -9,14 +9,14 @@
 //
 // The pattern of tests/e2e/crawl-slice3b.spec.js: each page is checked for
 // console errors and page errors, exactly one h1, the browser title
-// "{route title} · Groundline", the skip link, @axe-core/playwright with the
+// "{route title} · Datumline", the skip link, @axe-core/playwright with the
 // WCAG 2.2 AA tags, controls rendered only through the src/ui primitives
 // (UI-DS-PRIM-017) and record IDs in the ID font stack (UI-DS-STYLE-003). On
 // the evaluation page it also checks the `summary`, `sla` and `timeline`
 // regions (NOTIF-LINK-010) and that the timeline shows no patient identifier
 // (UI-PAGE-TIME-013).
 //
-// The dark-theme gate is closed in the Groundline build, so the dark pass
+// The dark-theme gate is closed in the Datumline build, so the dark pass
 // sets data-theme="dark" on <html> after each navigation, as the 3b crawl
 // does.
 //
@@ -48,7 +48,7 @@ function visitsFor(user, evaluationId) {
 
 /** The first evaluation the signed-in user's list returns, with its full read. */
 async function firstRecord(page, user) {
-  const headers = { 'X-Groundline-Expected-User': user.id };
+  const headers = { 'X-Datumline-Expected-User': user.id };
   const list = await page.request.get(`${BASE_URL}/api/evaluations?limit=1`, { headers });
   expect(list.status(), await list.text()).toBe(200);
   const [summary] = (await list.json()).data;
@@ -70,7 +70,7 @@ async function openRoute(page, { hash, title }) {
   await page.evaluate((h) => {
     window.location.hash = h;
   }, hash);
-  await expect(page).toHaveTitle(`${title} · Groundline`, { timeout: 30000 });
+  await expect(page).toHaveTitle(`${title} · Datumline`, { timeout: 30000 });
   await expect(page.getByRole('main').getByRole('heading', { level: 1 }).first()).toBeVisible({ timeout: 30000 });
   // Let lazy chunks, fonts and the first reads settle before measuring.
   await page.evaluate(() => document.fonts.ready);

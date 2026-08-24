@@ -72,8 +72,8 @@ import {
   systemEvent,
 } from '../../helpers/ui/fake-event-source.js';
 
-const RESTARTING = 'Groundline is restarting. Changes cannot be saved until it is back.';
-const NEW_VERSION = 'A new version of Groundline is available. Save your work, then reload.';
+const RESTARTING = 'Datumline is restarting. Changes cannot be saved until it is back.';
+const NEW_VERSION = 'A new version of Datumline is available. Save your work, then reload.';
 const REFRESHING = /Updating your workspace/;
 const PAUSED = /Live updates paused\. Data on screen may be out of date since /;
 const SWITCHED = /This browser is now signed in as Test QA Lead \(QA Lead\)\. Reload to continue as Test QA Lead\./;

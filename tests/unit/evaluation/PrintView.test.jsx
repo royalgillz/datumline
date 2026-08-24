@@ -44,7 +44,7 @@
 //   - the view's Print control is the button named "Print"; the way back is
 //     the link "Back to {ID}" (G250), hidden from print output (CSS, checked
 //     in tests/e2e/print-view.spec.js);
-//   - the Groundline mark is an `img`, `svg` or role `img` element in the
+//   - the Datumline mark is an `img`, `svg` or role `img` element in the
 //     header, with the product name as visible text or accessible name.
 //
 // The App is the black box (tests/helpers/ui/evaluation-projections.js
@@ -314,7 +314,7 @@ describe('the record read', () => {
     await openPrint({ role: 'qa_lead' });
     const reads = page.fake.requestsTo('GET', RECORD_PATH);
     expect(reads.length).toBeGreaterThan(0);
-    for (const read of reads) expect(expectedUserOf(read), 'X-Groundline-Expected-User').toBe(PEOPLE.qa_lead.id);
+    for (const read of reads) expect(expectedUserOf(read), 'X-Datumline-Expected-User').toBe(PEOPLE.qa_lead.id);
     expect(createObjectURL, 'the print view is a page, not a saved Blob (G236)').not.toHaveBeenCalled();
   });
 
@@ -352,12 +352,12 @@ describe('content', () => {
   });
 
   // @spec UI-PAGE-PRINT-011
-  it('shows the Groundline mark, the organization name, ID, status, program, Care Navigator, QAS, encounter with timezone and the full MRN', async () => {
+  it('shows the Datumline mark, the organization name, ID, status, program, Care Navigator, QAS, encounter with timezone and the full MRN', async () => {
     const record = printRecord();
     await openPrint({ role: 'qa_lead', record });
     const header = part('header');
     const mark = header.querySelector('img, svg, [role="img"]');
-    expect(mark, 'the Groundline mark').not.toBeNull();
+    expect(mark, 'the Datumline mark').not.toBeNull();
     const names = [header.textContent, ...[...header.querySelectorAll('[aria-label], img[alt]')].map((el) => el.getAttribute('aria-label') ?? el.getAttribute('alt'))];
     expect(names.some((n) => (n ?? '').includes(PRODUCT_NAME)), 'the product name with the mark').toBe(true);
     expectPartHas(

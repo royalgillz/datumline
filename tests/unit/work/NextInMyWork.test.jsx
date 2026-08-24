@@ -131,7 +131,7 @@ function held() {
   return { responder: () => promise, resolve, reject };
 }
 
-const serverError = () => Promise.reject(new ApiError({ code: 'INTERNAL', status: 500, message: 'Groundline hit an unexpected error. Try again.', requestId: 'req-test-next-0001' }));
+const serverError = () => Promise.reject(new ApiError({ code: 'INTERNAL', status: 500, message: 'Datumline hit an unexpected error. Try again.', requestId: 'req-test-next-0001' }));
 
 function createTestBoot(api, { serverOffsetMs = 0 } = {}) {
   const liveListeners = new Set();

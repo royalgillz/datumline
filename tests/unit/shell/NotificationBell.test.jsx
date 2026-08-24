@@ -260,7 +260,7 @@ describe('bell states', () => {
   it('shows a warning badge and never a zero count on error, with the request ID and a Retry that loads the summary', async () => {
     const user = userEvent.setup();
     const { fake } = await openWorkspace({
-      summary: [replyError(500, 'INTERNAL_ERROR', 'Groundline hit an unexpected error. Try again.', { requestId: 'req-notif-0007' })],
+      summary: [replyError(500, 'INTERNAL_ERROR', 'Datumline hit an unexpected error. Try again.', { requestId: 'req-notif-0007' })],
     });
     const button = await findBell('Notifications');
     expect(button.textContent ?? '').not.toMatch(/\d/);
@@ -280,12 +280,12 @@ describe('bell states', () => {
   // @spec NOTIF-BELL-007
   it('keeps the rest of the workspace, including My Work, usable when the summary fails', async () => {
     const user = userEvent.setup();
-    const { fake } = await openWorkspace({ summary: [replyError(500, 'INTERNAL_ERROR', 'Groundline hit an unexpected error. Try again.')] });
+    const { fake } = await openWorkspace({ summary: [replyError(500, 'INTERNAL_ERROR', 'Datumline hit an unexpected error. Try again.')] });
     await findBell('Notifications');
 
     expect(screen.getByRole('heading', { level: 1, name: 'My Work' })).toBeInTheDocument();
     expect(fake.requestsTo('POST', MY_WORK_PATH).length).toBeGreaterThan(0);
-    expect(screen.queryByText('Groundline could not load your workspace')).toBeNull();
+    expect(screen.queryByText('Datumline could not load your workspace')).toBeNull();
 
     const primary = screen.getByRole('navigation', { name: 'Primary' });
     await user.click(within(primary).getByRole('link', { name: /Pipeline/ }));

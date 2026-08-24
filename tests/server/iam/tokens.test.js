@@ -94,7 +94,7 @@ let credentialsPath;
 let renames;
 
 beforeEach(async () => {
-  temp = await makeTempStoreDir({ prefix: 'groundline-tokens-' });
+  temp = await makeTempStoreDir({ prefix: 'datumline-tokens-' });
   credentialsPath = join(temp.dir, 'credentials.json');
   renames = [];
 });

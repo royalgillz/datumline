@@ -30,7 +30,7 @@
 // when it is not a file in the working directory, as that message names it.
 //
 // CLI: node scripts/store-restore.mjs <backup file>; the store directory comes
-// from GL_DATA_PATH. Exits 0 on success and 1 with the message on refusal.
+// from DL_DATA_PATH. Exits 0 on success and 1 with the message on refusal.
 // @spec DATA-BACKUP-006, DATA-BACKUP-011, DATA-BACKUP-012, DATA-BACKUP-013, DATA-BACKUP-014, DATA-BACKUP-015, DATA-BACKUP-016, DATA-BACKUP-017, DATA-BACKUP-018, DATA-BACKUP-019, DATA-BACKUP-020, DATA-BACKUP-021, DATA-BACKUP-022
 // @spec DATA-BUILD-020, DATA-MIGRATE-002, DATA-ID-005, DATA-STORE-004, DATA-LOCK-003, IAM-STORE-020, IAM-STORE-021, EVAL-INV-020, SLA-INV-030
 
@@ -134,17 +134,17 @@ function changeLine({ userId, before, after }) {
 
 /**
  * The refusal for a backup older than this code (DATA-BACKUP-022). store:migrate
- * migrates only the store GL_DATA_PATH names, so the way forward is to migrate
+ * migrates only the store DL_DATA_PATH names, so the way forward is to migrate
  * a copy of the backup in a folder of its own (with credentials.json beside
  * it, which IAM's checks need) and restore that copy; below the baseline no
  * step reaches the backup.
  */
 export function olderBackupMessage({ backupPath, version, credentialsPath, dataPath }, baselineVersion = BASELINE_SCHEMA_VERSION) {
-  const head = `The backup ${basename(backupPath)} uses schemaVersion ${version}, and this Groundline needs ${CURRENT_SCHEMA_VERSION}; store:restore does not migrate a backup, so nothing was changed.`;
+  const head = `The backup ${basename(backupPath)} uses schemaVersion ${version}, and this Datumline needs ${CURRENT_SCHEMA_VERSION}; store:restore does not migrate a backup, so nothing was changed.`;
   if (version < baselineVersion) {
     return `${head} No migration step reaches a store older than schemaVersion ${baselineVersion}. Stop the server, then run \`npm run seed -- --force\` to create a new pilot store, or restore a newer backup.`;
   }
-  return `${head} Stop the server, then copy ${backupPath} as data.json into an empty folder together with ${credentialsPath}, run \`npm run store:migrate -- --apply\` with GL_DATA_PATH set to that folder's data.json, and run \`npm run store:restore -- <folder>/data.json\` with GL_DATA_PATH set back to ${dataPath}.`;
+  return `${head} Stop the server, then copy ${backupPath} as data.json into an empty folder together with ${credentialsPath}, run \`npm run store:migrate -- --apply\` with DL_DATA_PATH set to that folder's data.json, and run \`npm run store:restore -- <folder>/data.json\` with DL_DATA_PATH set back to ${dataPath}.`;
 }
 
 /**
@@ -164,7 +164,7 @@ export async function restoreStore({
 } = {}) {
   if (typeof file !== 'string' || file.length === 0) throw new Error('Name the backup file to restore: npm run store:restore -- <file>.');
   if (typeof storeDir !== 'string' || storeDir.length === 0) throw new TypeError('restoreStore needs the store directory.');
-  const config = loadConfig({ NODE_ENV: process.env.NODE_ENV, GL_DATA_PATH: join(storeDir, DATA_FILE_NAME) });
+  const config = loadConfig({ NODE_ENV: process.env.NODE_ENV, DL_DATA_PATH: join(storeDir, DATA_FILE_NAME) });
   const dataPath = config.dataPath;
   const dir = config.storeDir;
   const credentialsPath = join(dir, CREDENTIALS_FILE_NAME);

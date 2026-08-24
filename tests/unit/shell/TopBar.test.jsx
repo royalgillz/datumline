@@ -385,7 +385,7 @@ describe('top bar below 1024 px', () => {
     await renderShell({ role: 'qa_lead', path: '#/work', width: 800 });
     const bar = topBar();
     const menuButton = within(bar).getByRole('button', { name: /open navigation/i });
-    const mark = within(bar).getByRole('img', { name: 'Groundline' });
+    const mark = within(bar).getByRole('img', { name: 'Datumline' });
     const tile = mark.closest('[data-slot="topbar-brand"]');
     expect(tile).not.toBeNull();
     expect(tile.className).toMatch(/(^|\s)size-8(\s|$)/);
@@ -397,7 +397,7 @@ describe('top bar below 1024 px', () => {
     it(`shows the brand tile at ${width} px for every role`, async () => {
       for (const role of ROLE_KEYS) {
         const { unmount } = await renderShell({ role, path: '#/work', width });
-        expect(within(topBar()).getAllByRole('img', { name: 'Groundline' }), role).toHaveLength(1);
+        expect(within(topBar()).getAllByRole('img', { name: 'Datumline' }), role).toHaveLength(1);
         unmount();
       }
     });

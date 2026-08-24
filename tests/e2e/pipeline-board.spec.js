@@ -13,7 +13,7 @@
 // tests/e2e/, so the imports below are relative to that final place.
 //
 // Environment: playwright.config.js seeds a disposable store and starts the
-// Groundline server and Vite on 5174 with the server clock frozen at the seed
+// Datumline server and Vite on 5174 with the server clock frozen at the seed
 // anchor 2026-10-08T16:00:00.000Z. The scenarios only read; they change
 // nothing in the store. Expected counts are read from the server with the
 // signed-in page's own session, replaying the exact list request each column
@@ -77,7 +77,7 @@ function columnRequests(watch, status) {
  */
 async function totalOf(page, rawUrl, user) {
   const url = new URL(rawUrl);
-  const res = await page.request.get(`${url.pathname}${url.search}`, { headers: { 'X-Groundline-Expected-User': user.id } });
+  const res = await page.request.get(`${url.pathname}${url.search}`, { headers: { 'X-Datumline-Expected-User': user.id } });
   expect(res.status()).toBe(200);
   return (await res.json()).meta.total;
 }

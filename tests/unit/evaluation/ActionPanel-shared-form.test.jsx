@@ -20,7 +20,7 @@
 // Modes: `verify` and `coach`; Action Panels items 1, 2 and 7, the Coaching
 // and Verification rows; Confirmation policy; Module Map rows of decision
 // G139), the design-system design (ACTION_LABELS; an unknown action key is
-// never an enabled control and reads "An action this version of Groundline
+// never an enabled control and reads "An action this version of Datumline
 // does not support: {key}. Reload to update.") and decisions G134, G135 and
 // G139 in docs/research/slice6/decisions-6.md.
 //
@@ -324,7 +324,7 @@ describe('the confirmation policy', () => {
 
 describe('unknown action keys', () => {
   async function expectUnsupported(panel) {
-    expect(squash(panel.textContent)).toContain(squash(`An action this version of Groundline does not support: ${UNKNOWN_KEY}. Reload to update.`));
+    expect(squash(panel.textContent)).toContain(squash(`An action this version of Datumline does not support: ${UNKNOWN_KEY}. Reload to update.`));
     expect(within(panel).queryByRole('radio', { name: new RegExp(UNKNOWN_KEY) })).toBeNull();
     for (const button of enabledButtons(mainRegion())) expect(button.textContent ?? '', 'no enabled control for the unknown key').not.toContain(UNKNOWN_KEY);
   }

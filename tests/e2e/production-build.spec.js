@@ -1,4 +1,4 @@
-// The Groundline production build (npm run build:app into dist-web/), built
+// The Datumline production build (npm run build:app into dist-web/), built
 // once per run through the shared helper. Shared with area 6, which adds its own
 // describe blocks over the same build.
 import { test, expect } from '@playwright/test';
@@ -30,7 +30,7 @@ const expectedGate = () => {
 
 const PALETTE_SELECTOR = /\.(?:[\w-]+\\:)*(?:bg|text|border|ring|fill|stroke|from|via|to|divide|outline|shadow|accent|caret|decoration)-(?:slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose)-\d{2,3}\b/;
 
-test.describe('Groundline production build (area 1)', () => {
+test.describe('Datumline production build (area 1)', () => {
   // @spec UI-DS-BUILD-021
   test('npm run build:app builds the client into dist-web/ at the repository root', () => {
     expect(build.ok, build.output).toBe(true);
@@ -48,10 +48,10 @@ test.describe('Groundline production build (area 1)', () => {
   });
 
   // @spec UI-DS-A11Y-023, UI-DS-BUILD-004
-  test('keeps lang="en" and the Groundline title in the built entry', () => {
+  test('keeps lang="en" and the Datumline title in the built entry', () => {
     const doc = distDoc();
     expect(doc.documentElement.getAttribute('lang')).toBe('en');
-    expect(doc.title).toBe('Groundline');
+    expect(doc.title).toBe('Datumline');
   });
 
   // @spec UI-DS-THEME-005, UI-DS-BUILD-017
@@ -75,9 +75,9 @@ test.describe('Groundline production build (area 1)', () => {
   // @spec UI-DS-BRAND-013, UI-DS-BRAND-014
   test('ships the favicon and app icon under /brand/ and links them from the built entry', () => {
     const hrefs = [...distDoc().querySelectorAll('link[href]')].map((l) => l.getAttribute('href'));
-    expect(hrefs).toContain('/brand/g1-favicon.svg');
-    expect(hrefs).toContain('/brand/g1-appicon.svg');
-    expect(distFiles()).toEqual(expect.arrayContaining(['brand/g1-favicon.svg', 'brand/g1-appicon.svg']));
+    expect(hrefs).toContain('/brand/d1-favicon.svg');
+    expect(hrefs).toContain('/brand/d1-appicon.svg');
+    expect(distFiles()).toEqual(expect.arrayContaining(['brand/d1-favicon.svg', 'brand/d1-appicon.svg']));
   });
 
   // @spec UI-DS-BUILD-001
@@ -97,7 +97,7 @@ test.describe('Groundline production build (area 1)', () => {
   });
 
   // @spec UI-DS-BUILD-024, UI-DS-TOKEN-003
-  test('compiles no V1.103 or palette utility class into the Groundline stylesheet', () => {
+  test('compiles no V1.103 or palette utility class into the Datumline stylesheet', () => {
     // Guard against a vacuous pass: at least one stylesheet is scanned.
     expect(cssAssets().length, 'stylesheets scanned').toBeGreaterThanOrEqual(1);
     for (const f of cssAssets()) {
@@ -241,7 +241,7 @@ test.describe('development-only modules in the production build (area 6)', () =>
       const shell = await renderedAt(page, hash);
       expect(shell.h1, hash).not.toContain('Shell preview');
       // The fixture organization and endorsement equal ORGANIZATION_DEFAULTS (MDATA-ORG-018), so they are not fixture markers.
-      // The fixture environment name equals the server's GL_ENVIRONMENT_NAME in playwright.config.js, which the real
+      // The fixture environment name equals the server's DL_ENVIRONMENT_NAME in playwright.config.js, which the real
       // sign-in screen shows (UI-NAV-SIGNIN-018), so it is not a fixture marker either.
       expect(shell.text, hash).not.toMatch(/Shell preview|Grant Tollefson/);
       expect(shell.text, hash).toBe(unknown.text);

@@ -229,7 +229,7 @@ describe('reseeding over an existing store with --force', () => {
   it(
     'writes a new storeEpoch that differs from the replaced store\'s',
     async () => {
-      const temp = await makeTempStoreDir({ prefix: 'groundline-seed-a5-' });
+      const temp = await makeTempStoreDir({ prefix: 'datumline-seed-a5-' });
       cleanups.push(temp.cleanup);
       const first = await timedSeed({ masterOnly: true, dir: temp.dir });
       const firstEpoch = first.document.meta.storeEpoch;

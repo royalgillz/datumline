@@ -18,7 +18,7 @@
 // place.
 //
 // Environment: playwright.config.js seeds a disposable store and starts the
-// Groundline server (clock frozen at the seed anchor) and Vite on 5174. The
+// Datumline server (clock frozen at the seed anchor) and Vite on 5174. The
 // scenario drives its own fresh record through
 // tests/e2e/helpers/review-fixtures.js `createSubmittedEvaluation` (G175), so
 // it starves no other scenario; the reassignment itself is the UI under test,

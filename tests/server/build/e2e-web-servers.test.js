@@ -2,7 +2,7 @@
 //
 // The Playwright web servers (data-platform design, Test seams: Browser
 // tests; Decisions row "Browser tests and a server already running";
-// DATA-SEAM-019): a run starts Vite on 5174 and then the Groundline server on
+// DATA-SEAM-019): a run starts Vite on 5174 and then the Datumline server on
 // 3101 over a freshly seeded store, reuses neither, and stops before any test
 // when either URL already answers. Vitest project 'server'.
 
@@ -79,7 +79,7 @@ function answers(url) {
 
 describe('Playwright web servers', () => {
   // @spec DATA-SEAM-019
-  it('starts Vite on 5174, then seeds the store and starts the Groundline server on 3101, reusing neither', () => {
+  it('starts Vite on 5174, then seeds the store and starts the Datumline server on 3101, reusing neither', () => {
     const servers = config.webServer;
     expect(Array.isArray(servers)).toBe(true);
     expect(servers).toHaveLength(2);
@@ -92,13 +92,13 @@ describe('Playwright web servers', () => {
       timeout: 300000,
     });
     expect(api.env).toMatchObject({
-      GL_DATA_PATH: path.join(REPO_ROOT, '.e2e-store', 'data.json'),
-      GL_DEMO_MODE: '1',
-      GL_ENVIRONMENT_NAME: 'Local pilot · synthetic data only',
-      GL_ALLOW_CLOCK_OFFSET: '1',
-      GL_CLOCK_FROZEN_ISO: '2026-10-08T16:00:00.000Z',
+      DL_DATA_PATH: path.join(REPO_ROOT, '.e2e-store', 'data.json'),
+      DL_DEMO_MODE: '1',
+      DL_ENVIRONMENT_NAME: 'Local pilot · synthetic data only',
+      DL_ALLOW_CLOCK_OFFSET: '1',
+      DL_CLOCK_FROZEN_ISO: '2026-10-08T16:00:00.000Z',
     });
-    expect(api.env.GL_SESSION_SECRET).toMatch(/^[A-Za-z0-9_-]{64}$/);
+    expect(api.env.DL_SESSION_SECRET).toMatch(/^[A-Za-z0-9_-]{64}$/);
   });
 
   // @spec DATA-SEAM-019
@@ -119,7 +119,7 @@ describe('Playwright web servers', () => {
   }, 120000);
 
   // @spec DATA-SEAM-019
-  it('stops before any seed or test, naming the URL, when the Groundline server URL already answers, and stops the Vite it started', async (ctx) => {
+  it('stops before any seed or test, naming the URL, when the Datumline server URL already answers, and stops the Vite it started', async (ctx) => {
     if (await answers(VITE_URL)) {
       console.warn('DATA-SEAM-019 3101 refusal skipped: port 5174 is already in use by another process.');
       ctx.skip();

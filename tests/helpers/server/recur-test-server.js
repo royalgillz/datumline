@@ -1,4 +1,4 @@
-// In-process Groundline server with the real RECUR component, for the
+// In-process Datumline server with the real RECUR component, for the
 // recurrence API tests that drive inline reconciliation through real
 // evaluation actions (sub-slice 2f, area A3: tests/api/recurrence/inline-*.test.js).
 //

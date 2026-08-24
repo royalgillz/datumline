@@ -33,7 +33,7 @@ import { describe, expect, it } from 'vitest';
 import { pageModeFor } from '../../../src/evaluation/pageMode.js';
 import { EVALUATION_STATUS_KEYS } from '../../../src/domain/schemas/evaluation.js';
 import { STATUS_LABELS } from '../../../src/ui/labels.js';
-import { groundlineSourceFiles, readRepoFile, stripComments } from '../helpers/formatting.js';
+import { datumlineSourceFiles, readRepoFile, stripComments } from '../helpers/formatting.js';
 
 const SCORE_ACTIONS = ['update', 'submit'];
 const REVIEW_ACTIONS = ['closeNotEscalated', 'returnForRework', 'assignToOperations'];
@@ -190,7 +190,7 @@ describe('one shared pageModeFor', () => {
 
   // @spec UI-PAGE-MODE-015
   it('is defined once, in src/evaluation/pageMode.js', () => {
-    const definitions = groundlineSourceFiles({ extensions: ['.js', '.jsx'] })
+    const definitions = datumlineSourceFiles({ extensions: ['.js', '.jsx'] })
       .filter((rel) => rel.startsWith('src/'))
       .filter((rel) => /(function\s+pageModeFor\b|\bpageModeFor\s*=\s*(\(|function|async))/.test(stripComments(readRepoFile(rel))));
     expect(definitions).toEqual(['src/evaluation/pageMode.js']);

@@ -10,7 +10,7 @@
 // page.waitForEvent("download"), its name and rows read from disk.
 //
 // Environment: playwright.config.js seeds a disposable store and starts the
-// Groundline server (clock frozen at the seed anchor) and Vite on 5174. The
+// Datumline server (clock frozen at the seed anchor) and Vite on 5174. The
 // seeded HAVEN store holds closed evaluations the QA Lead can read; counts and
 // IDs are read from the API at run time, never assumed. An export only appends
 // its audit event, so the scenario leaves the evaluations unchanged.
@@ -19,7 +19,7 @@
 // docs/intent/workspace-ui/work-queues/work-queues-design.md (Bulk Actions and
 // Export), docs/intent/reporting/reporting-design.md (All Evaluations List;
 // CSV Export: Export requests, Writer: the metadata block, then one empty
-// line, then the header row; file name `groundline-<slug>-<YYYYMMDD-HHmm>.csv`)
+// line, then the header row; file name `datumline-<slug>-<YYYYMMDD-HHmm>.csv`)
 // and decisions G267 (the All Evaluations export carries every RPT-LIST-031
 // column in that order, the encounter split into local date-time and zone),
 // G268 (one "Export CSV" control; the dialog names "All {n} matching" or "{k}
@@ -44,7 +44,7 @@ import { signInAs as signInThroughForm } from './helpers/sessions.js';
 const LIVE_TIMEOUT = 30000;
 const SHOTS_DIR = path.join(REPO_ROOT, 'docs', 'research', 'slice11', 'screens', '11b', 'after');
 const LIST_HASH = '#/evaluations?status=closed&sort=-evaluationNumber';
-const FILE_NAME_RE = /^groundline-[a-z0-9-]+-\d{8}-\d{4}\.csv$/;
+const FILE_NAME_RE = /^datumline-[a-z0-9-]+-\d{8}-\d{4}\.csv$/;
 
 /** The RPT-LIST-031 columns, in order, with the encounter split into its local date-time and zone (G267). */
 const COLUMN_PATTERNS = Object.freeze([
@@ -189,7 +189,7 @@ async function listIds(page, query, userId) {
   let total = null;
   for (let pageNo = 0; pageNo < 50; pageNo += 1) {
     const params = new URLSearchParams({ ...query, limit: '200', ...(cursor ? { cursor } : {}) });
-    const res = await page.request.get(`/api/evaluations?${params}`, { headers: { 'X-Groundline-Expected-User': userId } });
+    const res = await page.request.get(`/api/evaluations?${params}`, { headers: { 'X-Datumline-Expected-User': userId } });
     expect(res.status()).toBe(200);
     const body = await res.json();
     total ??= body.meta.total;

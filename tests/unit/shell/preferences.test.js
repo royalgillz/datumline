@@ -34,9 +34,9 @@ afterEach(() => {
 
 describe('keys', () => {
   // @spec UI-NAV-STORE-003, UI-NAV-STORE-002
-  it('stores the sidebar under groundline:sidebar and the shortcuts switch under groundline:shortcuts', () => {
-    expect(SIDEBAR_KEY).toBe('groundline:sidebar');
-    expect(SHORTCUTS_KEY).toBe('groundline:shortcuts');
+  it('stores the sidebar under datumline:sidebar and the shortcuts switch under datumline:shortcuts', () => {
+    expect(SIDEBAR_KEY).toBe('datumline:sidebar');
+    expect(SHORTCUTS_KEY).toBe('datumline:shortcuts');
   });
 });
 
@@ -52,27 +52,27 @@ describe('useSidebarCollapsed', () => {
     const { result } = renderHook(() => useSidebarCollapsed());
     act(() => result.current[1](true));
     expect(result.current[0]).toBe(true);
-    expect(window.localStorage.getItem('groundline:sidebar')).toBe('collapsed');
+    expect(window.localStorage.getItem('datumline:sidebar')).toBe('collapsed');
     act(() => result.current[1](false));
     expect(result.current[0]).toBe(false);
-    expect(window.localStorage.getItem('groundline:sidebar')).toBe('expanded');
+    expect(window.localStorage.getItem('datumline:sidebar')).toBe('expanded');
   });
 
   // @spec UI-NAV-SHELL-012
   it('restores the stored choice on the next load', () => {
-    window.localStorage.setItem('groundline:sidebar', 'collapsed');
+    window.localStorage.setItem('datumline:sidebar', 'collapsed');
     const first = renderHook(() => useSidebarCollapsed());
     expect(first.result.current[0]).toBe(true);
     first.unmount();
 
-    window.localStorage.setItem('groundline:sidebar', 'expanded');
+    window.localStorage.setItem('datumline:sidebar', 'expanded');
     const second = renderHook(() => useSidebarCollapsed());
     expect(second.result.current[0]).toBe(false);
   });
 
   // @spec UI-NAV-STORE-003
   it('treats a value other than "collapsed" or "expanded" as expanded', () => {
-    window.localStorage.setItem('groundline:sidebar', 'true');
+    window.localStorage.setItem('datumline:sidebar', 'true');
     const { result } = renderHook(() => useSidebarCollapsed());
     expect(result.current[0]).toBe(false);
   });
@@ -99,15 +99,15 @@ describe('useShortcutsEnabled', () => {
     const { result } = renderHook(() => useShortcutsEnabled());
     act(() => result.current[1](false));
     expect(result.current[0]).toBe(false);
-    expect(window.localStorage.getItem('groundline:shortcuts')).toBe('off');
+    expect(window.localStorage.getItem('datumline:shortcuts')).toBe('off');
     act(() => result.current[1](true));
     expect(result.current[0]).toBe(true);
-    expect(window.localStorage.getItem('groundline:shortcuts')).toBe('on');
+    expect(window.localStorage.getItem('datumline:shortcuts')).toBe('on');
   });
 
   // @spec UI-NAV-STORE-003
   it('restores a stored "off" on the next load', () => {
-    window.localStorage.setItem('groundline:shortcuts', 'off');
+    window.localStorage.setItem('datumline:shortcuts', 'off');
     const { result } = renderHook(() => useShortcutsEnabled());
     expect(result.current[0]).toBe(false);
   });

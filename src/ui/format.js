@@ -63,7 +63,7 @@ function reportMissingZone(recordKey, instantKey, shownAs = instantKey) {
   if (reportedMissingZones.has(key)) return;
   reportedMissingZones.add(key);
   console.error(
-    `Groundline: no display timezone for ${recordKey ?? shownAs}; rendered in UTC with "${TIMEZONE_MISSING}".`,
+    `Datumline: no display timezone for ${recordKey ?? shownAs}; rendered in UTC with "${TIMEZONE_MISSING}".`,
   );
 }
 

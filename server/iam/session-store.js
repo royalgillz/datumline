@@ -323,7 +323,7 @@ export function createSessionStore({ storeDir, clock, fs = nodeFs, logger = null
 
   // --- the Store ---------------------------------------------------------------------
 
-  class GroundlineSessionStore extends session.Store {
+  class DatumlineSessionStore extends session.Store {
     /** express-session: the session data for `sid`, or null. */
     get(sid, cb) {
       const hash = hashSessionId(sid);
@@ -376,7 +376,7 @@ export function createSessionStore({ storeDir, clock, fs = nodeFs, logger = null
     }
   }
 
-  const store = new GroundlineSessionStore();
+  const store = new DatumlineSessionStore();
 
   // --- IAM's direct access -------------------------------------------------------------
 

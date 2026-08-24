@@ -14,7 +14,7 @@
 //   - the two OIDC routes answer 404 NOT_FOUND while no redirect provider is
 //     enabled (IAM-IDP-004);
 //   - a mutating request with no Origin, or an Origin outside
-//     GL_ALLOWED_ORIGINS, is 403 ORIGIN_REJECTED, public or not, and Referer
+//     DL_ALLOWED_ORIGINS, is 403 ORIGIN_REJECTED, public or not, and Referer
 //     is never consulted;
 //   - the expected-user header and query parameter are ignored on public
 //     routes.
@@ -216,7 +216,7 @@ describe('Origin check on public routes', () => {
     const server = await startPipelineServer();
     const res = await postLogin(server, { email: QAS.email, password: PIPELINE_PASSWORD, origin: ALLOWED_ORIGIN });
     expect(res.status).toBe(200);
-    expect(sessionCookieFrom(res.headers)).toMatch(/^groundline\.sid=.+/);
+    expect(sessionCookieFrom(res.headers)).toMatch(/^datumline\.sid=.+/);
   });
 
   // @spec IAM-PIPE-004

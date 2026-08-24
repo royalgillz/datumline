@@ -1,6 +1,6 @@
-// Groundline browser tests (Playwright Test: Chromium, plus Firefox and WebKit
+// Datumline browser tests (Playwright Test: Chromium, plus Firefox and WebKit
 // for the browser-support test) against the
-// Groundline app on port 5174 (Vite proxying /api to the Groundline server on
+// Datumline app on port 5174 (Vite proxying /api to the Datumline server on
 // 127.0.0.1:3101), both started by the run itself. Never points at the V1.103
 // app (5173).
 // @spec UI-DS-BUILD-026, UI-DS-BUILD-028, DATA-SEAM-016, DATA-SEAM-019, DATA-BUILD-003
@@ -26,7 +26,7 @@ const E2E_STORE = '.e2e-store/data.json';
 // The browser server the global setup launched. Workers start after the
 // global setup and inherit the variable, so every chromium-project worker
 // connects to one Chromium process (data-platform design, Test seams: Browser tests).
-const sharedBrowser = process.env.GL_PW_BROWSER_WS_ENDPOINT;
+const sharedBrowser = process.env.DL_PW_BROWSER_WS_ENDPOINT;
 
 export default defineConfig({
   testDir: 'tests/e2e',
@@ -103,17 +103,17 @@ export default defineConfig({
       // The full seed replays about three months of history before the server starts.
       timeout: 300000,
       env: {
-        GL_DATA_PATH: path.join(repoRoot, E2E_STORE),
-        GL_DEMO_MODE: '1',
-        GL_ENVIRONMENT_NAME: 'Local pilot · synthetic data only',
+        DL_DATA_PATH: path.join(repoRoot, E2E_STORE),
+        DL_DEMO_MODE: '1',
+        DL_ENVIRONMENT_NAME: 'Local pilot · synthetic data only',
         // A fresh secret per run: the disposable store's sessions need no other.
-        GL_SESSION_SECRET: randomBytes(48).toString('base64url'),
+        DL_SESSION_SECRET: randomBytes(48).toString('base64url'),
         // The server clock stays at the seed anchor (DEFAULT_ANCHOR_ISO in
         // scripts/seed/generate.mjs), so relative periods, live SLA states and
         // screenshots read the same on every run (data-platform design, Test
         // seams; RPT-SEED-005).
-        GL_ALLOW_CLOCK_OFFSET: '1',
-        GL_CLOCK_FROZEN_ISO: '2026-10-08T16:00:00.000Z',
+        DL_ALLOW_CLOCK_OFFSET: '1',
+        DL_CLOCK_FROZEN_ISO: '2026-10-08T16:00:00.000Z',
       },
     },
   ],

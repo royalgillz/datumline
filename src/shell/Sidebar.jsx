@@ -16,7 +16,7 @@ import { Link, useRouter } from './router.jsx';
 import { navKeyFor, routeById } from './routes.js';
 
 /**
- * The brand header: the mono mark tile, then "Groundline" and the
+ * The brand header: the mono mark tile, then "Datumline" and the
  * organization's endorsement line as live text while expanded; the tile only
  * while collapsed. Never shows the app version.
  * @spec UI-DS-BRAND-005, UI-DS-BRAND-015, UI-DS-BRAND-016, UI-DS-BRAND-022, MDATA-ORG-012

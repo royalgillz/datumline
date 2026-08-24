@@ -113,7 +113,7 @@ export const LOCK_STARTED_ISO = '2026-10-10T11:30:00.000Z';
 
 /** The operator message for the live lock (data-platform design, Single-writer guarantee). */
 export function liveLockText(pid = process.pid, startedAtIso = LOCK_STARTED_ISO) {
-  return `Stop the Groundline server (pid ${pid}, started ${startedAtIso}) first, then run the command again.`;
+  return `Stop the Datumline server (pid ${pid}, started ${startedAtIso}) first, then run the command again.`;
 }
 
 /** The storeEpoch given to the current store, distinct from the seed's. */
@@ -497,7 +497,7 @@ export function sessionsDocument(userIds) {
 function ensureIamProcessEnv() {
   process.env.NODE_ENV = 'test';
   const env = iamTestEnv();
-  for (const name of ['GL_SESSION_SECRET', 'GL_HOST']) {
+  for (const name of ['DL_SESSION_SECRET', 'DL_HOST']) {
     if (process.env[name] === undefined) process.env[name] = env[name];
   }
 }
@@ -527,7 +527,7 @@ export async function cleanupRestoreCases() {
 export async function prepareRestoreCase({ current, backup, credentials, sessionsFor = null, credentialBackup = false, lock = null } = {}) {
   ensureIamProcessEnv();
   const seed = await masterSeed();
-  const temp = await makeTempStoreDir({ prefix: 'groundline-restore-' });
+  const temp = await makeTempStoreDir({ prefix: 'datumline-restore-' });
   cleanups.push(temp.cleanup);
   const { dir, dataPath, lockPath, backupsDir } = temp;
 

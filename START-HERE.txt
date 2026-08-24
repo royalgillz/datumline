@@ -1,6 +1,6 @@
-GROUNDLINE (CARE NETWORK QA) LOCAL PILOT - START HERE
+DATUMLINE (CARE NETWORK QA) LOCAL PILOT - START HERE
 
-1. Extract this ZIP (or copy the folder) to a normal folder such as Documents\Groundline.
+1. Extract this ZIP (or copy the folder) to a normal folder such as Documents\Datumline.
 2. Open VS Code.
 3. File > Open Folder and choose the folder.
 4. Terminal > New Terminal. Make sure you are using Command Prompt, not PowerShell.
@@ -10,7 +10,7 @@ GROUNDLINE (CARE NETWORK QA) LOCAL PILOT - START HERE
 7. Once only, type: npm run seed
    (creates server\store\data.json with about three months of synthetic history)
 8. Then type: npm run dev
-   Two local services start: the Groundline server on 127.0.0.1:3101 and the app.
+   Two local services start: the Datumline server on 127.0.0.1:3101 and the app.
 9. Open http://localhost:5174 and sign in with a test account below.
 
 FIRST LOGIN
@@ -25,12 +25,12 @@ Operational Lead: opslead@test.local / OpsLeadTest2026!
 Program Director: director@test.local / DirectorTest2026!
 
 IF SOMETHING IS MISSING
-- "GL_SESSION_SECRET" error when the server starts: stop it (Ctrl+C), type npm run iam:init-env, then npm run dev again.
+- "DL_SESSION_SECRET" error when the server starts: stop it (Ctrl+C), type npm run iam:init-env, then npm run dev again.
 - "No data store" on the sign-in page: stop the server, type npm run seed, then npm run dev again.
 - To start over with a fresh store, stop the server and type: npm run seed -- --force
   (the old store is kept as a backup in server\store\backups first)
 - To put back an earlier store from server\store\backups, stop the server and type: npm run store:restore -- <backup file>
-- When a Groundline update changes the store's shape, the server says so; stop it and type: npm run store:migrate
+- When a Datumline update changes the store's shape, the server says so; stop it and type: npm run store:migrate
   (a dry run that writes nothing), then npm run store:migrate -- --apply
 
 IMPORTANT

@@ -11,7 +11,7 @@
 //
 // Expected behavior:
 //   - once a user is known, every request except GET /api/events carries
-//     X-Groundline-Expected-User: <USR id> (IAM-CLIENT-004);
+//     X-Datumline-Expected-User: <USR id> (IAM-CLIENT-004);
 //   - reads abort through AbortController at 15000 ms and creates and actions
 //     at 30000 ms (DATA-LOAD-025);
 //   - a response whose body stalls past the timeout becomes an ApiError with a
@@ -57,7 +57,7 @@ afterEach(() => {
 
 describe('expected-user header', () => {
   // @spec IAM-CLIENT-004
-  it('sends no X-Groundline-Expected-User before the user is known', async () => {
+  it('sends no X-Datumline-Expected-User before the user is known', async () => {
     fake.on('GET', '/api/programs', reply(200, LIST_BODY));
     await api.get('/api/programs');
     expect(fake.requestsTo('GET', '/api/programs')).toHaveLength(1);
@@ -65,7 +65,7 @@ describe('expected-user header', () => {
   });
 
   // @spec IAM-CLIENT-004
-  it('sends X-Groundline-Expected-User: <USR id> on reads, creates and actions once the user is known', async () => {
+  it('sends X-Datumline-Expected-User: <USR id> on reads, creates and actions once the user is known', async () => {
     fake
       .on('GET', '/api/programs', reply(200, LIST_BODY))
       .on('GET', '/api/health', reply(200, { status: 'ok', appVersion: '2.0.0', reason: null }))

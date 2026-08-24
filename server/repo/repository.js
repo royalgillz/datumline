@@ -24,7 +24,7 @@ import { createWriterQueue } from './writer-queue.js';
 export { IntegrityViolation, StaleVersion, StoreBusy, StoreWriteFailed };
 
 /** Where runTransaction hands the commit payload to transact for publishing. */
-const PUBLISH = Symbol('groundline.publish');
+const PUBLISH = Symbol('datumline.publish');
 
 function nowOf(clock) {
   if (clock && typeof clock.nowMs === 'function') {

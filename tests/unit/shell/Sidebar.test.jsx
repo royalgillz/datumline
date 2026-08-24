@@ -174,7 +174,7 @@ describe('collapse to the icon rail', () => {
     await user.click(collapse);
     await waitFor(() => expect(queryExpandButton()).not.toBeNull());
     expect(queryCollapseButton()).toBeNull();
-    expect(window.localStorage.getItem('groundline:sidebar')).toBe('collapsed');
+    expect(window.localStorage.getItem('datumline:sidebar')).toBe('collapsed');
     // The rail keeps every item reachable by name.
     expect(within(getSidebarNav()).getByRole('link', { name: 'My Work' })).toBeInTheDocument();
   });
@@ -186,13 +186,13 @@ describe('collapse to the icon rail', () => {
     await waitFor(() => expect(queryExpandButton()).not.toBeNull());
     await user.click(queryExpandButton());
     await waitFor(() => expect(queryCollapseButton()).not.toBeNull());
-    expect(window.localStorage.getItem('groundline:sidebar')).toBe('expanded');
+    expect(window.localStorage.getItem('datumline:sidebar')).toBe('expanded');
     expect(within(getSidebarRegion()).getByText(PRODUCT_NAME)).toBeInTheDocument();
   });
 
   // @spec UI-NAV-SHELL-012
   it('restores a collapsed choice stored in this browser on the next load', async () => {
-    window.localStorage.setItem('groundline:sidebar', 'collapsed');
+    window.localStorage.setItem('datumline:sidebar', 'collapsed');
     await renderShell({ role: 'program_director' });
     expect(queryExpandButton()).not.toBeNull();
     expect(queryCollapseButton()).toBeNull();
@@ -200,7 +200,7 @@ describe('collapse to the icon rail', () => {
 
   // @spec UI-NAV-SHELL-012
   it('restores an expanded choice stored in this browser on the next load', async () => {
-    window.localStorage.setItem('groundline:sidebar', 'expanded');
+    window.localStorage.setItem('datumline:sidebar', 'expanded');
     await renderShell({ role: 'program_director' });
     expect(queryCollapseButton()).not.toBeNull();
     expect(queryExpandButton()).toBeNull();
@@ -228,7 +228,7 @@ describe('collapse to the icon rail', () => {
       expect(queryCollapseButton(), `expanded on ${name}`).not.toBeNull();
       expect(queryExpandButton(), `not collapsed on ${name}`).toBeNull();
     }
-    expect(window.localStorage.getItem('groundline:sidebar')).not.toBe('collapsed');
+    expect(window.localStorage.getItem('datumline:sidebar')).not.toBe('collapsed');
   });
 
   // @spec UI-NAV-SHELL-013

@@ -1,4 +1,4 @@
-// Groundline client Vite configuration (build slice 1 onward).
+// Datumline client Vite configuration (build slice 1 onward).
 // The only Vite configuration since the switch; `npm run dev` and `npm run build:app` use it.
 // @spec UI-DS-BUILD-018, UI-DS-BUILD-019, UI-DS-BUILD-021, UI-DS-BUILD-022, UI-DS-THEME-004, DATA-BUILD-025, DATA-BUILD-002, UI-DS-BUILD-014
 import { readFileSync, existsSync } from 'node:fs';
@@ -14,13 +14,13 @@ const srcDir = path.resolve(repoRoot, 'src');
 const themeModule = path.resolve(srcDir, 'ui/theme.js');
 const pkg = JSON.parse(readFileSync(path.resolve(repoRoot, 'package.json'), 'utf8'));
 
-// The ports from the shell environment (not .env): GL_WEB_PORT for Vite, GL_PORT for the API the
+// The ports from the shell environment (not .env): DL_WEB_PORT for Vite, DL_PORT for the API the
 // proxy targets, the variable the server listens on, so one environment moves both halves of
 // `npm run dev` (data-platform design, Two apps side by side). Off 5174 the dependency cache gets its
 // own folder, so a scratch run never rewrites the cache of a run on 5174.
 // @spec DATA-BUILD-028
-const webPort = Number(process.env.GL_WEB_PORT || 5174);
-const apiPort = Number(process.env.GL_PORT || 3101);
+const webPort = Number(process.env.DL_WEB_PORT || 5174);
+const apiPort = Number(process.env.DL_PORT || 3101);
 
 // Reads the build-time constant DARK_THEME_ENABLED from src/ui/theme.js.
 // The file is read as text (not imported) so the config never depends on
@@ -37,7 +37,7 @@ function readDarkThemeGate() {
 // replacing any value already present in web/index.html.
 function darkThemeGateHtml() {
   return {
-    name: 'groundline-dark-theme-gate',
+    name: 'datumline-dark-theme-gate',
     transformIndexHtml: {
       order: 'pre',
       handler(html) {
@@ -56,7 +56,7 @@ function darkThemeGateHtml() {
 // HTML entry resolve to the repository src/ folder, in dev and in build.
 function repoSrcEntry() {
   return {
-    name: 'groundline-repo-src-entry',
+    name: 'datumline-repo-src-entry',
     enforce: 'pre',
     resolveId(id) {
       if (id.startsWith('/src/')) {

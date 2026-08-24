@@ -64,7 +64,7 @@ import { changeEvent, createFakeEventSources, heartbeatEvent, installLiveGlobals
 import { DIRECTORY, GUARD_MESSAGE, ownDraft, PEOPLE, submittedForReview, TEXT } from '../../helpers/ui/evaluation-projections.js';
 import { authMeFor, bootstrapWithDirectory } from '../../helpers/ui/work-item-fixtures.js';
 
-const MOUNTS_KEY = '__groundlineC8DeleteDialogMounts';
+const MOUNTS_KEY = '__datumlineC8DeleteDialogMounts';
 
 const countedDeleteDialog = vi.hoisted(() => async (importOriginal) => {
   const mod = await importOriginal();
@@ -72,7 +72,7 @@ const countedDeleteDialog = vi.hoisted(() => async (importOriginal) => {
   const { createElement: h, useEffect } = await import('react');
   function CountedDeleteDraftDialog(props) {
     useEffect(() => {
-      globalThis.__groundlineC8DeleteDialogMounts = (globalThis.__groundlineC8DeleteDialogMounts ?? 0) + 1;
+      globalThis.__datumlineC8DeleteDialogMounts = (globalThis.__datumlineC8DeleteDialogMounts ?? 0) + 1;
     }, []);
     return h(mod.DeleteDraftDialog, props);
   }

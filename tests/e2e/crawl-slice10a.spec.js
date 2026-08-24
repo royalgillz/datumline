@@ -54,7 +54,7 @@ import { expect, test } from '@playwright/test';
 import { REPO_ROOT, THEMES } from './helpers/dev-a11y-style.js';
 import { signInAs } from './helpers/sessions.js';
 
-const PRODUCT = 'Groundline';
+const PRODUCT = 'Datumline';
 const ID_FONT = 'ui-monospace, "Cascadia Mono", Consolas, monospace';
 const LIVE_TIMEOUT = 30000;
 const WIDE = { width: 1280, height: 800 };

@@ -45,7 +45,7 @@ const SORT_STATES = ['ascending', 'descending', 'none'];
 const squash = (text) => String(text ?? '').replace(/\s+/g, ' ').trim();
 
 function apiHeaders(user) {
-  return { Origin: BASE_URL, 'X-Groundline-Expected-User': user.id };
+  return { Origin: BASE_URL, 'X-Datumline-Expected-User': user.id };
 }
 
 /** The `data` of a GET read with the session's own cookies. */

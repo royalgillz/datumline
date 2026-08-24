@@ -20,7 +20,7 @@
 //   - createServer decides the environment from options.config.nodeEnv;
 //     startDirect also sets process.env.NODE_ENV to the same value for the
 //     server's life, so reading either one gives the same answer;
-//   - GL_JOBS left unset means scheduling on (jobsEnabled true);
+//   - DL_JOBS left unset means scheduling on (jobsEnabled true);
 //   - a job transaction holds the writer for as long as its callback runs
 //     (holdWriter), and runner.run(name, { kind: 'manual' }) runs a job while
 //     scheduling is off;
@@ -97,11 +97,11 @@ async function startDirect({
   await writeSiblingFile(temp.dataPath, 'fixture.json', { ok: true });
   const env = {
     NODE_ENV: nodeEnv,
-    GL_DATA_PATH: temp.dataPath,
-    GL_HOST: '127.0.0.1',
-    GL_PORT: '0',
-    GL_ALLOWED_ORIGINS: TEST_ORIGIN,
-    ...(jobsEnabled ? {} : { GL_JOBS: 'off' }),
+    DL_DATA_PATH: temp.dataPath,
+    DL_HOST: '127.0.0.1',
+    DL_PORT: '0',
+    DL_ALLOWED_ORIGINS: TEST_ORIGIN,
+    ...(jobsEnabled ? {} : { DL_JOBS: 'off' }),
   };
   const base = loadConfig(env);
   const config = Object.freeze({

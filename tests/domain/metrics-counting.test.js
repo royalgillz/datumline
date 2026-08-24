@@ -383,8 +383,8 @@ describe('the evaluation instant', () => {
   const METRIC = (key, params = {}) => ({ key, params });
 
   // @spec RPT-INSTANT-001
-  it('sets asOfIso to the DATA server clock, which honors GL_CLOCK_FROZEN_ISO, truncated down to the whole minute', () => {
-    const config = loadConfig({ GL_DATA_PATH: join(tmpdir(), 'groundline-rpt-instant', 'data.json'), NODE_ENV: 'test', GL_CLOCK_FROZEN_ISO: '2026-10-05T14:07:42.918Z' });
+  it('sets asOfIso to the DATA server clock, which honors DL_CLOCK_FROZEN_ISO, truncated down to the whole minute', () => {
+    const config = loadConfig({ DL_DATA_PATH: join(tmpdir(), 'datumline-rpt-instant', 'data.json'), NODE_ENV: 'test', DL_CLOCK_FROZEN_ISO: '2026-10-05T14:07:42.918Z' });
     const clock = createClock({ offsetMs: config.clockOffsetMs, frozenIso: config.clockFrozenIso });
     const snapshot = snapshotOf({ evaluations: [OPEN_SOON()] });
     const result = computeAt({ metrics: [METRIC('quality.evaluations'), METRIC('queue.awaiting_review')] }, snapshot, lead(), { now: clock.nowIso() });

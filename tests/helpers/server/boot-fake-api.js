@@ -468,9 +468,9 @@ export function scriptSignedOut(fake, { branding = reply(200, BRANDING_RESPONSE)
     .on('GET', '/api/public/branding', branding);
 }
 
-/** The X-Groundline-Expected-User header a recorded request carried, or undefined. */
+/** The X-Datumline-Expected-User header a recorded request carried, or undefined. */
 export function expectedUserOf(request) {
-  return request.headers['x-groundline-expected-user'];
+  return request.headers['x-datumline-expected-user'];
 }
 
 // ---------------------------------------------------------------------------

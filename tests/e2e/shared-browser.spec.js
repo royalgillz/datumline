@@ -11,7 +11,7 @@ import { test, expect } from '@playwright/test';
 test.describe('shared browser', () => {
   // @spec DATA-SEAM-016
   test('every worker connects to the one Chromium browser server the global setup launched', async ({ browser, page }, testInfo) => {
-    const endpoint = process.env.GL_PW_BROWSER_WS_ENDPOINT;
+    const endpoint = process.env.DL_PW_BROWSER_WS_ENDPOINT;
     expect(endpoint, 'the global setup publishes the browser server endpoint').toMatch(/^ws:\/\/127\.0\.0\.1:\d+\//);
     expect(testInfo.project.use.connectOptions?.wsEndpoint).toBe(endpoint);
     expect(browser.isConnected()).toBe(true);

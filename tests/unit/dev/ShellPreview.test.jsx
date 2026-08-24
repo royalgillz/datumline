@@ -6,7 +6,7 @@
 // Sign out, and what the preview leaves out. Test data only.
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { screen, waitFor, within } from '@testing-library/react';
-import { listGroundlineFiles, readRepoFile } from '../helpers/tokens-theme-build.js';
+import { listDatumlineFiles, readRepoFile } from '../helpers/tokens-theme-build.js';
 import {
   EXPECTED_MENUS,
   FIXTURE_ENDORSEMENT,
@@ -169,7 +169,7 @@ describe('fixture branding and environment', () => {
   // @spec UI-NAV-DEV-005, MDATA-ORG-018
   it('keeps the fixture organization, endorsement and environment strings out of every non-development module', () => {
     const MDATA_DEFAULTS_FILE = 'src/domain/schemas/master-data.js';
-    const nonDev = listGroundlineFiles({ extensions: ['.js', '.jsx', '.html'] }).filter(
+    const nonDev = listDatumlineFiles({ extensions: ['.js', '.jsx', '.html'] }).filter(
       ({ rel }) => rel.startsWith('src/') && !rel.startsWith('src/shell/dev/') && !rel.startsWith('src/ui/dev/'),
     );
     const offenders = nonDev
@@ -217,27 +217,27 @@ describe('role picker', () => {
 
 describe('theme parameter', () => {
   // @spec UI-NAV-DEV-007
-  it('applies theme=dark through applyTheme while the gate is closed, without writing groundline:theme', async () => {
+  it('applies theme=dark through applyTheme while the gate is closed, without writing datumline:theme', async () => {
     const theme = await import('@/ui/theme.js');
-    window.localStorage.setItem('groundline:theme', 'light');
+    window.localStorage.setItem('datumline:theme', 'light');
     await renderShell({ role: 'qa_lead', theme: 'dark' });
     await waitFor(() => expect(document.documentElement.getAttribute('data-theme')).toBe('dark'));
     expect(theme.applyTheme).toHaveBeenCalledWith('dark');
     expect(theme.setThemeChoice).not.toHaveBeenCalled();
-    expect(window.localStorage.getItem('groundline:theme')).toBe('light');
+    expect(window.localStorage.getItem('datumline:theme')).toBe('light');
   });
 
   // @spec UI-NAV-DEV-007
   it('applies the light theme without a theme parameter, even with the gate open and dark stored', async () => {
     const theme = await import('@/ui/theme.js');
     setGate('open');
-    window.localStorage.setItem('groundline:theme', 'dark');
+    window.localStorage.setItem('datumline:theme', 'dark');
     document.documentElement.setAttribute('data-theme', 'dark');
     await renderShell({ role: 'administrator' });
     await waitFor(() => expect(document.documentElement.getAttribute('data-theme')).toBe('light'));
     expect(theme.applyTheme).toHaveBeenCalledWith('light');
     expect(theme.setThemeChoice).not.toHaveBeenCalled();
-    expect(window.localStorage.getItem('groundline:theme')).toBe('dark');
+    expect(window.localStorage.getItem('datumline:theme')).toBe('dark');
   });
 
   // @spec UI-NAV-DEV-007
@@ -245,7 +245,7 @@ describe('theme parameter', () => {
     setGate('open');
     await renderShell({ role: 'qas', theme: 'light' });
     await waitFor(() => expect(document.documentElement.getAttribute('data-theme')).toBe('light'));
-    expect(window.localStorage.getItem('groundline:theme')).toBeNull();
+    expect(window.localStorage.getItem('datumline:theme')).toBeNull();
   });
 });
 
@@ -266,7 +266,7 @@ describe('path parameter', () => {
   it('resolves a record route through the real route table and sets the browser title', async () => {
     await renderShell({ role: 'qa_lead', path: '#/evaluations/EV-1034' });
     expect(screen.getByRole('heading', { level: 1, name: /EV-1034/ })).toBeInTheDocument();
-    await waitFor(() => expect(document.title).toMatch(/EV-1034 · Groundline$/));
+    await waitFor(() => expect(document.title).toMatch(/EV-1034 · Datumline$/));
   });
 
   // @spec UI-NAV-DEV-008
@@ -433,7 +433,7 @@ describe('what the preview leaves out', () => {
     it(`renders no boot screen, shell banner, save or live status, bell or search trigger (${role})`, async () => {
       await renderShell({ role, path: '#/work' });
       for (const text of [
-        'Opening Groundline',
+        'Opening Datumline',
         'Loading your workspace',
         'Still loading',
         'Updating your workspace',

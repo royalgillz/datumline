@@ -279,7 +279,7 @@ describe('Recent', () => {
       const p = await open('program_director', route.hash);
       const userId = p.authMe.data.user.id;
       expect(readRecent(userId), route.routeId).toContainEqual({ type: route.recentType, id: route.recordId });
-      const stored = window.localStorage.getItem(`groundline:recent:${userId}`) ?? '';
+      const stored = window.localStorage.getItem(`datumline:recent:${userId}`) ?? '';
       expect(stored, route.routeId).not.toContain(REQUEST_REASON);
       expect(stored, route.routeId).not.toContain('Heavy workload');
     }

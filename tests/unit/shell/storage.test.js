@@ -1,5 +1,5 @@
 // Browser storage access (UI-NAV Browser storage; UI-DS storage.js): every
-// read and write inside try/catch, and only keys prefixed "groundline:".
+// read and write inside try/catch, and only keys prefixed "datumline:".
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -51,24 +51,24 @@ afterEach(() => {
 
 describe('prefix', () => {
   // @spec UI-NAV-STORE-002
-  it('uses the prefix "groundline:"', () => {
-    expect(STORAGE_PREFIX).toBe('groundline:');
+  it('uses the prefix "datumline:"', () => {
+    expect(STORAGE_PREFIX).toBe('datumline:');
   });
 
   // @spec UI-NAV-STORE-002
-  it('reads, writes and removes keys prefixed "groundline:"', () => {
-    writeStored('groundline:sidebar', 'collapsed');
-    expect(window.localStorage.getItem('groundline:sidebar')).toBe('collapsed');
-    expect(readStored('groundline:sidebar')).toBe('collapsed');
-    removeStored('groundline:sidebar');
-    expect(window.localStorage.getItem('groundline:sidebar')).toBeNull();
-    expect(readStored('groundline:sidebar')).toBeNull();
+  it('reads, writes and removes keys prefixed "datumline:"', () => {
+    writeStored('datumline:sidebar', 'collapsed');
+    expect(window.localStorage.getItem('datumline:sidebar')).toBe('collapsed');
+    expect(readStored('datumline:sidebar')).toBe('collapsed');
+    removeStored('datumline:sidebar');
+    expect(window.localStorage.getItem('datumline:sidebar')).toBeNull();
+    expect(readStored('datumline:sidebar')).toBeNull();
   });
 
   // @spec UI-NAV-STORE-002
   it('refuses to write a key without the prefix', () => {
     const setItem = vi.spyOn(Storage.prototype, 'setItem');
-    for (const key of ['theme', 'carenetwork-qa-v4-app-data', 'groundline', 'Groundline:theme', 'x:groundline:theme']) {
+    for (const key of ['theme', 'carenetwork-qa-v4-app-data', 'datumline', 'Datumline:theme', 'x:datumline:theme']) {
       try {
         writeStored(key, 'dark');
       } catch {
@@ -77,7 +77,7 @@ describe('prefix', () => {
       expect(window.localStorage.getItem(key), key).toBeNull();
     }
     for (const call of setItem.mock.calls) {
-      expect(String(call[0]).startsWith('groundline:')).toBe(true);
+      expect(String(call[0]).startsWith('datumline:')).toBe(true);
     }
   });
 
@@ -112,10 +112,10 @@ describe('unavailable storage', () => {
   // @spec UI-NAV-STORE-001
   it('returns null and never throws when every storage call throws', () => {
     const stub = installThrowingLocalStorage({ accessThrows: false });
-    expect(() => readStored('groundline:sidebar')).not.toThrow();
-    expect(readStored('groundline:sidebar')).toBeNull();
-    expect(() => writeStored('groundline:sidebar', 'collapsed')).not.toThrow();
-    expect(() => removeStored('groundline:sidebar')).not.toThrow();
+    expect(() => readStored('datumline:sidebar')).not.toThrow();
+    expect(readStored('datumline:sidebar')).toBeNull();
+    expect(() => writeStored('datumline:sidebar', 'collapsed')).not.toThrow();
+    expect(() => removeStored('datumline:sidebar')).not.toThrow();
     expect(stub.getItem.mock.calls.length + stub.setItem.mock.calls.length).toBeGreaterThan(0);
   });
 
@@ -123,10 +123,10 @@ describe('unavailable storage', () => {
   it('returns null and never throws when reaching localStorage itself throws', () => {
     installThrowingLocalStorage({ accessThrows: true });
     expect(() => window.localStorage).toThrow();
-    expect(() => readStored('groundline:theme')).not.toThrow();
-    expect(readStored('groundline:theme')).toBeNull();
-    expect(() => writeStored('groundline:theme', 'dark')).not.toThrow();
-    expect(() => removeStored('groundline:theme')).not.toThrow();
+    expect(() => readStored('datumline:theme')).not.toThrow();
+    expect(readStored('datumline:theme')).toBeNull();
+    expect(() => writeStored('datumline:theme', 'dark')).not.toThrow();
+    expect(() => removeStored('datumline:theme')).not.toThrow();
   });
 
   // @spec UI-NAV-STORE-001
@@ -134,7 +134,7 @@ describe('unavailable storage', () => {
     installThrowingLocalStorage({ accessThrows: false });
     let result;
     expect(() => {
-      result = writeStored('groundline:shortcuts', 'off');
+      result = writeStored('datumline:shortcuts', 'off');
     }).not.toThrow();
     expect(result === undefined || result === false).toBe(true);
   });

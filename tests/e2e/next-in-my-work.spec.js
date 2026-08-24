@@ -11,7 +11,7 @@
 // tests/e2e/, so the imports below are relative to that final place.
 //
 // Environment: playwright.config.js seeds a disposable store and starts the
-// Groundline server (clock frozen at the seed anchor 2026-10-08T16:00:00.000Z)
+// Datumline server (clock frozen at the seed anchor 2026-10-08T16:00:00.000Z)
 // and Vite on 5174. The browser clock is real; the client judges SLA state at
 // browser time plus liveStatus.serverOffsetMs, so the expected suggestion is
 // computed with the client's own pure selection (nextWorkItem) over the
@@ -47,7 +47,7 @@ const EMPTY_TEXT = 'Nothing else needs you right now.';
 test.describe.configure({ mode: 'serial' });
 
 function apiHeaders(user, extra = {}) {
-  return { Origin: BASE_URL, 'Content-Type': 'application/json', 'X-Groundline-Expected-User': user.id, ...extra };
+  return { Origin: BASE_URL, 'Content-Type': 'application/json', 'X-Datumline-Expected-User': user.id, ...extra };
 }
 
 /** The signed-in user's My Work items, read through the page's session. */

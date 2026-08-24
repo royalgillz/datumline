@@ -23,7 +23,7 @@
 // imports below are relative to that final place.
 //
 // Environment: playwright.config.js seeds a disposable store and starts the
-// Groundline server (clock frozen at the seed anchor 2026-10-08T16:00:00.000Z)
+// Datumline server (clock frozen at the seed anchor 2026-10-08T16:00:00.000Z)
 // and Vite on 5174. The expected suggestion is computed with the client's
 // own pure selection (nextWorkItem) over the reader's myWork items at the
 // anchor, as tests/e2e/next-in-my-work.spec.js does.
@@ -90,7 +90,7 @@ async function openRecord(page, id) {
 /** The signed-in user's My Work items, read through the page's session. */
 async function myWorkItems(session) {
   const res = await session.page.request.post(`${BASE_URL}/api/work-items/queries/myWork`, {
-    headers: { Origin: BASE_URL, 'Content-Type': 'application/json', 'X-Groundline-Expected-User': session.user.id },
+    headers: { Origin: BASE_URL, 'Content-Type': 'application/json', 'X-Datumline-Expected-User': session.user.id },
     data: {},
   });
   expect(res.status(), await res.text()).toBe(200);

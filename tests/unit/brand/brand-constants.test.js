@@ -16,8 +16,8 @@ function allStrings(value, out = []) {
 
 describe('brand constants', () => {
   // @spec UI-DS-BRAND-001
-  it('defines the product name "Groundline" as the code constant PRODUCT_NAME', () => {
-    expect(PRODUCT_NAME).toBe('Groundline');
+  it('defines the product name "Datumline" as the code constant PRODUCT_NAME', () => {
+    expect(PRODUCT_NAME).toBe('Datumline');
   });
 
   // @spec UI-DS-BRAND-006
@@ -34,12 +34,12 @@ describe('brand constants', () => {
   });
 
   // @spec UI-DS-BRAND-010, UI-DS-BRAND-018
-  it('points BRAND_ASSETS at the G1 files under /brand/ and never at a lockup', () => {
+  it('points BRAND_ASSETS at the D1 files under /brand/ and never at a lockup', () => {
     expect(BRAND_ASSETS).toMatchObject({
-      mark: '/brand/g1-mark.svg',
-      markMono: '/brand/g1-mark-mono.svg',
-      favicon: '/brand/g1-favicon.svg',
-      appIcon: '/brand/g1-appicon.svg',
+      mark: '/brand/d1-mark.svg',
+      markMono: '/brand/d1-mark-mono.svg',
+      favicon: '/brand/d1-favicon.svg',
+      appIcon: '/brand/d1-appicon.svg',
     });
     expect(allStrings(BRAND_ASSETS).filter((s) => s.includes('lockup'))).toEqual([]);
   });

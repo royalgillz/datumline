@@ -1,4 +1,4 @@
-// In-process Groundline server on a seeded store, for the sub-slice 2h API
+// In-process Datumline server on a seeded store, for the sub-slice 2h API
 // tests of area A3. It starts the seed tests' component assembly
 // (seed-runner.js seedComponents(): the production list from
 // server/components/index.js with IAM built by createIamComponent on the test

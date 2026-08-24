@@ -18,7 +18,7 @@
 //       its deadline unchanged.
 //
 // It sends the Origin header, an Idempotency-Key and
-// `X-Groundline-Expected-User` with the caller's own user ID, read from
+// `X-Datumline-Expected-User` with the caller's own user ID, read from
 // GET /api/auth/me, as the client does.
 //
 // Final location: tests/e2e/helpers/reassign-fixtures.js.
@@ -39,7 +39,7 @@ async function userOf(request) {
 }
 
 function headers(user, extra = {}) {
-  return { Origin: BASE_URL, 'Content-Type': 'application/json', 'X-Groundline-Expected-User': user.id, ...extra };
+  return { Origin: BASE_URL, 'Content-Type': 'application/json', 'X-Datumline-Expected-User': user.id, ...extra };
 }
 
 async function dataOf(res, status, what) {

@@ -1,15 +1,15 @@
 // @vitest-environment node
-// Source rules over the Groundline client files (src/ without the V1.103
+// Source rules over the Datumline client files (src/ without the V1.103
 // client files, plus web/). Each rule is first checked against known-bad and
 // known-good snippets, then run over the real files.
 import { describe, it, expect } from 'vitest';
 import path from 'node:path';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
-import { REPO_ROOT, repoPath, listGroundlineFiles, stripComments, relFromRepo, toPosix, V1103_IMPORT_TARGETS } from '../helpers/tokens-theme-build.js';
+import { REPO_ROOT, repoPath, listDatumlineFiles, stripComments, relFromRepo, toPosix, V1103_IMPORT_TARGETS } from '../helpers/tokens-theme-build.js';
 
 const EM_DASH = String.fromCharCode(0x2014);
 
-const files = () => listGroundlineFiles().map(({ abs, rel }) => ({ abs, rel, text: readFileSync(abs, 'utf8') }));
+const files = () => listDatumlineFiles().map(({ abs, rel }) => ({ abs, rel, text: readFileSync(abs, 'utf8') }));
 const codeFiles = () => files().filter((f) => /\.(js|jsx)$/.test(f.rel));
 
 // --- rule matchers ---------------------------------------------------------
@@ -189,15 +189,15 @@ describe('rule matchers', () => {
   });
 });
 
-// --- rules over the Groundline files ---------------------------------------
+// --- rules over the Datumline files ---------------------------------------
 
-describe('Groundline source rules', () => {
+describe('Datumline source rules', () => {
   // @spec UI-DS-BUILD-023
-  it('keeps Groundline client code in the named src/ folders, with no other top-level file or folder', () => {
+  it('keeps Datumline client code in the named src/ folders, with no other top-level file or folder', () => {
     for (const dir of ['src/app', 'src/ui', 'src/shell', 'src/domain']) {
       expect(existsSync(repoPath(dir)) && statSync(repoPath(dir)).isDirectory(), `${dir}/ exists`).toBe(true);
     }
-    // The Groundline folders the workspace-ui design names (app, ui, shell,
+    // The Datumline folders the workspace-ui design names (app, ui, shell,
     // domain, data) and its screen folders; no file sits directly in src/.
     const allowedFiles = new Set();
     const allowedDirs = new Set(['app', 'ui', 'shell', 'domain', 'data', 'work', 'evaluation', 'scoring', 'insights', 'recurrence', 'governance', 'admin']);
@@ -215,7 +215,7 @@ describe('Groundline source rules', () => {
 
   // @spec UI-DS-TOKEN-003, UI-DS-BUILD-027
   it('uses no raw hex colour outside src/ui/tokens.css', () => {
-    expect(listGroundlineFiles().some((f) => f.rel === 'src/ui/tokens.css'), 'tokens.css exists').toBe(true);
+    expect(listDatumlineFiles().some((f) => f.rel === 'src/ui/tokens.css'), 'tokens.css exists').toBe(true);
     const out = violations((f) => f.rel !== 'src/ui/tokens.css' && !f.rel.startsWith('web/public/brand/'), HEX, stripComments);
     expect(out).toEqual([]);
   });
@@ -313,8 +313,8 @@ describe('Groundline source rules', () => {
 
   // @spec UI-DS-BUILD-027
   it('contains no em dash character', () => {
-    const groundlineConfigs = ['vite.web.config.js', 'vitest.config.js', 'playwright.config.js'].map((rel) => ({ rel, text: readFileSync(path.join(REPO_ROOT, rel), 'utf8') }));
-    const offenders = [...covered(files(), MIN_SCANNED_FILES, 'em dash'), ...groundlineConfigs].filter((f) => f.text.includes(EM_DASH)).map((f) => f.rel);
+    const datumlineConfigs = ['vite.web.config.js', 'vitest.config.js', 'playwright.config.js'].map((rel) => ({ rel, text: readFileSync(path.join(REPO_ROOT, rel), 'utf8') }));
+    const offenders = [...covered(files(), MIN_SCANNED_FILES, 'em dash'), ...datumlineConfigs].filter((f) => f.text.includes(EM_DASH)).map((f) => f.rel);
     expect(offenders).toEqual([]);
   });
 
@@ -331,7 +331,7 @@ describe('Groundline source rules', () => {
   });
 
   // @spec UI-DS-BUILD-002
-  it('reuses no V1.103 markup: no Tailwind CDN script and no V1.103 product title in Groundline files', () => {
+  it('reuses no V1.103 markup: no Tailwind CDN script and no V1.103 product title in Datumline files', () => {
     const offenders = covered(files(), MIN_SCANNED_FILES, 'V1.103 markup')
       .filter((f) => /cdn\.tailwindcss\.com|CARE NETWORK QA Local Test/.test(f.text))
       .map((f) => f.rel);

@@ -51,7 +51,7 @@ export function ShellBanners({
   if (systemState === 'shutting_down') {
     banners.push(
       <Banner key="restarting" variant="warning">
-        <p>Groundline is restarting. Changes cannot be saved until it is back.</p>
+        <p>Datumline is restarting. Changes cannot be saved until it is back.</p>
       </Banner>,
     );
   }
@@ -77,7 +77,7 @@ export function ShellBanners({
   if (versionMismatch) {
     banners.push(
       <Banner key="version" variant="info" actions={<ReloadButton onClick={onReload} />}>
-        <p>A new version of Groundline is available. Save your work, then reload.</p>
+        <p>A new version of Datumline is available. Save your work, then reload.</p>
       </Banner>,
     );
   }
@@ -102,7 +102,7 @@ export function ShellBanners({
     banners.push(
       <Banner key="degraded" variant="warning">
         <p>
-          {'Groundline is running in a degraded state. '}
+          {'Datumline is running in a degraded state. '}
           <a href={HEALTH_ROUTE} className="text-brand underline underline-offset-4 hover:decoration-2">
             Open System health
           </a>

@@ -4,7 +4,7 @@
 //
 //   1. a Program Director opens the seeded report for the Program Director
 //      audience from #/reports and exports it through "Export CSV": the file
-//      is named groundline-<slug>-<YYYYMMDD-HHmm>.csv with the report name as
+//      is named datumline-<slug>-<YYYYMMDD-HHmm>.csv with the report name as
 //      its slug, its metadata names the definition, and the dialog confirms
 //      "Exported {n} rows."; the Program Director is offered no "Include full
 //      MRNs" choice;
@@ -102,7 +102,7 @@ test('a Program Director exports a report and a drill-down, the Administrator ex
     await expect(exportDialog(director.page)).toHaveCount(0);
     const report = await exportFromDialog(director.page);
     expect(report.fileName).toMatch(EXPORT_FILE_RE);
-    expect(report.fileName.startsWith(`groundline-${slugOf(name)}-`), report.fileName).toBe(true);
+    expect(report.fileName.startsWith(`datumline-${slugOf(name)}-`), report.fileName).toBe(true);
     expect(report.text).toContain(definition.id);
     expect(report.text).toContain(name);
     expect(report.body.meta.auditEventIds).toHaveLength(1);

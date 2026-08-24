@@ -3,7 +3,7 @@
 // API tests for GET /api/auth/me (identity-access design, Sessions, Client
 // behavior; Sign-in, SessionUser and SessionInfo; Expected-user header),
 // against the in-process server with the real IAM component, real sign-in
-// cookies and the manual clock. GL_IDLE_TIMEOUT_MINUTES is unset here; the
+// cookies and the manual clock. DL_IDLE_TIMEOUT_MINUTES is unset here; the
 // idle fields with the timeout on are in idle-timeout.test.js.
 //
 // Expected behavior:

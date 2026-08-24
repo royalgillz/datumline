@@ -1,5 +1,5 @@
 // GET /api/auth/config (public): `{ demoUsers, environmentName }` for the
-// sign-in screen, with demo users only in demo mode (GL_DEMO_MODE=1 and the
+// sign-in screen, with demo users only in demo mode (DL_DEMO_MODE=1 and the
 // server bound to loopback); and the OIDC start and callback routes, which
 // answer 404 NOT_FOUND for an unknown or disabled provider.
 //
@@ -46,8 +46,8 @@ describe('GET /api/auth/config', () => {
   }, 30_000);
 
   // @spec IAM-SCREEN-009
-  it('returns GL_ENVIRONMENT_NAME as environmentName', async () => {
-    const server = await startIamServer({ env: { GL_ENVIRONMENT_NAME: 'Pilot' } });
+  it('returns DL_ENVIRONMENT_NAME as environmentName', async () => {
+    const server = await startIamServer({ env: { DL_ENVIRONMENT_NAME: 'Pilot' } });
 
     const res = await getAuthConfig(server);
 
@@ -56,7 +56,7 @@ describe('GET /api/auth/config', () => {
 
   // @spec IAM-SCREEN-010, IAM-SCREEN-012
   it('lists the active *@test.local users as { email, role, name } in demo mode on 127.0.0.1', async () => {
-    const server = await startIamServer({ env: { GL_DEMO_MODE: '1' } });
+    const server = await startIamServer({ env: { DL_DEMO_MODE: '1' } });
 
     const payload = payloadOf(await getAuthConfig(server));
 
@@ -70,8 +70,8 @@ describe('GET /api/auth/config', () => {
   }, 30_000);
 
   // @spec IAM-SCREEN-012
-  it('uses GL_DEMO_EMAIL_DOMAIN when it is set', async () => {
-    const server = await startIamServer({ env: { GL_DEMO_MODE: '1', GL_DEMO_EMAIL_DOMAIN: 'example.org' } });
+  it('uses DL_DEMO_EMAIL_DOMAIN when it is set', async () => {
+    const server = await startIamServer({ env: { DL_DEMO_MODE: '1', DL_DEMO_EMAIL_DOMAIN: 'example.org' } });
 
     const payload = payloadOf(await getAuthConfig(server));
 
@@ -79,16 +79,16 @@ describe('GET /api/auth/config', () => {
   }, 30_000);
 
   // @spec IAM-SCREEN-010, IAM-SCREEN-011
-  it('keeps demoUsers empty when GL_DEMO_MODE is not 1 on loopback', async () => {
-    const server = await startIamServer({ env: { GL_DEMO_MODE: '0' } });
+  it('keeps demoUsers empty when DL_DEMO_MODE is not 1 on loopback', async () => {
+    const server = await startIamServer({ env: { DL_DEMO_MODE: '0' } });
 
     expect(payloadOf(await getAuthConfig(server))).toEqual({ demoUsers: [], environmentName: null });
   }, 30_000);
 
   // @spec IAM-SCREEN-010, IAM-SCREEN-011
-  it('keeps demoUsers empty on 0.0.0.0 even with GL_DEMO_MODE=1 and local sign-in allowed', async () => {
+  it('keeps demoUsers empty on 0.0.0.0 even with DL_DEMO_MODE=1 and local sign-in allowed', async () => {
     const server = await startIamServer({
-      env: { GL_DEMO_MODE: '1', GL_HOST: '0.0.0.0', GL_AUTH_ALLOW_LOCAL: '1', GL_ENVIRONMENT_NAME: 'Pilot' },
+      env: { DL_DEMO_MODE: '1', DL_HOST: '0.0.0.0', DL_AUTH_ALLOW_LOCAL: '1', DL_ENVIRONMENT_NAME: 'Pilot' },
       config: { host: '0.0.0.0' },
     });
 

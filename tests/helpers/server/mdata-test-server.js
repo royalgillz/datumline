@@ -1,4 +1,4 @@
-// In-process Groundline server with the real MDATA and SLA components
+// In-process Datumline server with the real MDATA and SLA components
 // (sub-slice 2c), for API tests under tests/api/master-data/. It builds on
 // startTestServer (temporary store directory, manual clock, seeded ULIDs,
 // shortened timings, scheduling off) and on the IAM test server's accounts

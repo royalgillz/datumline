@@ -303,7 +303,7 @@ describe('route #/care-navigators/:id', () => {
     expect(route.navKey).toBe('careNavigators');
     expect(route.title(match.params)).toBe(CN_ID);
     expect(route.title(match.params, { id: CN_ID, name: CN_NAME })).toBe(CN_NAME);
-    expect(documentTitle(match, { id: CN_ID, name: CN_NAME })).toBe(`${CN_NAME} · Groundline`);
+    expect(documentTitle(match, { id: CN_ID, name: CN_NAME })).toBe(`${CN_NAME} · Datumline`);
     expect(PAGE_COMPONENTS.careNavigator).toBe(CareNavigatorProfilePage);
   });
 
@@ -312,7 +312,7 @@ describe('route #/care-navigators/:id', () => {
   it('titles the page and the breadcrumb with the loaded Care Navigator\'s name', async () => {
     await openProfilePage();
     expect(within(main()).getByRole('heading', { level: 1 }).textContent).toContain(CN_NAME);
-    expect(document.title).toBe(`${CN_NAME} · Groundline`);
+    expect(document.title).toBe(`${CN_NAME} · Datumline`);
     const crumbs = screen.getByRole('navigation', { name: 'Breadcrumb' });
     expect(crumbText(crumbs)).toBe(`Care Navigators / ${CN_NAME}`);
     expect(within(crumbs).getByRole('link', { name: 'Care Navigators' }).getAttribute('href')).toBe('#/care-navigators');

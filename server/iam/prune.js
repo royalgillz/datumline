@@ -5,7 +5,7 @@
 //
 // Hourly, through DATA's job runner, it removes expired session records
 // (past their absolute deadline, or past their idle deadline while
-// GL_IDLE_TIMEOUT_MINUTES is set) and token entries whose expiresAtIso is
+// DL_IDLE_TIMEOUT_MINUTES is set) and token entries whose expiresAtIso is
 // more than 30 days in the past. A token exactly 30 days past its expiry is
 // kept. The run reads the time from the job context (`ctx.now`), so it
 // follows the runner's clock; it writes credentials.json only when a token

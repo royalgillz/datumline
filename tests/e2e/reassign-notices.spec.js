@@ -70,7 +70,7 @@ const TO_POOL = 'Notice scenario: the named QA Lead hands the overdue review bac
 test.describe.configure({ mode: 'serial' });
 
 async function getData(session, pathname) {
-  const res = await session.page.request.get(`${BASE_URL}${pathname}`, { headers: { 'X-Groundline-Expected-User': session.user.id } });
+  const res = await session.page.request.get(`${BASE_URL}${pathname}`, { headers: { 'X-Datumline-Expected-User': session.user.id } });
   expect(res.status(), await res.text()).toBe(200);
   return (await res.json()).data;
 }

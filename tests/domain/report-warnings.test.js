@@ -314,12 +314,12 @@ describe('Report run warnings', () => {
       },
       {
         code: 'metric_retired',
-        message: `${RETIRED_KEY} is no longer a Groundline metric, so its column shows no figures. Edit and republish this report.`,
+        message: `${RETIRED_KEY} is no longer a Datumline metric, so its column shows no figures. Edit and republish this report.`,
         details: { key: RETIRED_KEY },
       },
       {
         code: 'program_unavailable',
-        message: `Programs no longer in Groundline contribute no rows: ${GHOST_PROGRAM_CODE}.`,
+        message: `Programs no longer in Datumline contribute no rows: ${GHOST_PROGRAM_CODE}.`,
         details: { programCodes: [GHOST_PROGRAM_CODE] },
       },
       {

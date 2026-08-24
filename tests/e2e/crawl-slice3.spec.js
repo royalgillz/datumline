@@ -22,7 +22,7 @@
 // showing every primitive exported by src/ui/index.js and the slice-3
 // primitives in their states, with no console error and no /api request.
 //
-// The dark-theme gate is closed in the Groundline build, so the dark pass
+// The dark-theme gate is closed in the Datumline build, so the dark pass
 // sets data-theme="dark" on <html> after each navigation, as the 3b and 3d
 // crawls do. Organization-name, primitive-marker and ID-font checks of those
 // crawls are not repeated here.
@@ -36,7 +36,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { SKIP_LINK_NAME, THEMES, WCAG_22_AA_TAGS, gallerySection, gotoGallery, watchPage } from './helpers/dev-a11y-style.js';
 import { ROLE_KEYS, currentUser, signInAs } from './helpers/sessions.js';
 
-const PRODUCT = 'Groundline';
+const PRODUCT = 'Datumline';
 
 /** The signed-in route patterns build slice 3 delivers (shell design, table of screens and build slices). */
 const SLICE3_PATTERNS = Object.freeze([
@@ -97,7 +97,7 @@ function sliceThreeRoutes(page, capabilities) {
 }
 
 function expectedUserHeaders(user) {
-  return { 'X-Groundline-Expected-User': user.id };
+  return { 'X-Datumline-Expected-User': user.id };
 }
 
 /** The first evaluation the signed-in user's list returns, or null. */

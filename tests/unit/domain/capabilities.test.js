@@ -13,7 +13,7 @@
 // Grant specs cited: IAM-ROLE-001 and the grant specs whose text the client
 // matrix satisfies in full. Not cited, because part of their text lies outside
 // the matrix: IAM-ROLE-003 (the server's application of program scope),
-// IAM-ROLE-008 (use by the server, which has no Groundline code yet),
+// IAM-ROLE-008 (use by the server, which has no Datumline code yet),
 // IAM-ROLE-009 and IAM-ROLE-023 (the Operational Personnel narrowing is
 // IAM-VIS visibility, not the matrix), and IAM-ROLE-002, 004 to 007, 029, 032
 // and 033 (server checks, user records and client screens).

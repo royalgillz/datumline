@@ -125,7 +125,7 @@ describe('records and evaluation routes', () => {
     expectRequires(route, ['evaluation.author']);
     expectNavKey(route, 'evaluations');
     expect(route.title(match.params)).toBe('New evaluation');
-    expect(documentTitle(match)).toBe('New evaluation · Groundline');
+    expect(documentTitle(match)).toBe('New evaluation · Datumline');
     // A literal segment outranks the :id parameter.
     expect(matchRoute('#/evaluations/new').params).toEqual({});
     const props = await pagePropsAt('#/evaluations/new?program=HAVEN&careNavigator=CN-0007');
@@ -141,7 +141,7 @@ describe('records and evaluation routes', () => {
     expectNavKey(route, 'evaluations');
     expect(match.params).toEqual({ id: 'EV-1034' });
     expect(route.title(match.params)).toBe('EV-1034 print view');
-    expect(documentTitle(match)).toBe('EV-1034 print view · Groundline');
+    expect(documentTitle(match)).toBe('EV-1034 print view · Datumline');
     // The evaluation page itself keeps the shell chrome.
     expect(routeById('evaluation').chrome ?? true).toBe(true);
     const props = await pagePropsAt('#/evaluations/EV-1034/print?version=2');
@@ -163,7 +163,7 @@ describe('records and evaluation routes', () => {
     expect(casePage.match.params).toEqual({ id: 'RC-0012' });
     // Shell design, Routes and the Decisions row "Title of a recurrence case before it loads": never the raw ID.
     expect(casePage.route.title(casePage.match.params)).toBe('Recurrence case');
-    expect(documentTitle(casePage.match)).toBe('Recurrence case · Groundline');
+    expect(documentTitle(casePage.match)).toBe('Recurrence case · Datumline');
     expect(casePage.route.title(casePage.match.params, { displayLabel: 'Test Navigator One, Haven' })).toBe('Test Navigator One, Haven');
     expect(list.route.slice).toBe(8);
     expect(casePage.route.slice).toBe(5);
@@ -189,7 +189,7 @@ describe('records and evaluation routes', () => {
     expect(user.route.title(user.match.params)).toBe('USR-0009');
     expect(user.route.title(user.match.params, undefined)).toBe('USR-0009');
     expect(user.route.title(user.match.params, { id: 'USR-0009', name: 'Test QA Lead' })).toBe('Test QA Lead');
-    expect(documentTitle(user.match, { id: 'USR-0009', name: 'Test QA Lead' })).toBe('Test QA Lead · Groundline');
+    expect(documentTitle(user.match, { id: 'USR-0009', name: 'Test QA Lead' })).toBe('Test QA Lead · Datumline');
 
     const props = await pagePropsAt('#/users/USR-0009?tab=sessions');
     expect(props.params).toEqual({ id: 'USR-0009' });
@@ -208,7 +208,7 @@ describe('records and evaluation routes', () => {
     expect(list.route.title(list.match.params)).toBe('Programs');
     expect(program.match.params).toEqual({ code: 'HAVEN' });
     expect(program.route.title(program.match.params)).toBe('HAVEN');
-    expect(documentTitle(program.match)).toBe('HAVEN · Groundline');
+    expect(documentTitle(program.match)).toBe('HAVEN · Datumline');
 
     const props = await pagePropsAt('#/programs/HAVEN?tab=rubrics');
     expect(props.params).toEqual({ code: 'HAVEN' });
@@ -229,7 +229,7 @@ describe('reports and governance routes', () => {
     expect(report.match.params).toEqual({ id: 'RPD-01JA4M3Z8K0000000000000003' });
     expect(report.route.title(report.match.params)).toBe('RPD-01JA4M3Z8K0000000000000003');
     expect(report.route.title(report.match.params, { id: 'RPD-01JA4M3Z8K0000000000000003', name: 'Weekly SLA review' })).toBe('Weekly SLA review');
-    expect(documentTitle(report.match, { id: 'RPD-01JA4M3Z8K0000000000000003', name: 'Weekly SLA review' })).toBe('Weekly SLA review · Groundline');
+    expect(documentTitle(report.match, { id: 'RPD-01JA4M3Z8K0000000000000003', name: 'Weekly SLA review' })).toBe('Weekly SLA review · Datumline');
 
     const props = await pagePropsAt(`#/reports/RPD-01JA4M3Z8K0000000000000003?version=2`);
     expect(props.params).toEqual({ id: 'RPD-01JA4M3Z8K0000000000000003' });
@@ -244,7 +244,7 @@ describe('reports and governance routes', () => {
     expectNavKey(route, 'reports');
     expect(match.params).toEqual({});
     expect(route.title(match.params)).toBe('Report builder');
-    expect(documentTitle(match)).toBe('Report builder · Groundline');
+    expect(documentTitle(match)).toBe('Report builder · Datumline');
     const props = await pagePropsAt('#/reports/builder?id=RPD-01JA4M3Z8K0000000000000003');
     expect(props.query).toEqual({ id: 'RPD-01JA4M3Z8K0000000000000003' });
   });
@@ -256,7 +256,7 @@ describe('reports and governance routes', () => {
     expect(canOpenRoute(route, ['governance.read'])).toBe(false);
     expectNavKey(route, 'governance');
     expect(route.title(match.params)).toBe('SLA governance');
-    expect(documentTitle(match)).toBe('SLA governance · Groundline');
+    expect(documentTitle(match)).toBe('SLA governance · Datumline');
     // The inbox's one query parameter is `program` (SLA-SCREEN-004, G202).
     const props = await pagePropsAt('#/governance?program=HAVEN');
     expect(props.query).toEqual({ program: 'HAVEN' });
@@ -274,7 +274,7 @@ describe('reports and governance routes', () => {
     expect(changeSet.match.params).toEqual({ id: 'BCS-0002' });
     expect(request.route.title(request.match.params)).toBe('SLA configuration request SCR-0004');
     expect(changeSet.route.title(changeSet.match.params)).toBe('Breach category change set BCS-0002');
-    expect(documentTitle(changeSet.match)).toBe('Breach category change set BCS-0002 · Groundline');
+    expect(documentTitle(changeSet.match)).toBe('Breach category change set BCS-0002 · Datumline');
 
     const requestProps = await pagePropsAt('#/governance/sla-configuration-requests/SCR-0004?compare=1..2');
     expect(requestProps.params).toEqual({ id: 'SCR-0004' });
@@ -293,7 +293,7 @@ describe('insights routes', () => {
     expectRequires(route, ['reports.read', 'insights.own']);
     expectNavKey(route, 'insights');
     expect(route.title(match.params)).toBe('Figure drill-down');
-    expect(documentTitle(match)).toBe('Figure drill-down · Groundline');
+    expect(documentTitle(match)).toBe('Figure drill-down · Datumline');
 
     const target = 'v1:metric=sla_compliance;program=HAVEN;stage=qa_review';
     const asOfIso = '2026-10-05T16:29:00.000Z';
@@ -313,7 +313,7 @@ describe('insights routes', () => {
     expect(canOpenRoute(route, ['insights.own'])).toBe(false);
     expectNavKey(route, 'insightsFlow');
     expect(route.title(match.params)).toBe('Workflow map');
-    expect(documentTitle(match)).toBe('Workflow map · Groundline');
+    expect(documentTitle(match)).toBe('Workflow map · Datumline');
     const props = await pagePropsAt('#/insights/flow?program=HAVEN');
     expect(props.params).toEqual({});
     expect(props.query).toEqual({ program: 'HAVEN' });
@@ -327,7 +327,7 @@ describe('insights routes', () => {
     expect(canOpenRoute(route, ['insights.own'])).toBe(false);
     expectNavKey(route, 'insightsBrief');
     expect(route.title(match.params)).toBe('Weekly brief');
-    expect(documentTitle(match)).toBe('Weekly brief · Groundline');
+    expect(documentTitle(match)).toBe('Weekly brief · Datumline');
 
     const absent = await pagePropsAt('#/insights/brief');
     expect(absent.query).toEqual({});

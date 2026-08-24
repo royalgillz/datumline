@@ -9,7 +9,7 @@
 // to tests/e2e/, so the imports below are relative to that final place.
 //
 // Environment: playwright.config.js seeds a disposable store and starts the
-// Groundline server (clock frozen at the seed anchor) and Vite on 5174. The
+// Datumline server (clock frozen at the seed anchor) and Vite on 5174. The
 // seed's recurrence stories (scripts/seed/plan.js, RECUR-SEED-005 to 009) give
 // the HAVEN QA Lead active cases that were never routed (CN3 CF-03 action
 // logged, CN4 RF-07 open and held, CN6 RF-04 open) and two routed cases (CN1
@@ -46,7 +46,7 @@ const ROUTED_LABEL = 'Routed to Leadership';
 test.describe.configure({ mode: 'serial' });
 
 function apiHeaders(user) {
-  return { Origin: BASE_URL, 'Content-Type': 'application/json', 'X-Groundline-Expected-User': user.id };
+  return { Origin: BASE_URL, 'Content-Type': 'application/json', 'X-Datumline-Expected-User': user.id };
 }
 
 /** Every case the server's list read gives `user` for `params`, over all pages. */

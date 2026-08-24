@@ -51,7 +51,7 @@ const FIND = { timeout: 15000 };
 const LIST_PATH = '/api/evaluations';
 const MY_WORK_PATH = '/api/work-items/queries/myWork';
 const SUMMARY_PATH = '/api/notifications/queries/summary';
-const FAILURE = 'Groundline hit an unexpected error. Try again.';
+const FAILURE = 'Datumline hit an unexpected error. Try again.';
 const REVIEW_IDS = ['EV-1801', 'EV-1802'];
 
 function summaryRow(id, status = 'submitted') {

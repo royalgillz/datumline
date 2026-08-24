@@ -17,7 +17,7 @@ export function repoFileExists(rel) {
   return existsSync(repoPath(rel));
 }
 
-// V1.103 files that Groundline never edits, scans or imports.
+// V1.103 files that Datumline never edits, scans or imports.
 export const V1103_FILES = [
   'index.html',
   'vite.config.js',
@@ -31,7 +31,7 @@ export const V1103_FILES = [
   'scripts/hash-users.cjs',
 ];
 
-// V1.103 modules Groundline client code must never import.
+// V1.103 modules Datumline client code must never import.
 export const V1103_IMPORT_TARGETS = ['src/App.jsx', 'src/main.jsx', 'src/lib', 'src/components', 'server/index.cjs'];
 
 const V1103_SRC = ['src/App.jsx', 'src/main.jsx', 'src/lib', 'src/components'];
@@ -60,9 +60,9 @@ function walk(dir, out) {
   return out;
 }
 
-// Every Groundline client source file: src/ without the V1.103 client files,
+// Every Datumline client source file: src/ without the V1.103 client files,
 // plus web/ (the HTML entry, theme-init.js and the brand folder).
-export function listGroundlineFiles({ extensions = ['.js', '.jsx', '.css', '.html'] } = {}) {
+export function listDatumlineFiles({ extensions = ['.js', '.jsx', '.css', '.html'] } = {}) {
   const files = [...walk(repoPath('src'), []), ...walk(repoPath('web'), [])];
   return files
     .map((abs) => ({ abs, rel: relFromRepo(abs) }))

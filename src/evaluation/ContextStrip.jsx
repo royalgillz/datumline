@@ -25,7 +25,7 @@ import { Skeleton } from '../ui/Skeleton.jsx';
 import { readStored, writeStored } from '../ui/storage.js';
 import { evaluationTimeZone, recordDate } from './RecordColumn.jsx';
 
-export const CONTEXT_STRIP_KEY = 'groundline:cnContext';
+export const CONTEXT_STRIP_KEY = 'datumline:cnContext';
 const TREND_WEEKS = 8;
 const EARLIER_SHOWN = 5;
 const NONE = Object.freeze([]);

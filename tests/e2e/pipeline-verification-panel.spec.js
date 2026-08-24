@@ -18,7 +18,7 @@
 // tests/e2e/pipeline-review-panel.spec.js (5c A1).
 //
 // Environment: playwright.config.js seeds a disposable store and starts the
-// Groundline server (clock frozen at the seed anchor) and Vite on 5174. The
+// Datumline server (clock frozen at the seed anchor) and Vite on 5174. The
 // scenario creates and consumes its own record through
 // tests/e2e/helpers/review-fixtures.js and tests/e2e/helpers/coaching-
 // fixtures.js, so its QA Lead Verification attempt is fresh and Accept and

@@ -95,7 +95,7 @@ test.describe('top bar', () => {
       const banner = page.getByRole('banner');
       const menuButton = drawerButton(page);
       await expect(menuButton).toBeVisible();
-      const mark = banner.getByRole('img', { name: 'Groundline' });
+      const mark = banner.getByRole('img', { name: 'Datumline' });
       await expect(mark).toBeVisible();
       const tile = banner.locator('[data-slot="topbar-brand"]');
       const [buttonBox, tileBox] = [await menuButton.boundingBox(), await tile.boundingBox()];
@@ -184,7 +184,7 @@ test.describe('sidebar collapse', () => {
     await collapseButton(page).click();
     await expect(expandButton(page)).toBeVisible();
     await expect.poll(() => railOffset(page)).toBeLessThanOrEqual(1);
-    expect(await page.evaluate(() => localStorage.getItem('groundline:sidebar'))).toBe('collapsed');
+    expect(await page.evaluate(() => localStorage.getItem('datumline:sidebar'))).toBe('collapsed');
 
     await page.reload();
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
@@ -194,7 +194,7 @@ test.describe('sidebar collapse', () => {
     await expandButton(page).click();
     await expect(collapseButton(page)).toBeVisible();
     await expect.poll(() => sidebarWidth(page)).toBe(expanded);
-    expect(await page.evaluate(() => localStorage.getItem('groundline:sidebar'))).toBe('expanded');
+    expect(await page.evaluate(() => localStorage.getItem('datumline:sidebar'))).toBe('expanded');
 
     await page.reload();
     await expect(collapseButton(page)).toBeVisible();
@@ -220,12 +220,12 @@ test.describe('sidebar collapse', () => {
 
 test.describe('sidebar header', () => {
   // @spec UI-DS-BRAND-015, UI-DS-BRAND-005
-  test('shows the 24 px mono mark in a 32 px tile, "Groundline" at h3 weight and the endorsement line muted', async ({
+  test('shows the 24 px mono mark in a 32 px tile, "Datumline" at h3 weight and the endorsement line muted', async ({
     page,
   }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
     await openShell(page, { role: 'qa_lead' });
-    const name = page.getByText('Groundline', { exact: true }).first();
+    const name = page.getByText('Datumline', { exact: true }).first();
     const endorsement = page.getByText('CARE NETWORK · CALL QUALITY', { exact: true }).first();
     await expect(name).toBeVisible();
     await expect(endorsement).toBeVisible();
@@ -264,7 +264,7 @@ test.describe('sidebar header', () => {
     expect(mark).not.toBeNull();
     expect(mark.mark).toEqual([24, 24]);
     expect(mark.tile).toEqual([32, 32]);
-    if (mark.source) expect(mark.source).toContain('g1-mark-mono.svg');
+    if (mark.source) expect(mark.source).toContain('d1-mark-mono.svg');
   });
 
   // @spec UI-DS-BRAND-016
@@ -274,7 +274,7 @@ test.describe('sidebar header', () => {
     await collapseButton(page).click();
     await expect(expandButton(page)).toBeVisible();
     // Neither the product name nor the endorsement line is shown (visually hidden text is allowed).
-    for (const text of ['Groundline', 'CARE NETWORK · CALL QUALITY']) {
+    for (const text of ['Datumline', 'CARE NETWORK · CALL QUALITY']) {
       const shown = await page.getByText(text, { exact: true }).evaluateAll((els) =>
         els.filter((el) => {
           const box = el.getBoundingClientRect();
@@ -309,7 +309,7 @@ test.describe('drawer below 1024 px', () => {
     await drawerButton(page).click();
     const drawer = page.getByRole('dialog');
     await expect(drawer).toBeVisible();
-    const name = drawer.getByText('Groundline', { exact: true });
+    const name = drawer.getByText('Datumline', { exact: true });
     const endorsement = drawer.getByText('CARE NETWORK · CALL QUALITY', { exact: true });
     await expect(name).toBeVisible();
     await expect(endorsement).toBeVisible();
@@ -323,7 +323,7 @@ test.describe('drawer below 1024 px', () => {
         return Math.round(box.width) === 32 && Math.round(box.height) === 32 && el.querySelector('svg, img');
       });
       return {
-        nameBox: find('Groundline'),
+        nameBox: find('Datumline'),
         lineBox: find('CARE NETWORK · CALL QUALITY'),
         tileBox: tile ? tile.getBoundingClientRect().toJSON() : null,
       };

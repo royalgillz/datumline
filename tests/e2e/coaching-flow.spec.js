@@ -38,7 +38,7 @@
 // imports below are relative to that final place.
 //
 // Environment: playwright.config.js seeds a disposable store and starts the
-// Groundline server (clock frozen at the seed anchor) and Vite on 5174. The
+// Datumline server (clock frozen at the seed anchor) and Vite on 5174. The
 // scenario creates and consumes its own record through
 // tests/e2e/helpers/review-fixtures.js and tests/e2e/helpers/coaching-
 // fixtures.js; no seeded coaching record is touched.
@@ -117,7 +117,7 @@ async function goToHash(page, hash) {
 }
 
 async function readOf(session, id) {
-  const res = await session.page.request.get(`${BASE_URL}/api/evaluations/${id}`, { headers: { 'X-Groundline-Expected-User': session.user.id } });
+  const res = await session.page.request.get(`${BASE_URL}/api/evaluations/${id}`, { headers: { 'X-Datumline-Expected-User': session.user.id } });
   expect(res.status(), await res.text()).toBe(200);
   return (await res.json()).data;
 }
@@ -125,7 +125,7 @@ async function readOf(session, id) {
 /** The verb of the session user's My Work item for evaluation `id`, or null when there is none. */
 async function myWorkVerbOf(session, id) {
   const res = await session.page.request.post(`${BASE_URL}/api/work-items/queries/myWork`, {
-    headers: { Origin: BASE_URL, 'Content-Type': 'application/json', 'X-Groundline-Expected-User': session.user.id },
+    headers: { Origin: BASE_URL, 'Content-Type': 'application/json', 'X-Datumline-Expected-User': session.user.id },
     data: {},
   });
   expect(res.status(), await res.text()).toBe(200);

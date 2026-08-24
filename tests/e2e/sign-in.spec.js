@@ -1,12 +1,12 @@
-// The slice-2 sign-in run in Chromium against the seeded Groundline store
+// The slice-2 sign-in run in Chromium against the seeded Datumline store
 // (UI-NAV Sign-in Screen; IAM sign-in screen; MDATA organization display).
 //
 // Environment (forLater F11): Playwright's webServer seeds a disposable store
 // (`node scripts/seed/generate.mjs --out .e2e-store/data.json --force`,
 // outside test-results/, which Playwright empties when a run starts), then
-// starts `npm run dev:app` (the Groundline server on
-// 127.0.0.1:3101 and Vite on 5174) with GL_DATA_PATH pointing at that store,
-// GL_DEMO_MODE=1 and GL_ENVIRONMENT_NAME 'Local pilot · synthetic data only'.
+// starts `npm run dev:app` (the Datumline server on
+// 127.0.0.1:3101 and Vite on 5174) with DL_DATA_PATH pointing at that store,
+// DL_DEMO_MODE=1 and DL_ENVIRONMENT_NAME 'Local pilot · synthetic data only'.
 // The seeded organization settings come from scripts/seed/haven-config.json,
 // whose supportContact is the MDATA default ''.
 //
@@ -175,7 +175,7 @@ test.describe('sign-in against the seeded store', () => {
     await expect(page.getByText('Local pilot · synthetic data only', { exact: true })).toBeVisible();
     await expect(page.getByText(held.endorsementLine, { exact: true }).first()).toBeVisible();
     const title = await page.title();
-    expect(title).toMatch(/^.+ · Groundline$/);
+    expect(title).toMatch(/^.+ · Datumline$/);
     expect(title).not.toContain(held.organizationName);
   });
 });

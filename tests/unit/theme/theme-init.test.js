@@ -22,7 +22,7 @@ function runThemeInit({ gate, stored, storage, prefersDark, matchMedia = true })
     runScripts: 'outside-only',
   });
   const { window } = dom;
-  if (stored != null) window.localStorage.setItem('groundline:theme', stored);
+  if (stored != null) window.localStorage.setItem('datumline:theme', stored);
   if (matchMedia) window.matchMedia = fakeMatchMedia(prefersDark);
   else window.matchMedia = undefined;
   if (storage === 'throws') {
@@ -85,11 +85,11 @@ describe('theme-init.js decision table', () => {
 
 describe('theme-init.js storage handling', () => {
   // @spec UI-DS-THEME-007
-  it('keeps a stored groundline:theme value while the gate is closed', () => {
+  it('keeps a stored datumline:theme value while the gate is closed', () => {
     for (const stored of ['dark', 'light', 'system']) {
       const { theme, window } = runThemeInit({ gate: 'closed', stored, storage: 'available', prefersDark: true });
       expect(theme).toBe('light');
-      expect(window.localStorage.getItem('groundline:theme')).toBe(stored);
+      expect(window.localStorage.getItem('datumline:theme')).toBe(stored);
     }
   });
 

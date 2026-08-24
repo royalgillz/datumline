@@ -3,8 +3,8 @@
 //
 // Every server read of the current time goes through a clock built here.
 // createClock applies the offset and frozen instant it is given; the
-// environment gate (honor GL_CLOCK_OFFSET_MS and GL_CLOCK_FROZEN_ISO only under
-// NODE_ENV=test or GL_ALLOW_CLOCK_OFFSET=1) lives in loadConfig, which reports
+// environment gate (honor DL_CLOCK_OFFSET_MS and DL_CLOCK_FROZEN_ISO only under
+// NODE_ENV=test or DL_ALLOW_CLOCK_OFFSET=1) lives in loadConfig, which reports
 // a zero offset and a null frozen instant otherwise.
 // @spec DATA-SEAM-002, DATA-JOB-014
 

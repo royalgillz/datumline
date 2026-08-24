@@ -25,7 +25,7 @@
 //     - storeDir: the directory holding data.json, the lockfile and the
 //       files IAM keeps beside the store (credentials.json);
 //     - env: the environment IAM and the server configuration read
-//       (GL_PUBLIC_ORIGIN for the link, IAM's session secret);
+//       (DL_PUBLIC_ORIGIN for the link, IAM's session secret);
 //     - fs: an fs/promises-compatible adapter (default node:fs/promises)
 //       that the lockfile, the repository and the credential store use;
 //     - now: the clock the transaction runs on, a server/clock.js clock
@@ -34,7 +34,7 @@
 //       the command prints, in order (the link on success, the reason on a
 //       refusal).
 //   Run as a file (`node scripts/iam-admin.mjs --email <email>`), it reads
-//   the store directory from GL_DATA_PATH and prints `lines`.
+//   the store directory from DL_DATA_PATH and prints `lines`.
 //   hashToken(token) from server/iam/credential-writer.js (sub-slice 10b,
 //   area B2) is the SHA-256 hash stored as `tokens[].tokenHash`.
 //
@@ -42,7 +42,7 @@
 // master-only seed (seed-runner.js masterSeed(): data.json and the
 // credentials.json the seed wrote) in a fresh temporary directory
 // (temp-store.js), edited where a case needs an extra user. IAM-CLI-002 runs
-// it while a real Groundline server (seeded-server.js startSeededAppServer)
+// it while a real Datumline server (seeded-server.js startSeededAppServer)
 // holds the lockfile of its own store directory.
 //
 // Final location: tests/server/iam/iam-admin-cli.test.js (Vitest project
@@ -91,12 +91,12 @@ const EXPIRES_ISO = new Date(Date.parse(CLI_ISO) + 72 * 60 * 60 * 1000).toISOStr
 
 const PUBLIC_ORIGIN = 'http://localhost:5174';
 
-/** `{GL_PUBLIC_ORIGIN}/#/set-password?token=<32 bytes base64url>` (IAM-TOKEN-003, 009). */
+/** `{DL_PUBLIC_ORIGIN}/#/set-password?token=<32 bytes base64url>` (IAM-TOKEN-003, 009). */
 const LINK_RE = /http:\/\/localhost:5174\/#\/set-password\?token=([A-Za-z0-9_-]{43})(?![A-Za-z0-9_-])/;
 
 const USER_ID_RE = /^USR-[0-7][0-9A-HJKMNP-TV-Z]{25}$/;
 
-const CLI_ENV = Object.freeze(iamTestEnv({ GL_PUBLIC_ORIGIN: PUBLIC_ORIGIN }));
+const CLI_ENV = Object.freeze(iamTestEnv({ DL_PUBLIC_ORIGIN: PUBLIC_ORIGIN }));
 
 const ADMIN_EMAIL = SEED_ACCOUNTS.find((a) => a.role === 'administrator').email;
 const QAS_EMAIL = SEED_ACCOUNTS.find((a) => a.role === 'qas').email;
@@ -151,7 +151,7 @@ async function readOrNull(path) {
  */
 async function prepareStore({ edit, credentials = true } = {}) {
   const seed = await masterSeed();
-  const temp = await makeTempStoreDir({ prefix: 'groundline-iam-admin-' });
+  const temp = await makeTempStoreDir({ prefix: 'datumline-iam-admin-' });
   cleanups.push(temp.cleanup);
   const document = structuredClone(seed.document);
   const credentialsDocument = structuredClone(seed.credentials);
@@ -269,7 +269,7 @@ describe('the store lock', () => {
 
   // @spec IAM-CLI-001, IAM-CLI-002
   it(
-    'refuses while the Groundline server holds the lockfile, naming its pid and start, touching nothing but the lock',
+    'refuses while the Datumline server holds the lockfile, naming its pid and start, touching nothing but the lock',
     async () => {
       const server = await startSeededAppServer();
       try {
@@ -289,7 +289,7 @@ describe('the store lock', () => {
         });
 
         expect(result.exitCode).not.toBe(0);
-        const message = `Stop the Groundline server (pid ${holder.pid}, started ${holder.startedAtIso}) first, then run the command again.`;
+        const message = `Stop the Datumline server (pid ${holder.pid}, started ${holder.startedAtIso}) first, then run the command again.`;
         expect(result.lines.some((line) => line.includes(message))).toBe(true);
         expect(result.lines.join('\n')).not.toMatch(LINK_RE);
         // Nothing but the lock was opened, read or written.
@@ -453,7 +453,7 @@ describe('the email of an active Administrator', () => {
 
   // @spec IAM-CLI-004
   it(
-    'runs as `node scripts/iam-admin.mjs --email <email>` on the store GL_DATA_PATH names and prints the link',
+    'runs as `node scripts/iam-admin.mjs --email <email>` on the store DL_DATA_PATH names and prints the link',
     async () => {
       const prepared = await prepareStore();
       const admin = seededUser(prepared.document, ADMIN_EMAIL);
@@ -464,7 +464,7 @@ describe('the email of an active Administrator', () => {
           [join(REPO_ROOT, 'scripts', 'iam-admin.mjs'), '--email', ADMIN_EMAIL],
           {
             cwd: REPO_ROOT,
-            env: seedChildEnv({ GL_DATA_PATH: prepared.dataPath, GL_PUBLIC_ORIGIN: PUBLIC_ORIGIN, GL_HOST: CLI_ENV.GL_HOST }),
+            env: seedChildEnv({ DL_DATA_PATH: prepared.dataPath, DL_PUBLIC_ORIGIN: PUBLIC_ORIGIN, DL_HOST: CLI_ENV.DL_HOST }),
             timeout: CLI_TIMEOUT_MS,
             windowsHide: true,
           },
@@ -660,7 +660,7 @@ describe('a missing credentials file', () => {
 
 describe('the npm script', () => {
   // @spec DATA-BUILD-007
-  it('adds `iam:admin` running scripts/iam-admin.mjs and leaves the Groundline `npm run dev` script unchanged', async () => {
+  it('adds `iam:admin` running scripts/iam-admin.mjs and leaves the Datumline `npm run dev` script unchanged', async () => {
     const pkg = JSON.parse(await readFile(join(REPO_ROOT, 'package.json'), 'utf8'));
     expect(pkg.scripts['iam:admin']).toMatch(/^node (--env-file-if-exists=\.env )?scripts\/iam-admin\.mjs$/);
     // The opt-in smoke run that starts `npm run dev` lives in tests/server/build/dev-smoke.test.js.

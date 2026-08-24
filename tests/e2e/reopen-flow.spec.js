@@ -33,7 +33,7 @@
 // below are relative to that final place.
 //
 // Environment: playwright.config.js seeds a disposable store and starts the
-// Groundline server (clock frozen at the seed anchor) and Vite on 5174. The
+// Datumline server (clock frozen at the seed anchor) and Vite on 5174. The
 // record is created here, never a seeded one, but the writes change the
 // store, so the scenario runs in one worker.
 //
@@ -86,7 +86,7 @@ function bell(page) {
 }
 
 function apiHeaders(user, extra = {}) {
-  return { Origin: BASE_URL, 'Content-Type': 'application/json', 'X-Groundline-Expected-User': user.id, ...extra };
+  return { Origin: BASE_URL, 'Content-Type': 'application/json', 'X-Datumline-Expected-User': user.id, ...extra };
 }
 
 async function readOf(session, id) {

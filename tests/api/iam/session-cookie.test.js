@@ -8,7 +8,7 @@
 // clock.
 //
 // The store holds one active Administrator with a password. Sign-in is
-// POST /api/auth/login from the Groundline Vite origin; the session cookie
+// POST /api/auth/login from the Datumline Vite origin; the session cookie
 // it sets is replayed by hand on later requests.
 //
 // Module contracts this file relies on (identity-access design, Code modules), each read in one place:
@@ -44,7 +44,7 @@ import {
   unsignCookieValue,
 } from '../../helpers/server/iam-session-server.js';
 
-const COOKIE_NAME = 'groundline.sid';
+const COOKIE_NAME = 'datumline.sid';
 const V1103_COOKIE = 'connect.sid';
 const EIGHT_HOURS_S = 8 * 60 * 60;
 
@@ -94,7 +94,7 @@ async function filesUnder(dir) {
 
 describe('cookie attributes at sign-in', () => {
   // @spec IAM-CONFIG-007, IAM-CONFIG-009, IAM-CONFIG-012, IAM-CONFIG-014, IAM-CONFIG-015, DATA-BUILD-004
-  it('sets groundline.sid with HttpOnly, SameSite=Lax, Path=/, no Domain, no Secure and Max-Age=28800, measured from sign-in', async () => {
+  it('sets datumline.sid with HttpOnly, SameSite=Lax, Path=/, no Domain, no Secure and Max-Age=28800, measured from sign-in', async () => {
     const server = await start();
     server.clock.advance(5 * 60 * 1000);
     const { res, cookie } = await signedIn(server);
@@ -120,8 +120,8 @@ describe('cookie attributes at sign-in', () => {
   });
 
   // @spec IAM-CONFIG-012, IAM-CONFIG-014
-  it('uses GL_SESSION_ABSOLUTE_HOURS for both the deadline and Max-Age', async () => {
-    const server = await start({ env: { GL_SESSION_ABSOLUTE_HOURS: '2' } });
+  it('uses DL_SESSION_ABSOLUTE_HOURS for both the deadline and Max-Age', async () => {
+    const server = await start({ env: { DL_SESSION_ABSOLUTE_HOURS: '2' } });
     const { res, cookie } = await signedIn(server);
     expect(cookie.attrs['max-age']).toBe('7200');
     expect(res.body.data.session.absoluteExpiresAtIso).toBe('2026-10-05T16:00:00.000Z');
@@ -164,14 +164,14 @@ describe('absolute deadline', () => {
 describe('secret rotation', () => {
   // @spec IAM-CONFIG-004, IAM-CONFIG-005
   it('verifies a cookie signed with any listed secret and signs new cookies with the first', async () => {
-    const first = await start({ env: { GL_SESSION_SECRET: IAM_TEST_SECRET_B } });
+    const first = await start({ env: { DL_SESSION_SECRET: IAM_TEST_SECRET_B } });
     const old = await signedIn(first);
     expect(unsignCookieValue(old.cookie.value).signature).toBe(signatureFor(old.sid, IAM_TEST_SECRET_B));
     await first.close({ keepDir: true });
 
     const second = await start({
       dir: first.temp,
-      env: { GL_SESSION_SECRET: `${IAM_TEST_SECRET},${IAM_TEST_SECRET_B}` },
+      env: { DL_SESSION_SECRET: `${IAM_TEST_SECRET},${IAM_TEST_SECRET_B}` },
       clock: createManualClock('2026-10-05T14:10:00.000Z'),
     });
     const me = await getWithCookie(second.url, '/api/auth/me', { cookie: cookieHeader(old.cookie) });
@@ -188,11 +188,11 @@ describe('secret rotation', () => {
 
   // @spec IAM-CONFIG-005
   it('rejects a cookie signed with a secret that is no longer listed', async () => {
-    const first = await start({ env: { GL_SESSION_SECRET: IAM_TEST_SECRET_B } });
+    const first = await start({ env: { DL_SESSION_SECRET: IAM_TEST_SECRET_B } });
     const old = await signedIn(first);
     await first.close({ keepDir: true });
 
-    const second = await start({ dir: first.temp, env: { GL_SESSION_SECRET: IAM_TEST_SECRET } });
+    const second = await start({ dir: first.temp, env: { DL_SESSION_SECRET: IAM_TEST_SECRET } });
     const me = await getWithCookie(second.url, '/api/auth/me', { cookie: cookieHeader(old.cookie) });
     expectErrorEnvelope(me, { status: 401, code: 'UNAUTHENTICATED', details: { reason: 'missing' } });
   });
@@ -216,7 +216,7 @@ describe('session store across restarts', () => {
   // @spec IAM-STORE-002, IAM-STORE-004
   it('keeps session material out of data.json and every backup', async () => {
     const server = await start();
-    const { sid } = await signedIn(server, { userAgent: 'GroundlineTest/UA-marker-7731' });
+    const { sid } = await signedIn(server, { userAgent: 'DatumlineTest/UA-marker-7731' });
     const run = await server.runner.run('store.backup', { kind: 'manual' });
     expect(run).toBeTruthy();
 
@@ -276,15 +276,15 @@ describe('session file write failure', () => {
 describe('the issued session cookie over HTTPS settings', () => {
   // @spec IAM-CONFIG-008, IAM-CONFIG-010
   it.each([
-    ['GL_HTTPS=1', { GL_HTTPS: '1' }],
+    ['DL_HTTPS=1', { DL_HTTPS: '1' }],
     ['NODE_ENV=production', { NODE_ENV: 'production' }],
-  ])('issues __Host-groundline.sid with the Secure attribute under %s, and no groundline.sid cookie', async (label, env) => {
+  ])('issues __Host-datumline.sid with the Secure attribute under %s, and no datumline.sid cookie', async (label, env) => {
     const server = await start({ env });
     const res = await signIn(server.url);
     expect(res.status).toBe(200);
 
     const cookies = parseSetCookies(res.headers);
-    const hostCookies = cookies.filter((c) => c.name === '__Host-groundline.sid');
+    const hostCookies = cookies.filter((c) => c.name === '__Host-datumline.sid');
     expect(hostCookies).toHaveLength(1);
     expect(hostCookies[0].value).not.toBe('');
     expect(hostCookies[0].attrs.secure).toBe(true);
@@ -294,19 +294,19 @@ describe('the issued session cookie over HTTPS settings', () => {
   });
 
   // @spec IAM-CONFIG-008, IAM-CONFIG-010
-  it('issues groundline.sid without the Secure attribute on http localhost (control)', async () => {
+  it('issues datumline.sid without the Secure attribute on http localhost (control)', async () => {
     const server = await start();
     const res = await signIn(server.url);
     const cookie = sessionCookieOf(res);
     expect(cookie).not.toBeNull();
     expect(cookie.attrs).not.toHaveProperty('secure');
-    expect(parseSetCookies(res.headers).filter((c) => c.name === '__Host-groundline.sid')).toEqual([]);
+    expect(parseSetCookies(res.headers).filter((c) => c.name === '__Host-datumline.sid')).toEqual([]);
   });
 });
 
 describe('allowed origins default', () => {
   // @spec IAM-CONFIG-016
-  it('accepts sign-in from the Groundline origins and rejects the V1.103 origins while GL_ALLOWED_ORIGINS is unset', async () => {
+  it('accepts sign-in from the Datumline origins and rejects the V1.103 origins while DL_ALLOWED_ORIGINS is unset', async () => {
     const server = await start();
     for (const origin of ['http://localhost:5173', 'http://127.0.0.1:5173', 'http://localhost:3001', 'http://127.0.0.1:3001']) {
       const res = await signIn(server.url, { origin });

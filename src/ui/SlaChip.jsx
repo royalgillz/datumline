@@ -42,7 +42,7 @@ const reportedBrokenAttempts = new Set();
 function reportBrokenAllowance(attemptId) {
   if (reportedBrokenAttempts.has(attemptId)) return;
   reportedBrokenAttempts.add(attemptId);
-  console.error(`Groundline: SLA attempt ${attemptId} has no usable allowance; the allowance meter is not drawn.`);
+  console.error(`Datumline: SLA attempt ${attemptId} has no usable allowance; the allowance meter is not drawn.`);
 }
 
 /** The visible text, the style, whether the text states a duration, and the follow-up clause of overdue_follow_up. */

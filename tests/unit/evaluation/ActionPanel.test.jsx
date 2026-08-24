@@ -30,7 +30,7 @@
 // and holds the h2 "Review decision"; action cards are UI-DS RadioGroup
 // items named by their ACTION_LABELS label with the one-line description as
 // accessible description; the primary button is named by the chosen
-// action's label; an unknown key reads "An action this version of Groundline
+// action's label; an unknown key reads "An action this version of Datumline
 // does not support: {key}. Reload to update."
 // Contract choices where no design fixes the detail: the Close, not
 // escalated comment is a Textarea labelled "Comment"; Cancel is a button
@@ -345,7 +345,7 @@ describe('action cards', () => {
       const record = reviewRecord({ allowedActions: [...reviewEntries('high', ['closeNotEscalated', 'assignToOperations']), entry(UNKNOWN_KEY)] });
       await open(record);
       const panel = panelOrFail();
-      expect(squash(panel.textContent)).toContain(squash(`An action this version of Groundline does not support: ${UNKNOWN_KEY}. Reload to update.`));
+      expect(squash(panel.textContent)).toContain(squash(`An action this version of Datumline does not support: ${UNKNOWN_KEY}. Reload to update.`));
       expect(within(panel).getAllByRole('radio')).toHaveLength(2);
       expect(within(panel).queryByRole('radio', { name: new RegExp(UNKNOWN_KEY) })).toBeNull();
       for (const button of enabledButtons(mainRegion())) expect(button.textContent ?? '', 'no enabled control for the unknown key').not.toContain(UNKNOWN_KEY);

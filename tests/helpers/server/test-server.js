@@ -1,4 +1,4 @@
-// In-process Groundline server for API tests, and a repository without HTTP
+// In-process Datumline server for API tests, and a repository without HTTP
 // for tests under tests/server/repo. The server runs on 127.0.0.1 on an
 // ephemeral port with a store inside a fresh temporary directory, the manual
 // clock, seeded ULID randomness, shortened timings and scheduling off.
@@ -27,7 +27,7 @@ import { START_ISO, TEST_TIMINGS } from './timings.js';
 export const dataComponent = Object.freeze({ key: 'data', register: registerDataComponent });
 
 /**
- * The Origin the test clients send. It is the Groundline Vite origin, which
+ * The Origin the test clients send. It is the Datumline Vite origin, which
  * is in the default allowlist, and startTestServer also lists it explicitly.
  */
 export const TEST_ORIGIN = 'http://localhost:5174';
@@ -67,11 +67,11 @@ async function prepareStore({ dataPath, store, fixture }) {
 function buildTestConfig({ dataPath, dir, overrides }) {
   const base = loadConfig({
     NODE_ENV: 'test',
-    GL_DATA_PATH: dataPath,
-    GL_HOST: '127.0.0.1',
-    GL_PORT: '0',
-    GL_JOBS: 'off',
-    GL_ALLOWED_ORIGINS: TEST_ORIGIN,
+    DL_DATA_PATH: dataPath,
+    DL_HOST: '127.0.0.1',
+    DL_PORT: '0',
+    DL_JOBS: 'off',
+    DL_ALLOWED_ORIGINS: TEST_ORIGIN,
   });
   return Object.freeze({
     ...base,

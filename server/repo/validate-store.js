@@ -86,7 +86,7 @@ export function olderSchemaMessage(version, baselineVersion = BASELINE_SCHEMA_VE
 
 /** DATA-START-006. */
 export const NEWER_SCHEMA_MESSAGE =
-  'Data was written by a newer Groundline. Start the Groundline version that wrote this store, or restore an older backup.';
+  'Data was written by a newer Datumline. Start the Datumline version that wrote this store, or restore an older backup.';
 
 /**
  * The unavailable-mode reason for blocking findings, listing the first 20.

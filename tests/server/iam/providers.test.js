@@ -4,7 +4,7 @@
 // Expected behavior: docs/intent/identity-access/identity-access-design.md,
 // Sign-in, Identity-provider abstraction (the IdentityProvider interface, the
 // ExternalIdentity shape, `local` enabled only on loopback or with
-// GL_AUTH_ALLOW_LOCAL=1, roles and programs only from the user record).
+// DL_AUTH_ALLOW_LOCAL=1, roles and programs only from the user record).
 //
 // Module contract (identity-access design, Code modules,
 // `server/iam/providers.js`: "the IdentityProvider registry and the local
@@ -57,7 +57,7 @@ const QAS_USER = Object.freeze({
 });
 
 function config(env = {}) {
-  return loadIamConfig({ NODE_ENV: 'test', GL_SESSION_SECRET: SECRET, ...env });
+  return loadIamConfig({ NODE_ENV: 'test', DL_SESSION_SECRET: SECRET, ...env });
 }
 
 function providersFor(env) {
@@ -71,7 +71,7 @@ function providersFor(env) {
 describe('server/iam/providers.js', () => {
   // @spec IAM-IDP-001
   it('offers the local adapter behind the IdentityProvider interface, with id local and kind password', () => {
-    const providers = providersFor({ GL_HOST: '127.0.0.1' });
+    const providers = providersFor({ DL_HOST: '127.0.0.1' });
     const local = providers.get('local');
 
     expect(local).not.toBeNull();
@@ -88,7 +88,7 @@ describe('server/iam/providers.js', () => {
 
   // @spec IAM-IDP-002, IAM-IDP-003
   it('authenticates a correct password to an ExternalIdentity with exactly the designed keys and no role or program', async () => {
-    const local = providersFor({ GL_HOST: '127.0.0.1' }).get('local');
+    const local = providersFor({ DL_HOST: '127.0.0.1' }).get('local');
 
     const identity = await local.authenticate({ body: { email: 'qas@test.local', password: PASSWORD } });
 
@@ -105,7 +105,7 @@ describe('server/iam/providers.js', () => {
 
   // @spec IAM-IDP-001
   it('rejects a wrong password with INVALID_CREDENTIALS', async () => {
-    const local = providersFor({ GL_HOST: '127.0.0.1' }).get('local');
+    const local = providersFor({ DL_HOST: '127.0.0.1' }).get('local');
 
     await expect(local.authenticate({ body: { email: 'qas@test.local', password: 'Wrong-Pebble-Orchard-93' } })).rejects.toMatchObject({
       code: 'INVALID_CREDENTIALS',
@@ -118,15 +118,15 @@ describe('server/iam/providers.js', () => {
     ['localhost', {}],
     ['::1', {}],
   ])('enables the local provider when bound to loopback (%s)', (host, extra) => {
-    const providers = providersFor({ GL_HOST: host, ...extra });
+    const providers = providersFor({ DL_HOST: host, ...extra });
 
     expect(providers.localEnabled).toBe(true);
     expect(providers.get('local')?.id).toBe('local');
   });
 
   // @spec IAM-LOGIN-023
-  it('disables the local provider when bound to 0.0.0.0 without GL_AUTH_ALLOW_LOCAL', () => {
-    const providers = providersFor({ GL_HOST: '0.0.0.0' });
+  it('disables the local provider when bound to 0.0.0.0 without DL_AUTH_ALLOW_LOCAL', () => {
+    const providers = providersFor({ DL_HOST: '0.0.0.0' });
 
     expect(providers.localEnabled).toBe(false);
     expect(providers.get('local')).toBeNull();
@@ -134,16 +134,16 @@ describe('server/iam/providers.js', () => {
   });
 
   // @spec IAM-LOGIN-023
-  it('keeps the local provider off on 0.0.0.0 when GL_AUTH_ALLOW_LOCAL is 0', () => {
-    const providers = providersFor({ GL_HOST: '0.0.0.0', GL_AUTH_ALLOW_LOCAL: '0' });
+  it('keeps the local provider off on 0.0.0.0 when DL_AUTH_ALLOW_LOCAL is 0', () => {
+    const providers = providersFor({ DL_HOST: '0.0.0.0', DL_AUTH_ALLOW_LOCAL: '0' });
 
     expect(providers.localEnabled).toBe(false);
     expect(providers.get('local')).toBeNull();
   });
 
   // @spec IAM-LOGIN-023
-  it('enables the local provider on 0.0.0.0 when GL_AUTH_ALLOW_LOCAL=1', () => {
-    const providers = providersFor({ GL_HOST: '0.0.0.0', GL_AUTH_ALLOW_LOCAL: '1' });
+  it('enables the local provider on 0.0.0.0 when DL_AUTH_ALLOW_LOCAL=1', () => {
+    const providers = providersFor({ DL_HOST: '0.0.0.0', DL_AUTH_ALLOW_LOCAL: '1' });
 
     expect(providers.localEnabled).toBe(true);
     expect(providers.get('local')?.kind).toBe('password');
@@ -151,7 +151,7 @@ describe('server/iam/providers.js', () => {
 
   // @spec IAM-IDP-004
   it('has no redirect provider in the pilot, so an OIDC provider name resolves to nothing', () => {
-    const providers = providersFor({ GL_HOST: '127.0.0.1' });
+    const providers = providersFor({ DL_HOST: '127.0.0.1' });
 
     expect(providers.get('entra')).toBeNull();
     expect(providers.get('oidc-example')).toBeNull();

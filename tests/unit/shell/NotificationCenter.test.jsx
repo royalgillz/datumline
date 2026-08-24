@@ -413,7 +413,7 @@ describe('rows in the center', () => {
     serve([item]);
     const { fake } = await openCenter();
     const path = `/api/notifications/${item.id}/actions/markRead`;
-    fake.on('POST', path, replyError(500, 'INTERNAL_ERROR', 'Groundline hit an unexpected error. Try again.', { requestId: 'req-mark-0500' }));
+    fake.on('POST', path, replyError(500, 'INTERNAL_ERROR', 'Datumline hit an unexpected error. Try again.', { requestId: 'req-mark-0500' }));
 
     const row = await waitFor(() => rowFor(main(), 'EV-1041'), FIND);
     expect(hasUnreadDot(row)).toBe(true);

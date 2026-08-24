@@ -1016,9 +1016,9 @@ export function createStubIam({
     const isMe = req.method === 'GET' && pathname === '/api/auth/me';
     if (!isMe) {
       const isEvents = req.method === 'GET' && pathname === '/api/events';
-      const expected = isEvents ? req.query?.expectedUserId : req.get('X-Groundline-Expected-User');
+      const expected = isEvents ? req.query?.expectedUserId : req.get('X-Datumline-Expected-User');
       if (!expected) {
-        const field = isEvents ? 'expectedUserId' : 'header.X-Groundline-Expected-User';
+        const field = isEvents ? 'expectedUserId' : 'header.X-Datumline-Expected-User';
         return next(fixtureError('VALIDATION_FAILED', 'Reload the page to continue.', { status: 422, fields: { [field]: 'Reload the page to continue.' } }));
       }
       if (expected !== user.id) {

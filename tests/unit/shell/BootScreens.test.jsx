@@ -59,7 +59,7 @@ const BRANDING = Object.freeze({
   supportContact: 'help@example.test',
 });
 
-const LOAD_FAILURE_MESSAGE = 'Groundline hit an unexpected error. Try again.';
+const LOAD_FAILURE_MESSAGE = 'Datumline hit an unexpected error. Try again.';
 const LOAD_FAILURE_REQUEST_ID = 'req-boot-0042';
 const UNAVAILABLE_REASON = 'No data store was found. Stop the server, then run `npm run seed` to create the pilot store.';
 
@@ -83,14 +83,14 @@ afterEach(() => {
 
 describe('CheckingSession', () => {
   // @spec UI-NAV-BOOT-002
-  it('shows only the opening screen, "Opening Groundline" with the 48 px colour mark, while GET /api/auth/me is unanswered', async () => {
+  it('shows only the opening screen, "Opening Datumline" with the 48 px colour mark, while GET /api/auth/me is unanswered', async () => {
     const pending = deferred();
     const fake = createFakeApi()
       .on('GET', '/api/auth/me', pending)
       .on('GET', '/api/public/branding', reply(200, brandingBody(BRANDING)));
     const { container } = await renderApp({ fake });
 
-    const status = await screen.findByText('Opening Groundline', {}, FIND);
+    const status = await screen.findByText('Opening Datumline', {}, FIND);
     expect(status).toBeInTheDocument();
     const mark = container.querySelector('[data-brand-tone="color"]');
     expect(mark, 'the colour mark').not.toBeNull();
@@ -193,7 +193,7 @@ describe('LoadFailed', () => {
     const fake = signedInFake({ bootstrap: bootstrapFails() });
     const { container } = await renderApp({ fake, hash: '#/work' });
 
-    await screen.findByText('Groundline could not load your workspace', {}, FIND);
+    await screen.findByText('Datumline could not load your workspace', {}, FIND);
     expect(screen.getByText(LOAD_FAILURE_MESSAGE, { exact: false })).toBeInTheDocument();
     const text = bodyText();
     expect(text).toMatch(/\b500\b/);
@@ -221,7 +221,7 @@ describe('LoadFailed', () => {
     const fake = signedInFake({ bootstrap: bootstrapFails() });
     await renderApp({ fake, hash: '#/work' });
     const user = userEvent.setup();
-    await screen.findByText('Groundline could not load your workspace', {}, FIND);
+    await screen.findByText('Datumline could not load your workspace', {}, FIND);
     await user.click(screen.getByRole('button', { name: /copy/i }));
     await expect(navigator.clipboard.readText()).resolves.toBe(LOAD_FAILURE_REQUEST_ID);
   });
@@ -231,11 +231,11 @@ describe('LoadFailed', () => {
     const fake = signedInFake({ bootstrap: bootstrapFails() });
     await renderApp({ fake, hash: '#/work' });
     const user = userEvent.setup();
-    await screen.findByText('Groundline could not load your workspace', {}, FIND);
+    await screen.findByText('Datumline could not load your workspace', {}, FIND);
     await user.click(screen.getByRole('button', { name: 'Sign out' }));
     await screen.findByLabelText('Work email', { selector: 'input' }, FIND);
     expect(fake.requestsTo('POST', '/api/auth/logout')).toHaveLength(1);
-    expect(screen.queryByText('Groundline could not load your workspace')).toBeNull();
+    expect(screen.queryByText('Datumline could not load your workspace')).toBeNull();
   });
 
   // @spec UI-NAV-BOOT-045
@@ -245,7 +245,7 @@ describe('LoadFailed', () => {
       branding: reply(200, brandingBody({ ...BRANDING, supportContact: '' })),
     });
     await renderApp({ fake, hash: '#/work' });
-    await screen.findByText('Groundline could not load your workspace', {}, FIND);
+    await screen.findByText('Datumline could not load your workspace', {}, FIND);
     expect(bodyText()).not.toMatch(/Support:/);
   });
 });
@@ -272,9 +272,9 @@ describe('StoreUnavailable', () => {
   }
 
   // @spec UI-NAV-BOOT-026, DATA-LOAD-023, UI-NAV-BOOT-045
-  it('shows "Groundline\'s data store is unavailable", the reason, the status, the request ID, "Retrying automatically" with the next check time, Retry and the support line', async () => {
+  it('shows "Datumline\'s data store is unavailable", the reason, the status, the request ID, "Retrying automatically" with the next check time, Retry and the support line', async () => {
     const { container, onRetry, nextHealthCheckAtIso } = await renderUnavailable();
-    expect(screen.getByText("Groundline's data store is unavailable", { exact: false })).toBeInTheDocument();
+    expect(screen.getByText("Datumline's data store is unavailable", { exact: false })).toBeInTheDocument();
     const text = bodyText();
     expect(text).toContain(UNAVAILABLE_REASON);
     expect(text).toMatch(/\b503\b/);
@@ -297,7 +297,7 @@ describe('StoreUnavailable', () => {
       .on('GET', '/api/health', hang());
     const before = Date.now();
     const { container } = await renderApp({ fake });
-    await screen.findByText("Groundline's data store is unavailable", { exact: false }, FIND);
+    await screen.findByText("Datumline's data store is unavailable", { exact: false }, FIND);
     const after = Date.now();
 
     const text = bodyText();
@@ -313,7 +313,7 @@ describe('StoreUnavailable', () => {
   // @spec UI-NAV-BOOT-045
   it('shows no support line on the StoreUnavailable screen when the held branding has an empty support contact', async () => {
     await renderUnavailable({ branding: { ...BRANDING, supportContact: '' } });
-    expect(screen.getByText("Groundline's data store is unavailable", { exact: false })).toBeInTheDocument();
+    expect(screen.getByText("Datumline's data store is unavailable", { exact: false })).toBeInTheDocument();
     expect(bodyText()).not.toMatch(/Support:/);
   });
 });

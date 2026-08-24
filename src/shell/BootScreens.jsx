@@ -29,7 +29,7 @@ function CentredPage({ children }) {
 
 /**
  * The opening screen shown while the session is checked: the colour mark at
- * 48 px and "Opening Groundline" on a --surface card centred on the --bg page.
+ * 48 px and "Opening Datumline" on a --surface card centred on the --bg page.
  * The mark's --accent ground line passes 3:1 on --surface, not on the light
  * --bg, so the colour mark is never drawn directly on the page.
  * @spec UI-NAV-BOOT-002, UI-DS-BRAND-025
@@ -40,7 +40,7 @@ export function OpeningScreen() {
       <Card className="flex min-w-64 flex-col items-center gap-4 px-8 py-8">
         <BrandMark size={48} />
         <p role="status" className="text-h3 text-text">
-          Opening Groundline
+          Opening Datumline
         </p>
       </Card>
     </CentredPage>
@@ -48,7 +48,7 @@ export function OpeningScreen() {
 }
 
 /**
- * The Groundline identity of a full-page screen: the colour mark, the product
+ * The Datumline identity of a full-page screen: the colour mark, the product
  * name and, while the tab holds branding, the endorsement line. Placed on a
  * --surface card by its caller (UI-DS-BRAND-025). Never an organization name
  * the tab does not hold (MDATA-READ-026).
@@ -190,7 +190,7 @@ function ErrorPage({ branding, title, children, details, actions }) {
 }
 
 /**
- * LoadFailed: "Groundline could not load your workspace", the server's
+ * LoadFailed: "Datumline could not load your workspace", the server's
  * message, the HTTP status, the copyable request ID, the attempt time,
  * Retry, Sign out and the support line. `failure` is the boot snapshot's
  * failure (`atIso` the attempt time).
@@ -200,7 +200,7 @@ export function LoadFailedScreen({ failure, branding, onRetry, onSignOut }) {
   return (
     <ErrorPage
       branding={branding}
-      title="Groundline could not load your workspace"
+      title="Datumline could not load your workspace"
       details={
         <>
           <Detail term="HTTP status">{failure?.status ? failure.status : 'No response'}</Detail>
@@ -227,7 +227,7 @@ export function LoadFailedScreen({ failure, branding, onRetry, onSignOut }) {
 }
 
 /**
- * StoreUnavailable: "Groundline's data store is unavailable", the server's
+ * StoreUnavailable: "Datumline's data store is unavailable", the server's
  * reason, the HTTP status, the request ID, "Retrying automatically" with the
  * next health check time, Retry (runs the health check at once) and the
  * support line.
@@ -238,7 +238,7 @@ export function StoreUnavailableScreen({ failure, nextHealthCheckAtIso, branding
   return (
     <ErrorPage
       branding={branding}
-      title="Groundline's data store is unavailable"
+      title="Datumline's data store is unavailable"
       details={
         <>
           <Detail term="HTTP status">{failure?.status ? failure.status : 'No response'}</Detail>

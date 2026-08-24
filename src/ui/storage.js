@@ -1,13 +1,13 @@
-// Browser storage access for the Groundline client. Every read and write is
+// Browser storage access for the Datumline client. Every read and write is
 // wrapped in try/catch, so unavailable storage (private mode, blocked site
 // data, a throwing accessor) never stops a page from rendering, and only
-// keys prefixed "groundline:" are read, written or removed, so no other
+// keys prefixed "datumline:" are read, written or removed, so no other
 // application's data (such as the V1.103 cache) is ever touched.
 // @spec UI-NAV-STORE-001, UI-NAV-STORE-002
 
-export const STORAGE_PREFIX = 'groundline:';
+export const STORAGE_PREFIX = 'datumline:';
 
-function isGroundlineKey(key) {
+function isDatumlineKey(key) {
   return typeof key === 'string' && key.startsWith(STORAGE_PREFIX) && key.length > STORAGE_PREFIX.length;
 }
 
@@ -23,7 +23,7 @@ function localStore() {
 // The stored string, or null when nothing is stored, the key lacks the
 // prefix, or storage is unavailable.
 export function readStored(key) {
-  if (!isGroundlineKey(key)) return null;
+  if (!isDatumlineKey(key)) return null;
   try {
     const store = localStore();
     if (!store) return null;
@@ -37,7 +37,7 @@ export function readStored(key) {
 // True when the value was stored; false when the key lacks the prefix or
 // storage is unavailable. Never throws.
 export function writeStored(key, value) {
-  if (!isGroundlineKey(key)) return false;
+  if (!isDatumlineKey(key)) return false;
   try {
     const store = localStore();
     if (!store) return false;
@@ -51,7 +51,7 @@ export function writeStored(key, value) {
 // True when the key was removed; false when the key lacks the prefix or
 // storage is unavailable. Never throws.
 export function removeStored(key) {
-  if (!isGroundlineKey(key)) return false;
+  if (!isDatumlineKey(key)) return false;
   try {
     const store = localStore();
     if (!store) return false;

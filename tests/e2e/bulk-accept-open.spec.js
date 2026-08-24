@@ -14,7 +14,7 @@
 // final place.
 //
 // Environment: playwright.config.js seeds a disposable store and starts the
-// Groundline server (clock frozen at the seed anchor) and Vite on 5174. An
+// Datumline server (clock frozen at the seed anchor) and Vite on 5174. An
 // overdue stage cannot be created at the frozen clock, so the scenario uses a
 // seeded overdue coaching_delivered record (open-coached-a or b, decision
 // G146), picked at run time from the reader's list by its live state and the
@@ -77,7 +77,7 @@ const FAR = Object.freeze({ dueSoonAtIso: '2027-09-01T14:00:00.000Z', deadlineIs
 test.describe.configure({ mode: 'serial' });
 
 function apiHeaders(user) {
-  return { 'X-Groundline-Expected-User': user.id };
+  return { 'X-Datumline-Expected-User': user.id };
 }
 
 async function readOf(session, id) {

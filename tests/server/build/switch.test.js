@@ -4,10 +4,10 @@
 //
 //   - none of the V1.103 files and folders the switch deletes exists
 //     (DATA-BUILD-005, DATA-BUILD-016);
-//   - `npm run dev` starts the Groundline app, no V1.103 script is left, and
+//   - `npm run dev` starts the Datumline app, no V1.103 script is left, and
 //     START-HERE.txt tells a fresh reader how to create the secret and the
 //     store, start the app and sign in (DATA-BUILD-017);
-//   - the Groundline ports stay 3101 and 5174 (DATA-BUILD-018);
+//   - the Datumline ports stay 3101 and 5174 (DATA-BUILD-018);
 //   - the archive under server/archive/ stays, byte for byte the V1.103
 //     store and test accounts it copied (DATA-BUILD-019).
 //
@@ -44,7 +44,7 @@ const ARCHIVE_SHA256 = Object.freeze({
   'server/archive/test-users-v1.103.json': '3b073480870155d00fcd62f0104a6ccd7b03059123de9a5e5e164a89b280bac7',
 });
 
-const GROUNDLINE_DEV = 'concurrently -k -n server,client "node --env-file-if-exists=.env server/main.js" "vite --config vite.web.config.js"';
+const DATUMLINE_DEV = 'concurrently -k -n server,client "node --env-file-if-exists=.env server/main.js" "vite --config vite.web.config.js"';
 const V1103_SCRIPTS = ['client', 'server', 'build', 'setup', 'dev:app'];
 
 const read = (rel) => readFileSync(join(REPO_ROOT, rel), 'utf8');
@@ -65,11 +65,11 @@ describe('the V1.103 app is gone', () => {
   });
 });
 
-describe('npm run dev starts the Groundline app', () => {
+describe('npm run dev starts the Datumline app', () => {
   // @spec DATA-BUILD-017, DATA-BUILD-003
-  it('runs the Groundline server with .env loaded and the Groundline Vite config, and keeps no V1.103 script', () => {
+  it('runs the Datumline server with .env loaded and the Datumline Vite config, and keeps no V1.103 script', () => {
     const { scripts } = pkg();
-    expect(scripts.dev).toBe(GROUNDLINE_DEV);
+    expect(scripts.dev).toBe(DATUMLINE_DEV);
     for (const name of V1103_SCRIPTS) expect(scripts[name], `scripts.${name}`).toBeUndefined();
     expect(Object.values(scripts).filter((command) => /index\.cjs|hash-users|vite\.config\.js|(^|\s)vite(\s*$|\s+build\s*$)/.test(command))).toEqual([]);
   });
@@ -85,13 +85,13 @@ describe('npm run dev starts the Groundline app', () => {
   });
 });
 
-describe('the Groundline ports stay', () => {
+describe('the Datumline ports stay', () => {
   // @spec DATA-BUILD-018
   it('serves the API on 127.0.0.1:3101 and the client on 5174, proxying /api to 3101, and tests against both', async () => {
-    const config = loadConfig({ GL_DATA_PATH: join(REPO_ROOT, '.e2e-store', 'sw', 'data.json') });
+    const config = loadConfig({ DL_DATA_PATH: join(REPO_ROOT, '.e2e-store', 'sw', 'data.json') });
     expect(config.host).toBe('127.0.0.1');
     expect(config.port).toBe(3101);
-    // The resolved Vite config with no port in the environment (GL_WEB_PORT and GL_PORT only move a scratch run, DATA-BUILD-028).
+    // The resolved Vite config with no port in the environment (DL_WEB_PORT and DL_PORT only move a scratch run, DATA-BUILD-028).
     const vite = (await import('../../../vite.web.config.js')).default;
     expect(vite.server.port).toBe(5174);
     expect(vite.server.strictPort).toBe(true);

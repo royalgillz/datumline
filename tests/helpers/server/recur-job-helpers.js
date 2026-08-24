@@ -1,4 +1,4 @@
-// In-process Groundline server with the real RECUR component (sub-slice 2f),
+// In-process Datumline server with the real RECUR component (sub-slice 2f),
 // for the `recurrence.reconcile` job tests (area A6):
 // tests/server/recur/job-registration.test.js and
 // tests/api/recurrence/reconcile-job*.test.js.

@@ -28,7 +28,7 @@
 // region").
 //
 // Environment: playwright.config.js seeds a disposable store and starts the
-// Groundline server and Vite on 5174 with the clock frozen at the seed
+// Datumline server and Vite on 5174 with the clock frozen at the seed
 // anchor. The reassigned record is a fresh one (decision G175): the QAS
 // creates and submits it through review-fixtures.js and the Administrator
 // reassigns its review stage through reassign-fixtures.js, so no seeded
@@ -57,7 +57,7 @@ const PHASES = Object.freeze(['sla_opened', 'sla_reassigned', 'sla_breached', 's
 test.describe.configure({ mode: 'serial' });
 
 function apiHeaders(user) {
-  return { 'X-Groundline-Expected-User': user.id };
+  return { 'X-Datumline-Expected-User': user.id };
 }
 
 async function readOf(session, id) {

@@ -30,11 +30,11 @@ export const MODULE_FILES = Object.freeze({
  * Computes every golden value from the given modules. Self-contained: it is
  * also sent as source text to the child processes and to the browser page, so
  * it references nothing outside its own body. Without an argument it reads
- * the modules a page stored on `globalThis.__groundlineDomain` (the
+ * the modules a page stored on `globalThis.__datumlineDomain` (the
  * Playwright test imports them through the Vite dev server first). Each value
  * is { ok: true, value } or { ok: false, error }.
  */
-export async function computeGoldens(m = globalThis.__groundlineDomain) {
+export async function computeGoldens(m = globalThis.__datumlineDomain) {
   const safe = (fn) => {
     try {
       return { ok: true, value: fn() };

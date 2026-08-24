@@ -12,7 +12,7 @@
 //
 // What this module adds:
 //   - every action signs in afresh at the current clock (IAM's absolute
-//     session lifetime is 8 hours, GL_SESSION_ABSOLUTE_HOURS default, and
+//     session lifetime is 8 hours, DL_SESSION_ABSOLUTE_HOURS default, and
 //     these tests move the clock by days);
 //   - the clock only moves forward through moveTo, so no ULID allocated
 //     later can sort before one already stored;

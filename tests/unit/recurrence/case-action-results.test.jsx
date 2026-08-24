@@ -114,10 +114,10 @@ const EXPIRED_MESSAGE = 'Your session has expired. Sign in again to continue.';
 const ALREADY_SENT = 'This change was already sent with different details.';
 const NOTHING_SAVED = 'Nothing was saved.';
 const VALIDATION_MESSAGE = 'Check the highlighted fields.';
-const STORE_DOWN_TITLE = "Groundline's data store is unavailable";
+const STORE_DOWN_TITLE = "Datumline's data store is unavailable";
 const ACTION_TIMEOUT_MS = 30000;
 const INTEGRITY_MESSAGE = 'The change would break a data rule and was not saved.';
-const INTERNAL_MESSAGE = 'Groundline hit an unexpected error. Try again.';
+const INTERNAL_MESSAGE = 'Datumline hit an unexpected error. Try again.';
 
 // Typed texts no fixture record holds, so finding them means the page kept (or leaked) the input.
 const NOTE = 'Coaching session held on the follow-up booking script.';

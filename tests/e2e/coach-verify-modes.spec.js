@@ -19,7 +19,7 @@
 // imports below are relative to that final place.
 //
 // Environment: playwright.config.js seeds a disposable store and starts the
-// Groundline server (clock frozen at the seed anchor) and Vite on 5174. The
+// Datumline server (clock frozen at the seed anchor) and Vite on 5174. The
 // scenario creates and consumes its own record through
 // tests/e2e/helpers/review-fixtures.js and tests/e2e/helpers/coaching-
 // fixtures.js; no seeded coaching record is touched.
@@ -75,7 +75,7 @@ async function openRecord(page, id) {
 
 /** The full read of one evaluation as the session's user. */
 async function readOf(session, id) {
-  const res = await session.page.request.get(`${BASE_URL}/api/evaluations/${id}`, { headers: { 'X-Groundline-Expected-User': session.user.id } });
+  const res = await session.page.request.get(`${BASE_URL}/api/evaluations/${id}`, { headers: { 'X-Datumline-Expected-User': session.user.id } });
   expect(res.status(), await res.text()).toBe(200);
   return (await res.json()).data;
 }

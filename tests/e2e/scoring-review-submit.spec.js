@@ -13,7 +13,7 @@
 // tests/e2e/, so the imports below are relative to that final place.
 //
 // Environment: playwright.config.js seeds a disposable store and starts the
-// Groundline server and Vite on 5174 with the clock frozen at the seed
+// Datumline server and Vite on 5174 with the clock frozen at the seed
 // anchor. The matched record is picked at run time from the QAS's own list
 // (GET /api/evaluations) and read (GET /api/evaluations/:id), never by a
 // hard-coded ID. The scenario creates and submits one evaluation; the store
@@ -52,7 +52,7 @@ test.describe.configure({ mode: 'serial' });
 
 function apiHeaders(user, extra = {}) {
   // POSTs need the app's Origin (the server's origin check), as the other e2e specs send it.
-  return { Origin: BASE_URL, 'X-Groundline-Expected-User': user.id, ...extra };
+  return { Origin: BASE_URL, 'X-Datumline-Expected-User': user.id, ...extra };
 }
 
 async function getData(session, url) {

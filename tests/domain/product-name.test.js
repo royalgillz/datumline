@@ -1,7 +1,7 @@
 // The product name lives in code, once (sub-slice 11a, area A10).
 //
 // Expected behavior comes from docs/intent/master-data/master-data-specs.md
-// (MDATA-ORG-015: the product name "Groundline" and its logo stay in UI code
+// (MDATA-ORG-015: the product name "Datumline" and its logo stay in UI code
 // and never in settings) and decision G276 of
 // docs/research/slice11/decisions-11.md: one `PRODUCT_NAME` constant in
 // src/domain/constants.js, used by the UI, the weekly brief and exports, never
@@ -9,20 +9,20 @@
 // design, Code modules) and takes it from that constant.
 //
 // Checks:
-//   1. src/domain/constants.js exports PRODUCT_NAME "Groundline", and
+//   1. src/domain/constants.js exports PRODUCT_NAME "Datumline", and
 //      src/ui/brand.js exports the same value.
 //   2. A source scan of src/ and server/ for a second hard-coded product
-//      name: a string literal whose whole content is "Groundline" (any case),
+//      name: a string literal whose whole content is "Datumline" (any case),
 //      or a declaration of a PRODUCT_NAME binding, outside
-//      src/domain/constants.js. Product prose inside longer messages ("Groundline
+//      src/domain/constants.js. Product prose inside longer messages ("Datumline
 //      could not reach the server") and the request header names are not a
 //      second product-name constant and are not flagged. Brand assets
 //      (web/public/brand/*.svg) are not scanned. The V1.103 files
 //      (src/App.jsx, src/main.jsx, src/lib/, src/components/,
-//      server/index.cjs), server/archive/ and server/store/ are not Groundline
+//      server/index.cjs), server/archive/ and server/store/ are not Datumline
 //      code and are skipped.
 //   3. Settings never hold the product name: ORGANIZATION_DEFAULTS has no
-//      product field and no "Groundline" value, and the strict
+//      product field and no "Datumline" value, and the strict
 //      `settings.organization` schema refuses a product name field.
 //
 // Final location: tests/domain/product-name.test.js (imports below are
@@ -61,8 +61,8 @@ function withoutComments(source) {
 
 describe('PRODUCT_NAME', () => {
   // @spec MDATA-ORG-015
-  it('is the constant "Groundline" in the shared domain constants, and the UI brand module carries the same value', () => {
-    expect(PRODUCT_NAME).toBe('Groundline');
+  it('is the constant "Datumline" in the shared domain constants, and the UI brand module carries the same value', () => {
+    expect(PRODUCT_NAME).toBe('Datumline');
     expect(BRAND_PRODUCT_NAME).toBe(PRODUCT_NAME);
   });
 
@@ -70,19 +70,19 @@ describe('PRODUCT_NAME', () => {
   it('is hard-coded once: no other module in src/ or server/ holds the name as its own literal or declares PRODUCT_NAME', () => {
     const files = [...codeFiles('src'), ...codeFiles('server')];
     expect(files).toContain(HOME);
-    const literal = /(['"`])groundline\1/i;
+    const literal = /(['"`])datumline\1/i;
     const declaration = /\b(?:const|let|var)\s+PRODUCT_NAME\b/;
     const offenders = files
       .filter((rel) => rel !== HOME)
       .flatMap((rel) => {
         const source = withoutComments(readFileSync(path.join(repoRoot, rel), 'utf8'));
         const found = [];
-        if (literal.test(source)) found.push(`${rel}: "Groundline" literal`);
+        if (literal.test(source)) found.push(`${rel}: "Datumline" literal`);
         if (declaration.test(source)) found.push(`${rel}: PRODUCT_NAME declaration`);
         return found;
       });
     expect(offenders).toEqual([]);
-    expect(withoutComments(readFileSync(path.join(repoRoot, HOME), 'utf8'))).toMatch(/export\s+const\s+PRODUCT_NAME\s*=\s*(['"`])Groundline\1/);
+    expect(withoutComments(readFileSync(path.join(repoRoot, HOME), 'utf8'))).toMatch(/export\s+const\s+PRODUCT_NAME\s*=\s*(['"`])Datumline\1/);
   });
 
   // @spec MDATA-ORG-015

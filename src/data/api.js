@@ -6,7 +6,7 @@
 //   createApiClient({ fetch, timeouts }) -> { get, post, setExpectedUser }
 //   get(path, { background, signal }) and post(path, body, { idempotencyKey,
 //   background, signal }): `background` marks a background refresh with
-//   X-Groundline-Background: 1 (identity-access design, Inactivity Timeout);
+//   X-Datumline-Background: 1 (identity-access design, Inactivity Timeout);
 //   every GET /api/auth/me carries it; a request with an Idempotency-Key (a
 //   create or action, always the user's own) never does.
 //   ApiError: code, status, message, fields, details, requestId
@@ -22,7 +22,7 @@ const DEFAULT_TIMEOUTS = Object.freeze({ readMs: 15000, actionMs: 30000 });
 const MESSAGES = Object.freeze({
   REQUEST_TIMEOUT: 'The server took too long to respond. Try again.',
   REQUEST_ABORTED: 'The request was cancelled.',
-  NETWORK_ERROR: 'Groundline could not reach the server. Check your connection and try again.',
+  NETWORK_ERROR: 'Datumline could not reach the server. Check your connection and try again.',
 });
 
 export class ApiError extends Error {
@@ -71,11 +71,11 @@ export function createApiClient({ fetch: fetchImpl = (...args) => globalThis.fet
     const headers = { Accept: 'application/json' };
     // The live stream is exempt: IAM checks its user on the session itself.
     const isEventStream = method === 'GET' && pathnameOf(path) === '/api/events';
-    if (expectedUserId && !isEventStream) headers['X-Groundline-Expected-User'] = expectedUserId;
+    if (expectedUserId && !isEventStream) headers['X-Datumline-Expected-User'] = expectedUserId;
     if (body !== undefined) headers['Content-Type'] = 'application/json';
     if (idempotencyKey) headers['Idempotency-Key'] = idempotencyKey;
     // Background reads (a query POST included) and every session check; never a create or action.
-    else if (background || (method === 'GET' && pathnameOf(path) === '/api/auth/me')) headers['X-Groundline-Background'] = '1';
+    else if (background || (method === 'GET' && pathnameOf(path) === '/api/auth/me')) headers['X-Datumline-Background'] = '1';
 
     const lost = () => new ApiError({ code: timedOut ? 'REQUEST_TIMEOUT' : 'REQUEST_ABORTED' });
     try {

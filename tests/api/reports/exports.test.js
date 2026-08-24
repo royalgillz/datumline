@@ -67,7 +67,7 @@ const KINDS = Object.freeze(['evaluations', 'drilldown', 'report', 'sla-attempts
 const EXPORT_ROLE_KEYS = Object.freeze(['qa_lead', 'ops_lead', 'program_director', 'administrator']);
 const NO_EXPORT_ROLE_KEYS = Object.freeze(['qas', 'ops_personnel']);
 const EVAL_ID_RE = /^EV-[1-9][0-9]*$/;
-const FILE_NAME_RE = /^groundline-[a-z0-9-]+-\d{8}-\d{4}\.csv$/;
+const FILE_NAME_RE = /^datumline-[a-z0-9-]+-\d{8}-\d{4}\.csv$/;
 const SMALL_LIMIT = 5;
 
 let srv;

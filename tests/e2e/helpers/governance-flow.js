@@ -5,10 +5,10 @@
 // tests/e2e/governance-categories-flow.spec.js and the slice-9 crawl and
 // accessibility specs (area A11).
 //
-//   ANCHOR_ISO, PROGRAM_CODE     the frozen server clock (GL_CLOCK_FROZEN_ISO in
+//   ANCHOR_ISO, PROGRAM_CODE     the frozen server clock (DL_CLOCK_FROZEN_ISO in
 //                                playwright.config.js) and the seeded program.
 //   SHOTS_DIR                    docs/research/slice9/screens/9/after.
-//   apiHeaders(user, extra)      Origin, JSON and X-Groundline-Expected-User.
+//   apiHeaders(user, extra)      Origin, JSON and X-Datumline-Expected-User.
 //   listAll(page, path, query)   every record of a standard list read, through
 //                                the page's session, following nextCursor.
 //   seededGovernanceIds(page)    { scrPending, scrHoliday, bcsTraining } read
@@ -55,7 +55,7 @@ export const SHOTS_DIR = path.join(REPO_ROOT, 'docs', 'research', 'slice9', 'scr
 const WEEKDAYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
 
 export function apiHeaders(user, extra = {}) {
-  return { Origin: BASE_URL, 'Content-Type': 'application/json', 'X-Groundline-Expected-User': user.id, ...extra };
+  return { Origin: BASE_URL, 'Content-Type': 'application/json', 'X-Datumline-Expected-User': user.id, ...extra };
 }
 
 async function userOf(page) {

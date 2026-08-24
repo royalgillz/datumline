@@ -91,7 +91,7 @@ import { openEventStream } from '../../helpers/server/sse-client.js';
 import { closeAllTestServers, startTestServer, TEST_ORIGIN } from '../../helpers/server/test-server.js';
 import { TEST_TIMINGS } from '../../helpers/server/timings.js';
 
-const HEADER_FIELD = 'header.X-Groundline-Expected-User';
+const HEADER_FIELD = 'header.X-Datumline-Expected-User';
 const EVENT_WAIT_MS = 5000;
 const LONG = 60_000;
 const MINUTE_MS = 60 * 1000;
@@ -267,7 +267,7 @@ function refsOf(list, collection) {
 // ---------------------------------------------------------------------------
 describe('expected-user check on the slice-3 read paths of the seeded assembly', () => {
   // @spec DATA-CHECK-003
-  it('answers 422 VALIDATION_FAILED with exactly fields["header.X-Groundline-Expected-User"] on every slice-3 path when a signed-in request omits the header', async () => {
+  it('answers 422 VALIDATION_FAILED with exactly fields["header.X-Datumline-Expected-User"] on every slice-3 path when a signed-in request omits the header', async () => {
     const server = await startSeededAppServer({ run: seed });
     for (const roleKey of ['qas', 'administrator']) {
       const session = await server.signInAs(roleKey);
@@ -369,7 +369,7 @@ describe('requests without a valid session on the slice-3 read paths of the seed
 
   // @spec DATA-ERR-010
   it('answers 401 UNAUTHENTICATED with reason idle_expired once the idle deadline passed', async () => {
-    const server = await startSeededAppServer({ run: seed, env: { GL_IDLE_TIMEOUT_MINUTES: '30' } });
+    const server = await startSeededAppServer({ run: seed, env: { DL_IDLE_TIMEOUT_MINUTES: '30' } });
     const session = await server.signInAs('ops_lead');
     expect((await session.client.query('workItems', 'myWork', {})).status).not.toBe(401);
     server.clock.advance(31 * MINUTE_MS);

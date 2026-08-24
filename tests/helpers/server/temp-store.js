@@ -18,7 +18,7 @@ const RETRYABLE_RM_CODES = new Set(['EBUSY', 'EPERM', 'EACCES', 'ENOTEMPTY']);
  * @param {{ prefix?: string }} [options]
  * @returns {Promise<{ dir: string, dataPath: string, lockPath: string, backupsDir: string, cleanup: () => Promise<void> }>}
  */
-export async function makeTempStoreDir({ prefix = 'groundline-test-' } = {}) {
+export async function makeTempStoreDir({ prefix = 'datumline-test-' } = {}) {
   const dir = await mkdtemp(join(tmpdir(), prefix));
   const dataPath = join(dir, 'data.json');
   const storeDir = dirname(dataPath);

@@ -12,7 +12,7 @@
 // tests/e2e/, so the imports below are relative to that final place.
 //
 // Environment: playwright.config.js seeds a disposable store and starts the
-// Groundline server and Vite on 5174 with the clock frozen at the seed
+// Datumline server and Vite on 5174 with the clock frozen at the seed
 // anchor. The scenarios only read. Records are picked at run time from each
 // reader's closed list by their read's versions and rework history, never by
 // a hard-coded ID (the seed's rework paths close evaluations with two and
@@ -39,7 +39,7 @@ const LOAD_TIMEOUT = 30000;
 const NOT_AVAILABLE = 'That version comparison is not available';
 
 function apiHeaders(user) {
-  return { 'X-Groundline-Expected-User': user.id };
+  return { 'X-Datumline-Expected-User': user.id };
 }
 
 /** The summaries of the evaluations `session` can read with `status`. */

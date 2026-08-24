@@ -13,18 +13,18 @@
 //   4. user record or credentials entry gone, or the
 //      session's epoch is not the current sessionEpoch 401 UNAUTHENTICATED missing (destroyed)
 //   5. the user is not active                        401 UNAUTHENTICATED deactivated (destroyed)
-//   6. the expected user: the X-Groundline-Expected-User header (the
+//   6. the expected user: the X-Datumline-Expected-User header (the
 //      `expectedUserId` query parameter on GET /api/events; not required on
 //      GET /api/auth/me): absent 422 VALIDATION_FAILED, different
 //      409 SESSION_USER_CHANGED with details.sessionUser { id, name, role }
 // and then sets `req.actor` through buildActor, rebuilt from the committed
 // user record on every request. An interactive request (not marked
-// `X-Groundline-Background: 1`, not the event stream; POST /api/auth/activity
+// `X-Datumline-Background: 1`, not the event stream; POST /api/auth/activity
 // always) moves the session's lastActivityAtIso.
 //
 // The session cookie is express-session's signed form `s:<sid>.<signature>`
 // (base64 HMAC-SHA256 of the sid, padding removed), signed with the first
-// GL_SESSION_SECRET value and verified against every listed value. Sessions
+// DL_SESSION_SECRET value and verified against every listed value. Sessions
 // are stored only by the SHA-256 of the sid (session-store.js); the Actor's
 // `sessionId` is that hash, so the raw ID never leaves the cookie.
 //
@@ -64,8 +64,8 @@ import { AppError } from '../http/errors.js';
 import { buildActor as defaultBuildActor } from './actor.js';
 import { hashSessionId } from './session-store.js';
 
-const EXPECTED_USER_HEADER = 'X-Groundline-Expected-User';
-const BACKGROUND_HEADER = 'X-Groundline-Background';
+const EXPECTED_USER_HEADER = 'X-Datumline-Expected-User';
+const BACKGROUND_HEADER = 'X-Datumline-Background';
 const EVENTS_PATH = '/api/events';
 const ME_PATH = '/api/auth/me';
 const ACTIVITY_PATH = '/api/auth/activity';
@@ -143,7 +143,7 @@ function headerOf(req, name) {
 
 function pathOf(req) {
   if (typeof req.path === 'string') return req.path;
-  return new URL(req.originalUrl ?? req.url ?? '/', 'http://groundline.invalid').pathname;
+  return new URL(req.originalUrl ?? req.url ?? '/', 'http://datumline.invalid').pathname;
 }
 
 function queryText(req, name) {
@@ -188,7 +188,7 @@ export function createSessionMiddleware({ config, store, credentialFor, repo = n
 
   const deps = { repo, clock, live, logger };
   const secrets = [...config.sessionSecrets];
-  const cookieName = config.cookie?.name ?? 'groundline.sid';
+  const cookieName = config.cookie?.name ?? 'datumline.sid';
   const lifetimeMs = Number.isFinite(config.absoluteLifetimeMs) ? config.absoluteLifetimeMs : Math.round((config.absoluteHours ?? 8) * HOUR_MS);
   const idleMinutes = Number.isFinite(config.idleTimeoutMinutes) && config.idleTimeoutMinutes > 0 ? config.idleTimeoutMinutes : null;
   const idleMs = idleMinutes === null ? null : idleMinutes * MINUTE_MS;

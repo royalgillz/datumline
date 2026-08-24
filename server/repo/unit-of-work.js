@@ -43,7 +43,7 @@ import {
 import { IntegrityViolation, StaleVersion } from './errors.js';
 import { allocateId as allocateFromDocument } from './ids.js';
 
-const STATE = Symbol('groundline.unitOfWork');
+const STATE = Symbol('datumline.unitOfWork');
 const DELETED_KEYS = ['atIso', 'byUserId', 'reason'];
 const AUDIT_COLLECTION = 'auditEvents';
 const IDEMPOTENCY_COLLECTION = 'idempotencyRecords';

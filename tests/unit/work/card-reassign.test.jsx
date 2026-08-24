@@ -83,7 +83,7 @@ import {
 } from '../../helpers/ui/reassign-projections.js';
 import { authMeFor, bootstrapWithDirectory } from '../../helpers/ui/work-item-fixtures.js';
 
-const MOUNTS_KEY = '__groundline7cC1CardReassignMounts';
+const MOUNTS_KEY = '__datumline7cC1CardReassignMounts';
 
 const recordedReassign = vi.hoisted(() => async (importOriginal) => {
   const mod = await importOriginal();
@@ -92,7 +92,7 @@ const recordedReassign = vi.hoisted(() => async (importOriginal) => {
   function RecordedReassignStageOwnerDialog(props) {
     useEffect(() => {
       const evaluation = props?.evaluation;
-      (globalThis.__groundline7cC1CardReassignMounts ??= []).push({
+      (globalThis.__datumline7cC1CardReassignMounts ??= []).push({
         id: evaluation?.id,
         version: evaluation?.version,
         attemptId: evaluation?.activeAttempt?.attemptId ?? null,

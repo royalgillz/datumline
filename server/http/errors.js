@@ -412,7 +412,7 @@ export function sendError(res, error, { requestId, logger } = {}) {
 export function errorHandler({ logger } = {}) {
   // Express recognizes error handlers by their four parameters.
   // eslint-disable-next-line no-unused-vars
-  return function groundlineErrorHandler(error, req, res, next) {
+  return function datumlineErrorHandler(error, req, res, next) {
     sendError(res, error, { requestId: req.requestId ?? res.getHeader('X-Request-Id') ?? null, logger });
   };
 }

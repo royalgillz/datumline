@@ -7,7 +7,7 @@
 // POST /api/settings/settings/actions/updateOrganization with the body
 // { baseVersion, organization: { name, endorsementLine, supportContact, timezone } }.
 //
-// The server is the in-process Groundline server with the real IAM, MDATA and
+// The server is the in-process Datumline server with the real IAM, MDATA and
 // SLA components (tests/helpers/server/mdata-test-server.js), a temporary
 // store, the manual clock at 2026-10-05T14:00:00.000Z and the Administrator
 // test account signed in.
@@ -43,7 +43,7 @@ const ACME = Object.freeze({
 });
 
 const EVALUATION_SECTION = Object.freeze({ minEncounterDate: '2021-03-01' });
-const FUTURE_SECTION = Object.freeze({ enabled: true, note: 'Kept for a later Groundline version.' });
+const FUTURE_SECTION = Object.freeze({ enabled: true, note: 'Kept for a later Datumline version.' });
 
 function settingsWithOtherSections() {
   return {

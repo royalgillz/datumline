@@ -106,7 +106,7 @@ afterEach(async () => {
 describe('memory store', () => {
   // @spec DATA-REPO-002
   it('offers the same functions as the JSON store', () => {
-    const jsonStore = createJsonStore({ path: join(tmpdir(), 'groundline-never-written', 'data.json') });
+    const jsonStore = createJsonStore({ path: join(tmpdir(), 'datumline-never-written', 'data.json') });
     const memoryStore = createMemoryStore(buildDocument());
     const jsonNames = functionNamesOf(jsonStore);
     expect(jsonNames).toEqual(expect.arrayContaining(['load', 'write']));

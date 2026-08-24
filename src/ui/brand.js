@@ -10,12 +10,12 @@ export { PRODUCT_NAME } from '../domain/constants.js';
 export const APP_VERSION = __APP_VERSION__;
 
 // The one brand asset slot, served from web/public/brand/ at /brand/.
-// G1 "Ground Wave" by default; the slot accepts the G2 files in its place.
+// D1 "Datum Wave" by default; the slot accepts another mark in its place.
 // Lockup files are never listed: they carry fixed endorsement text.
 export const BRAND_ASSETS = Object.freeze({
-  mark: '/brand/g1-mark.svg',
-  markDark: '/brand/g1-mark-dark.svg',
-  markMono: '/brand/g1-mark-mono.svg',
-  favicon: '/brand/g1-favicon.svg',
-  appIcon: '/brand/g1-appicon.svg',
+  mark: '/brand/d1-mark.svg',
+  markDark: '/brand/d1-mark-dark.svg',
+  markMono: '/brand/d1-mark-mono.svg',
+  favicon: '/brand/d1-favicon.svg',
+  appIcon: '/brand/d1-appicon.svg',
 });

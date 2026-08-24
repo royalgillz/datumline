@@ -93,7 +93,7 @@ describe('POST /api/reports/queries/metrics', () => {
       ],
       ...SEEDED_PERIOD,
     };
-    // The server clock (DATA's, which a frozen GL_CLOCK_FROZEN_ISO sets) stands 42.517 s past a whole minute.
+    // The server clock (DATA's, which a frozen DL_CLOCK_FROZEN_ISO sets) stands 42.517 s past a whole minute.
     expect(SEEDED_SERVER_START_ISO.endsWith(':00.000Z')).toBe(true);
     server.setClock(new Date(Date.parse(SEEDED_SERVER_START_ISO) + 42517).toISOString());
     let res;

@@ -57,7 +57,7 @@ function failedStatus(lastLoadedAtIso = LOADED_ISO) {
   return {
     state: 'failed',
     lastLoadedAtIso,
-    lastFailure: { code: 'INTERNAL_ERROR', status: 500, message: 'Groundline hit an unexpected error. Try again.', requestId: 'req-refresh-0500', atIso: '2026-10-08T14:10:00.000Z' },
+    lastFailure: { code: 'INTERNAL_ERROR', status: 500, message: 'Datumline hit an unexpected error. Try again.', requestId: 'req-refresh-0500', atIso: '2026-10-08T14:10:00.000Z' },
   };
 }
 
@@ -91,7 +91,7 @@ describe('StaleMarker', () => {
     track(cache.fetchQuery(LIST_KEY));
     await flush();
     await advance(7 * 60_000);
-    fake.on('GET', '/api/evaluations', replyError(500, 'INTERNAL_ERROR', 'Groundline hit an unexpected error. Try again.'));
+    fake.on('GET', '/api/evaluations', replyError(500, 'INTERNAL_ERROR', 'Datumline hit an unexpected error. Try again.'));
     track(cache.fetchQuery(LIST_KEY, { fresh: true, background: true }));
     await flush();
 

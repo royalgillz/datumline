@@ -13,7 +13,7 @@
 //     steps 1 to 7 and before the action, the entry runs the due activations
 //     for the program as their own job transaction (`jobName:
 //     "sla.activations"`, `ctx.trigger.kind: "pre_action"`, `source: "job"`),
-//     even with `GL_JOBS=off`, updating the `sla.activations` run record; the
+//     even with `DL_JOBS=off`, updating the `sla.activations` run record; the
 //     activation's result stands even when the action is then rejected; a
 //     failed activation (`activation_failed`) never blocks the action; the
 //     action uses whichever revision is live; a retry finds nothing due, so
@@ -35,7 +35,7 @@
 //     the corrections are not.
 //
 // Times: servers start Monday 2026-10-05 11:00 in New York (15:00Z), with
-// scheduling off (the test server's GL_JOBS=off). Activation local times
+// scheduling off (the test server's DL_JOBS=off). Activation local times
 // are New York wall-clock times (EDT, UTC-4).
 //
 // Assumptions where no design fixes the detail:

@@ -599,7 +599,7 @@ describe('error bodies never carry file paths or stack traces', () => {
   // @spec DATA-ERR-004, DATA-API-030
   it.each([
     ['a Windows path', 'Could not read D:\\Projects\\QA-Test\\server\\store\\data.json.'],
-    ['a POSIX path', 'Could not open /home/groundline/store/data.json.'],
+    ['a POSIX path', 'Could not open /home/datumline/store/data.json.'],
     ['a relative source path', 'Failed in ./server/repo/unit-of-work.js.'],
     ['a stack frame', 'Boom.\n    at commitTransaction (file:///x/unit-of-work.js:10:5)'],
   ])('replaces a message that carries %s with the code default sentence', (_label, message) => {
@@ -607,7 +607,7 @@ describe('error bodies never carry file paths or stack traces', () => {
     expect(body.error.message).toBe('Some values need attention.');
     expect(body.error.fields.name).toBe('This value needs attention.');
     expect(body.error.details).toEqual({ kept: 'Two values.', requestId: 'req-1' });
-    expect(JSON.stringify(body)).not.toMatch(/data\.json|unit-of-work|home\/groundline|QA-Test/);
+    expect(JSON.stringify(body)).not.toMatch(/data\.json|unit-of-work|home\/datumline|QA-Test/);
   });
 
   // @spec DATA-ERR-004

@@ -1,5 +1,5 @@
 // Session events, Refreshing and the opening screen in Chromium against the
-// seeded Groundline store on port 5174 (sub-slice 3b, area B4).
+// seeded Datumline store on port 5174 (sub-slice 3b, area B4).
 //
 // Staged under tests/_pending/e2e/; the 3b pre-flight moves it unchanged to
 // tests/e2e/, so the imports below are relative to that final place.
@@ -112,13 +112,13 @@ function countRequests(page, pathname) {
 
 test.describe('the opening screen', () => {
   // @spec UI-NAV-BOOT-002
-  test('shows only the 48 px colour mark and "Opening Groundline" on a --surface card centred on the --bg page while the session check runs', async ({ page }) => {
+  test('shows only the 48 px colour mark and "Opening Datumline" on a --surface card centred on the --bg page while the session check runs', async ({ page }) => {
     await page.setViewportSize(VIEWPORT);
     // The session check never answers, so the client stays in CheckingSession.
     await page.route((url) => url.pathname === '/api/auth/me', () => {});
     await page.goto('/');
 
-    await expect(page.getByRole('status').filter({ hasText: 'Opening Groundline' })).toBeVisible(SLOW);
+    await expect(page.getByRole('status').filter({ hasText: 'Opening Datumline' })).toBeVisible(SLOW);
     const layout = await page.locator('[data-brand-tone="color"]').first().evaluate((mark) => {
       const probe = (token) => {
         const el = document.createElement('div');

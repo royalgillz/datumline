@@ -328,7 +328,7 @@ export function CaseActionPanel({ caseRecord, role, onResult, onReread }) {
         </RadioGroup>
       ) : null}
       {unknown.map((key) => (
-        <p key={key} className="text-sm text-muted">{`An action this version of Groundline does not support: ${key}. Reload to update.`}</p>
+        <p key={key} className="text-sm text-muted">{`An action this version of Datumline does not support: ${key}. Reload to update.`}</p>
       ))}
       {form}
       {!active && lastAction.current && note.trim() !== '' ? (

@@ -1,4 +1,4 @@
-// The Groundline app root. While import.meta.env.DEV is true it matches the
+// The Datumline app root. While import.meta.env.DEV is true it matches the
 // development-only routes first (the design-system gallery and the shell
 // preview), which never create the boot and send no request. Every other
 // hash, and every hash in a production build, renders the boot: one boot per
@@ -161,7 +161,7 @@ function useRevokedRecords(userId, onRevoked) {
   useEffect(() => {
     const Channel = globalThis.BroadcastChannel;
     if (!userId || !Channel) return undefined;
-    const channel = new Channel(`groundline:events:${userId}`);
+    const channel = new Channel(`datumline:events:${userId}`);
     channel.onmessage = (event) => {
       if (event.data?.type !== 'change') return;
       for (const ref of event.data.data?.changes ?? []) {
@@ -537,7 +537,7 @@ function showForcedReason(reason) {
  * router asks it before a move), the live colour-scheme watch, the
  * development routes while import.meta.env.DEV is true, otherwise the booted
  * app.
- * Every Groundline route renders below it, so it is the entry point of the WCAG 2.2 AA conformance the crawls check with axe.
+ * Every Datumline route renders below it, so it is the entry point of the WCAG 2.2 AA conformance the crawls check with axe.
  * @spec UI-NAV-DIRTY-017, UI-NAV-DIRTY-018, UI-NAV-ROUTE-033, UI-DS-DEV-001, UI-DS-DEV-002, UI-NAV-DEV-001, UI-NAV-DEV-002, UI-DS-THEME-015
  * @spec UI-DS-A11Y-001
  */

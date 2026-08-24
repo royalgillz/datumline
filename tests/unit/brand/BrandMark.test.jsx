@@ -1,4 +1,4 @@
-// BrandMark and BrandTile: the G1 mark from the one asset slot at 24 px and
+// BrandMark and BrandTile: the D1 mark from the one asset slot at 24 px and
 // larger, and the simplified favicon geometry below 24 px.
 import { describe, it, expect } from 'vitest';
 import { render } from '@testing-library/react';
@@ -35,11 +35,11 @@ function sizedElement(container, size) {
 
 describe('brand asset slot', () => {
   // @spec UI-DS-BRAND-011
-  it('supplies the G1 assets by default, served from /brand/', () => {
-    expect(BRAND_ASSETS.mark).toBe('/brand/g1-mark.svg');
-    expect(BRAND_ASSETS.markMono).toBe('/brand/g1-mark-mono.svg');
-    expect(BRAND_ASSETS.favicon).toBe('/brand/g1-favicon.svg');
-    expect(BRAND_ASSETS.appIcon).toBe('/brand/g1-appicon.svg');
+  it('supplies the D1 assets by default, served from /brand/', () => {
+    expect(BRAND_ASSETS.mark).toBe('/brand/d1-mark.svg');
+    expect(BRAND_ASSETS.markMono).toBe('/brand/d1-mark-mono.svg');
+    expect(BRAND_ASSETS.favicon).toBe('/brand/d1-favicon.svg');
+    expect(BRAND_ASSETS.appIcon).toBe('/brand/d1-appicon.svg');
   });
 });
 
@@ -112,7 +112,7 @@ describe('BrandTile', () => {
   });
 
   // @spec UI-DS-BRAND-015
-  it('draws g1-mark-mono.svg at 24 px as a currentColor fill in a 32 px tile, so the mark takes the tile ink', () => {
+  it('draws d1-mark-mono.svg at 24 px as a currentColor fill in a 32 px tile, so the mark takes the tile ink', () => {
     const { container } = render(<BrandTile />);
     const tile = container.firstElementChild;
     expect(tile.className).toMatch(/(^|\s)size-8(\s|$)/);
@@ -125,8 +125,8 @@ describe('BrandTile', () => {
     expect(svg.getAttribute('height')).toBe('24');
     // The asset is the mono mark, applied as the mask of the graphic.
     const mask = svg.style.maskImage || svg.style.webkitMaskImage || svg.getAttribute('style');
-    expect(mask).toContain('/brand/g1-mark-mono.svg');
-    expect(BRAND_ASSETS.markMono).toBe('/brand/g1-mark-mono.svg');
+    expect(mask).toContain('/brand/d1-mark-mono.svg');
+    expect(BRAND_ASSETS.markMono).toBe('/brand/d1-mark-mono.svg');
     // The visible paint is a rect filled with currentColor, and nothing on the
     // mark sets a colour of its own, so it inherits the tile colour.
     const rects = svg.querySelectorAll('rect');

@@ -47,7 +47,7 @@ test.describe('availability per role', () => {
       await expect(page.getByRole('button', { name: new RegExp(SHELL_FIXTURE_USERS[role].name) }).first()).toBeVisible();
       await expect(page.getByText('CARE NETWORK · CALL QUALITY', { exact: true }).first()).toBeVisible();
       await expect(page.getByRole('banner').getByText('Local pilot · synthetic data only', { exact: true })).toBeVisible();
-      await expect(page).toHaveTitle('My Work · Groundline');
+      await expect(page).toHaveTitle('My Work · Datumline');
     });
   }
 
@@ -95,18 +95,18 @@ test.describe('role picker', () => {
 
 test.describe('theme parameter', () => {
   // @spec UI-NAV-DEV-007
-  test('theme=dark applies dark tokens whatever the gate, without writing groundline:theme', async ({ page }) => {
+  test('theme=dark applies dark tokens whatever the gate, without writing datumline:theme', async ({ page }) => {
     await gotoPreview(page, { role: 'qa_lead', theme: 'dark' });
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
     expect(await rootToken(page, '--surface')).toMatch(/^#1c2c38$/i);
-    expect(await page.evaluate(() => localStorage.getItem('groundline:theme'))).toBeNull();
+    expect(await page.evaluate(() => localStorage.getItem('datumline:theme'))).toBeNull();
   });
 
   // @spec UI-NAV-DEV-007
   test('applies the light theme without a theme parameter, even with a stored dark choice', async ({ page }) => {
     await page.addInitScript(() => {
       if (!sessionStorage.getItem('seeded')) {
-        localStorage.setItem('groundline:theme', 'dark');
+        localStorage.setItem('datumline:theme', 'dark');
         sessionStorage.setItem('seeded', '1');
       }
     });
@@ -114,7 +114,7 @@ test.describe('theme parameter', () => {
     await gotoPreview(page, { role: 'qa_lead' });
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
     expect(await rootToken(page, '--bg')).toMatch(/^#f5f7f8$/i);
-    expect(await page.evaluate(() => localStorage.getItem('groundline:theme'))).toBe('dark');
+    expect(await page.evaluate(() => localStorage.getItem('datumline:theme'))).toBe('dark');
   });
 });
 
@@ -131,7 +131,7 @@ test.describe('path parameter', () => {
   test('resolves routes through the real route table and capability guard', async ({ page }) => {
     await gotoPreview(page, { role: 'qa_lead', path: '#/evaluations/EV-1034' });
     await expect(page.getByRole('heading', { level: 1 })).toContainText('EV-1034');
-    await expect(page).toHaveTitle(/EV-1034 · Groundline$/);
+    await expect(page).toHaveTitle(/EV-1034 · Datumline$/);
 
     await gotoPreview(page, { role: 'qas', path: '#/users' });
     await expect(page.getByText('This page is not available for your role')).toBeVisible();
@@ -215,7 +215,7 @@ test.describe('pages and user menu', () => {
     test(`leaves out boot states, banners, save and live status, the bell and the search trigger (${role})`, async ({ page }) => {
       await page.setViewportSize({ width: 1280, height: 800 });
       await gotoPreview(page, { role });
-      for (const text of ['Opening Groundline', 'Loading your workspace', 'Still loading', 'Updating your workspace', 'All changes saved', 'Saving', 'Not saved', 'Reconnecting', 'Checking every minute', 'Live updates paused']) {
+      for (const text of ['Opening Datumline', 'Loading your workspace', 'Still loading', 'Updating your workspace', 'All changes saved', 'Saving', 'Not saved', 'Reconnecting', 'Checking every minute', 'Live updates paused']) {
         await expect(page.getByText(text), text).toHaveCount(0);
       }
       await expect(page.getByText('Live', { exact: true })).toHaveCount(0);

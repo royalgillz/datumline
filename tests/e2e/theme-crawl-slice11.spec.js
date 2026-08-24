@@ -12,7 +12,7 @@
 // writes from the constant, so the copy behaves exactly as a build with the
 // constant set to true.
 //
-// The browser loads that build on the Groundline origin
+// The browser loads that build on the Datumline origin
 // (http://localhost:5174): every request outside /api is answered from the
 // copy, and /api goes on to the running server through Vite's proxy, so the
 // session cookie and the server's origin check stay as they are. The theme
@@ -48,7 +48,7 @@ import { AUDIENCE_ROLES, LIVE_TIMEOUT, WIDE, latestVersion, reportName, seededDe
 import { signInAs } from './helpers/sessions.js';
 
 const ORIGIN = 'http://localhost:5174';
-const PRODUCT = 'Groundline';
+const PRODUCT = 'Datumline';
 const THEMES = Object.freeze(['light', 'dark']);
 
 /** The route IDs this crawl visits; every src/insights page route must be among them. */
@@ -70,7 +70,7 @@ function insightsPageRoutes() {
 
 /** Copy the production build and open its dark-theme gate; returns the folder. */
 function gateOpenBuild() {
-  const dir = mkdtempSync(path.join(os.tmpdir(), 'groundline-gate-open-'));
+  const dir = mkdtempSync(path.join(os.tmpdir(), 'datumline-gate-open-'));
   cpSync(DIST_DIR, dir, { recursive: true });
   const entry = path.join(dir, 'index.html');
   const html = readFileSync(entry, 'utf8');
@@ -80,7 +80,7 @@ function gateOpenBuild() {
   return dir;
 }
 
-/** Answer every request to the Groundline origin outside /api from `dir` (the SPA entry for "/"). */
+/** Answer every request to the Datumline origin outside /api from `dir` (the SPA entry for "/"). */
 async function serveBuild(context, dir) {
   await context.route(
     (url) => url.origin === ORIGIN && !url.pathname.startsWith('/api'),

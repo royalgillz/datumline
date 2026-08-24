@@ -34,7 +34,7 @@
 // crawl itself sends no write from the page and types nothing, so no
 // unsaved-changes guard fires.
 //
-// The dark-theme gate is closed in the Groundline build, so the dark pass
+// The dark-theme gate is closed in the Datumline build, so the dark pass
 // sets data-theme="dark" on <html> after each navigation, as the slice-5 and
 // slice-6 crawls do.
 //
@@ -58,7 +58,7 @@ import { freeCasePair, openCaseWith } from './helpers/recurrence-fixtures.js';
 import { signInAs } from './helpers/sessions.js';
 
 const BASE_URL = 'http://localhost:5174';
-const PRODUCT = 'Groundline';
+const PRODUCT = 'Datumline';
 const ID_FONT = 'ui-monospace, "Cascadia Mono", Consolas, monospace';
 const LIVE_TIMEOUT = 30000;
 const WIDE = { width: 1440, height: 900 };
@@ -93,7 +93,7 @@ async function caseAction(session, record, action, body) {
     headers: {
       Origin: BASE_URL,
       'Content-Type': 'application/json',
-      'X-Groundline-Expected-User': session.user.id,
+      'X-Datumline-Expected-User': session.user.id,
       'Idempotency-Key': crypto.randomUUID(),
     },
     data: { baseVersion: record.version, ...body },

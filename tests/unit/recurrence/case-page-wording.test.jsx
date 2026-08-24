@@ -7,7 +7,7 @@
 // with no separator of their own (decision G192); and the case-panel halves
 // of UI-DS-LABEL-017 and 018: an action key in the case's allowedActions with
 // no label is listed in the case action panel (section `case-actions`,
-// decision G184) as "An action this version of Groundline does not support:
+// decision G184) as "An action this version of Datumline does not support:
 // {key}. Reload to update." and is never an enabled control.
 //
 // Staged under tests/_pending/slice8/unit/recurrence/; the sub-slice 8
@@ -273,7 +273,7 @@ describe('an action key the client has no label for, on the case panel', () => {
     warnSpy.mockRestore();
   });
 
-  const UNSUPPORTED = `An action this version of Groundline does not support: ${UNKNOWN_KEY}. Reload to update.`;
+  const UNSUPPORTED = `An action this version of Datumline does not support: ${UNKNOWN_KEY}. Reload to update.`;
 
   function expectNoControlFor(root) {
     const controls = [...root.querySelectorAll('button, a[href], input, textarea, select, [role="radio"], [role="button"], [role="menuitem"]')];

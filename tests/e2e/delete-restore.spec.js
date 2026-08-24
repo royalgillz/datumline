@@ -12,7 +12,7 @@
 // tests/e2e/, so the imports below are relative to that final place.
 //
 // Environment: playwright.config.js seeds a disposable store and starts the
-// Groundline server (clock frozen at 2026-10-08T16:00:00.000Z, 12:00 EDT)
+// Datumline server (clock frozen at 2026-10-08T16:00:00.000Z, 12:00 EDT)
 // and Vite on 5174. Drafts are picked at run time from the QAS's own list
 // (GET /api/evaluations?status=draft) and read in full, never by a
 // hard-coded ID; a draft whose deletion needs no breach documentation is
@@ -62,7 +62,7 @@ function expectNoConsoleErrors(watch) {
 }
 
 function apiHeaders(user) {
-  return { 'X-Groundline-Expected-User': user.id };
+  return { 'X-Datumline-Expected-User': user.id };
 }
 
 async function getData(session, path) {

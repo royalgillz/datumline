@@ -385,7 +385,7 @@ function TypographySection() {
               <td className={TD}>{style.use}</td>
               <td className={TD}>
                 {style.className ? (
-                  <span className={style.className}>Groundline 2026</span>
+                  <span className={style.className}>Datumline 2026</span>
                 ) : (
                   <span className="text-muted">Shown in the header row of this table</span>
                 )}
@@ -489,7 +489,7 @@ function BrandSection() {
   return (
     <GallerySection id="gallery-brand" title="Brand">
       <div className="grid gap-6 lg:grid-cols-2">
-        <Group title="BrandMark" description="The G1 Ground Wave mark at 48 px, colour tone.">
+        <Group title="BrandMark" description="The D1 Datum Wave mark at 48 px, colour tone.">
           <div className="flex items-center gap-4">
             <BrandMark size={48} label={`${PRODUCT_NAME} mark`} />
             <span className="text-small text-muted">48 px</span>

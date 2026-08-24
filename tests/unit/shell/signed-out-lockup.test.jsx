@@ -2,7 +2,7 @@
 // (sub-slice 11b; design-system design, Decisions rows "Signed-out card
 // lockup" and "Skip links on chrome-less pages"; slice-10 C11, G285): every
 // signed-out card (sign-in, set password, invalid setup link) shows the
-// sign-in lockup (the mark at 48 px, "Groundline" at display size, the
+// sign-in lockup (the mark at 48 px, "Datumline" at display size, the
 // endorsement line beneath), and each of those chrome-less pages holds one
 // main region.
 //

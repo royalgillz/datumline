@@ -134,7 +134,7 @@ describe('availability and page', () => {
     const h1s = screen.getAllByRole('heading', { level: 1 });
     expect(h1s).toHaveLength(1);
     expect(h1s[0]).toHaveTextContent('Design system gallery');
-    await waitFor(() => expect(document.title).toBe('Design system gallery · Groundline'));
+    await waitFor(() => expect(document.title).toBe('Design system gallery · Datumline'));
 
     const link = screen.getByRole('link', { name: /shell preview/i });
     expect(link.getAttribute('href')).toMatch(/#\/dev\/shell(\?|$)/);
@@ -145,27 +145,27 @@ describe('availability and page', () => {
 
 describe('theme parameter', () => {
   // @spec UI-DS-DEV-004
-  it('applies theme=dark through applyTheme while the gate is closed and never writes groundline:theme', async () => {
+  it('applies theme=dark through applyTheme while the gate is closed and never writes datumline:theme', async () => {
     const theme = await import('@/ui/theme.js');
-    window.localStorage.setItem('groundline:theme', 'light');
+    window.localStorage.setItem('datumline:theme', 'light');
     await renderGallery('?theme=dark');
     await waitFor(() => expect(document.documentElement.getAttribute('data-theme')).toBe('dark'));
     expect(theme.applyTheme).toHaveBeenCalledWith('dark');
     expect(theme.setThemeChoice).not.toHaveBeenCalled();
-    expect(window.localStorage.getItem('groundline:theme')).toBe('light');
+    expect(window.localStorage.getItem('datumline:theme')).toBe('light');
   });
 
   // @spec UI-DS-DEV-004
   it('applies theme=light, and the light theme without a parameter, whatever the gate and stored choice', async () => {
     const theme = await import('@/ui/theme.js');
     setGate('open');
-    window.localStorage.setItem('groundline:theme', 'dark');
+    window.localStorage.setItem('datumline:theme', 'dark');
     document.documentElement.setAttribute('data-theme', 'dark');
     await renderGallery();
     await waitFor(() => expect(document.documentElement.getAttribute('data-theme')).toBe('light'));
     expect(theme.applyTheme).toHaveBeenCalledWith('light');
     expect(theme.setThemeChoice).not.toHaveBeenCalled();
-    expect(window.localStorage.getItem('groundline:theme')).toBe('dark');
+    expect(window.localStorage.getItem('datumline:theme')).toBe('dark');
   });
 
   // @spec UI-DS-DEV-004
@@ -175,7 +175,7 @@ describe('theme parameter', () => {
     await renderGallery('?theme=light');
     await waitFor(() => expect(document.documentElement.getAttribute('data-theme')).toBe('light'));
     expect(theme.applyTheme).toHaveBeenCalledWith('light');
-    expect(window.localStorage.getItem('groundline:theme')).toBeNull();
+    expect(window.localStorage.getItem('datumline:theme')).toBeNull();
   });
 });
 

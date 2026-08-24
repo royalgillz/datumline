@@ -2,7 +2,7 @@
 // settings; shell-and-navigation design, URL state and browser titles): on
 // the sign-in screen from GET /api/public/branding, and inside the signed-in
 // app only through the sidebar endorsement line. Every browser title is
-// "{route title} · Groundline" with no organization name.
+// "{route title} · Datumline" with no organization name.
 //
 // Rendered through the real App with the scripted fetch double of
 // boot-fake-api.js and the live-stream doubles of fake-event-source.js. Data
@@ -75,8 +75,8 @@ const VISITS = [
 function expectedTitle(hash) {
   const match = matchRoute(hash);
   const route = routeById(match.routeId);
-  if (!route) return 'Page not found · Groundline';
-  return `${route.title(match.params)} · Groundline`;
+  if (!route) return 'Page not found · Datumline';
+  return `${route.title(match.params)} · Datumline`;
 }
 
 function signedInBootstrap() {
@@ -112,7 +112,7 @@ function expectEndorsementOnlyInSidebar(label) {
   expect(lines, `${label}: endorsement line elements`).toHaveLength(1);
   const sidebar = getSidebarRegion();
   expect(sidebar.contains(lines[0]), `${label}: the endorsement line sits in the sidebar`).toBe(true);
-  const product = within(sidebar).getByText('Groundline', { exact: true });
+  const product = within(sidebar).getByText('Datumline', { exact: true });
   expect(product.compareDocumentPosition(lines[0]) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   const main = screen.getByRole('main');
   expect(main.textContent.includes(ORGANIZATION.endorsementLine), `${label}: not in main`).toBe(false);
@@ -142,19 +142,19 @@ afterEach(() => {
 
 describe('organization name on the sign-in screen', () => {
   // @spec MDATA-ORG-010, UI-NAV-URL-012
-  it('shows the organization name from GET /api/public/branding, with the title "Sign in · Groundline"', async () => {
+  it('shows the organization name from GET /api/public/branding, with the title "Sign in · Datumline"', async () => {
     const fake = scriptSignInFlow(createFakeApi(), { branding: reply(200, brandingBody(PUBLIC_BRANDING)) });
     await renderApp({ fake });
     await screen.findByLabelText('Work email', { selector: 'input' }, FIND);
     expect(await screen.findByText(PUBLIC_BRANDING.organizationName, { exact: true }, FIND)).toBeInTheDocument();
     expect(fake.requestsTo('GET', '/api/public/branding').length).toBeGreaterThanOrEqual(1);
-    expect(document.title).toBe('Sign in · Groundline');
+    expect(document.title).toBe('Sign in · Datumline');
   });
 });
 
 describe('organization name inside the signed-in app', () => {
   // @spec MDATA-ORG-010, UI-NAV-URL-012
-  it('shows the organization only through the sidebar endorsement line, on every visited route, with "{route title} · Groundline" titles', async () => {
+  it('shows the organization only through the sidebar endorsement line, on every visited route, with "{route title} · Datumline" titles', async () => {
     const fake = scriptLiveRoutes(
       scriptSignedInFlow(createFakeApi(), {
         authMe: AUTH_ME_QA_LEAD,
@@ -164,12 +164,12 @@ describe('organization name inside the signed-in app', () => {
     );
     await renderApp({ fake, hash: '#/work' });
     await screen.findByRole('main', {}, FIND);
-    await waitFor(() => expect(document.title).toBe('My Work · Groundline'), FIND);
+    await waitFor(() => expect(document.title).toBe('My Work · Datumline'), FIND);
 
     for (const hash of VISITS) {
       await goTo(hash);
       expect(document.title, hash).toBe(expectedTitle(hash));
-      expect(document.title, hash).toMatch(/^.+ · Groundline$/);
+      expect(document.title, hash).toMatch(/^.+ · Datumline$/);
       expectNoOrganizationName(hash);
       expectEndorsementOnlyInSidebar(hash);
     }
@@ -185,7 +185,7 @@ describe('organization name inside the signed-in app', () => {
       }),
     );
     await renderApp({ fake, hash: '#/work' });
-    await waitFor(() => expect(document.title).toBe('My Work · Groundline'), FIND);
+    await waitFor(() => expect(document.title).toBe('My Work · Datumline'), FIND);
     const { popup } = await openUserMenu(userEvent.setup(), { name: AUTH_ME_QA_LEAD.data.user.name });
     for (const name of ORGANIZATION_NAMES) {
       expect(popup.innerHTML.includes(name), `user menu holds "${name}"`).toBe(false);
@@ -202,17 +202,17 @@ describe('browser titles', () => {
   }
 
   // @spec UI-NAV-URL-012
-  it('gives every route the browser title "{route title} · Groundline", whatever record is loaded', () => {
+  it('gives every route the browser title "{route title} · Datumline", whatever record is loaded', () => {
     const list = Array.isArray(ROUTES) ? ROUTES : Object.values(ROUTES);
     expect(list.length).toBeGreaterThan(20);
     for (const route of list) {
       const match = matchRoute(sampleHash(route.pattern));
       expect(match.routeId, route.pattern).toBe(route.id);
-      expect(documentTitle(match), route.id).toBe(`${route.title(match.params)} · Groundline`);
+      expect(documentTitle(match), route.id).toBe(`${route.title(match.params)} · Datumline`);
       // A loaded record never brings the organization into the title.
       const record = { id: 'EV-1034', name: 'Test Record', organizationName: ORGANIZATION.name };
       const titled = documentTitle(match, record);
-      expect(titled, route.id).toBe(`${route.title(match.params, record)} · Groundline`);
+      expect(titled, route.id).toBe(`${route.title(match.params, record)} · Datumline`);
       expect(titled.includes(ORGANIZATION.name), route.id).toBe(false);
     }
   });

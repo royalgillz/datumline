@@ -14,7 +14,7 @@
 //     entry or current sessionEpoch gone (`missing`), the user inactive
 //     (`deactivated`), then the expected-user check; every refusal except
 //     `missing` for no record destroys the session;
-//   - the absolute lifetime is 8 hours from sign-in (GL_SESSION_ABSOLUTE_HOURS
+//   - the absolute lifetime is 8 hours from sign-in (DL_SESSION_ABSOLUTE_HOURS
 //     unset), and a request meeting an expired session writes
 //     `user.session_expired` with details.expiry `absolute`;
 //   - a request that passes sets req.actor to { userId, role, programCodes:
@@ -162,7 +162,7 @@ describe('missing session', () => {
   // @spec IAM-PIPE-008, DATA-ERR-010
   it('answers 401 missing for a cookie that maps to no session record', async () => {
     const server = await startPipelineServer();
-    for (const cookie of ['groundline.sid=not-a-session', 'groundline.sid=s%3Aunknown-session-id.invalidsignature']) {
+    for (const cookie of ['datumline.sid=not-a-session', 'datumline.sid=s%3Aunknown-session-id.invalidsignature']) {
       const client = createSessionClient(server.url, { cookie, expectedUserId: QAS.id, origin: ALLOWED_ORIGIN });
       expectUnauthenticated(await client.get(PROBE_PATH), 'missing');
     }

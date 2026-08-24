@@ -37,14 +37,14 @@ import { THEMES, WCAG_22_AA_TAGS } from './helpers/dev-a11y-style.js';
 import { signInAs } from './helpers/sessions.js';
 
 const BASE_URL = 'http://localhost:5174';
-const PRODUCT = 'Groundline';
+const PRODUCT = 'Datumline';
 const LIVE_TIMEOUT = 30000;
 const LEAVE_ALONE = 'EV-1150';
 const FAILURE_MESSAGE = 'Synthetic failure for the slice-4 announcement check.';
 const ROLES = ['qas', 'qa_lead', 'administrator', 'program_director'];
 
 function apiHeaders(user) {
-  return { 'X-Groundline-Expected-User': user.id };
+  return { 'X-Datumline-Expected-User': user.id };
 }
 
 async function getData(page, user, url) {

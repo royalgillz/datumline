@@ -5,7 +5,7 @@
 //
 // createClock({ offsetMs, frozenIso }) is the server clock; it honors the
 // offset and the frozen instant only under NODE_ENV=test or
-// GL_ALLOW_CLOCK_OFFSET=1 (DATA-JOB-014). createManualClock(startIso) is the
+// DL_ALLOW_CLOCK_OFFSET=1 (DATA-JOB-014). createManualClock(startIso) is the
 // test clock with set(iso) and advance(ms). Every clock offers nowMs() and
 // nowIso().
 //
@@ -40,9 +40,9 @@ const ADMIN = TEST_USER.admin;
 const FROZEN_ISO = '2026-03-01T09:30:00.000Z';
 const ONE_DAY_MS = 86_400_000;
 const REAL_TIME_TOLERANCE_MS = 2_000;
-const CLOCK_ENV_KEYS = ['NODE_ENV', 'GL_ALLOW_CLOCK_OFFSET', 'GL_CLOCK_OFFSET_MS', 'GL_CLOCK_FROZEN_ISO'];
+const CLOCK_ENV_KEYS = ['NODE_ENV', 'DL_ALLOW_CLOCK_OFFSET', 'DL_CLOCK_OFFSET_MS', 'DL_CLOCK_FROZEN_ISO'];
 // A store path that is neither the V1.103 store nor the archive; no file is opened.
-const UNUSED_DATA_PATH = join(tmpdir(), 'groundline-clock-test', 'data.json');
+const UNUSED_DATA_PATH = join(tmpdir(), 'datumline-clock-test', 'data.json');
 
 function sleep(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
@@ -70,7 +70,7 @@ async function withEnv(env, fn) {
 
 /** The server clock as server/main.js builds it from the environment. */
 function clockFromEnv(env) {
-  const config = loadConfig({ GL_DATA_PATH: UNUSED_DATA_PATH, ...env });
+  const config = loadConfig({ DL_DATA_PATH: UNUSED_DATA_PATH, ...env });
   return createClock({ offsetMs: config.clockOffsetMs, frozenIso: config.clockFrozenIso });
 }
 
@@ -109,10 +109,10 @@ describe('createClock without overrides', () => {
   });
 });
 
-describe('GL_CLOCK_OFFSET_MS and GL_CLOCK_FROZEN_ISO gate', () => {
+describe('DL_CLOCK_OFFSET_MS and DL_CLOCK_FROZEN_ISO gate', () => {
   // @spec DATA-JOB-014
-  it('honors GL_CLOCK_FROZEN_ISO under NODE_ENV=test: the clock stays at the frozen instant', async () => {
-    const env = { NODE_ENV: 'test', GL_CLOCK_FROZEN_ISO: FROZEN_ISO };
+  it('honors DL_CLOCK_FROZEN_ISO under NODE_ENV=test: the clock stays at the frozen instant', async () => {
+    const env = { NODE_ENV: 'test', DL_CLOCK_FROZEN_ISO: FROZEN_ISO };
     await withEnv(env, async () => {
       const clock = clockFromEnv(env);
       expect(clock.nowIso()).toBe(FROZEN_ISO);
@@ -124,8 +124,8 @@ describe('GL_CLOCK_OFFSET_MS and GL_CLOCK_FROZEN_ISO gate', () => {
   });
 
   // @spec DATA-JOB-014
-  it('honors GL_CLOCK_OFFSET_MS under NODE_ENV=test: the clock runs shifted by the offset, forward or back', async () => {
-    const forward = { NODE_ENV: 'test', GL_CLOCK_OFFSET_MS: String(ONE_DAY_MS) };
+  it('honors DL_CLOCK_OFFSET_MS under NODE_ENV=test: the clock runs shifted by the offset, forward or back', async () => {
+    const forward = { NODE_ENV: 'test', DL_CLOCK_OFFSET_MS: String(ONE_DAY_MS) };
     await withEnv(forward, async () => {
       const clock = clockFromEnv(forward);
       expectOffset(clock, ONE_DAY_MS);
@@ -133,7 +133,7 @@ describe('GL_CLOCK_OFFSET_MS and GL_CLOCK_FROZEN_ISO gate', () => {
       await sleep(30);
       expect(clock.nowMs()).toBeGreaterThan(first);
     });
-    const back = { NODE_ENV: 'test', GL_CLOCK_OFFSET_MS: String(-3_600_000) };
+    const back = { NODE_ENV: 'test', DL_CLOCK_OFFSET_MS: String(-3_600_000) };
     await withEnv(back, async () => {
       expectOffset(clockFromEnv(back), -3_600_000);
     });
@@ -141,15 +141,15 @@ describe('GL_CLOCK_OFFSET_MS and GL_CLOCK_FROZEN_ISO gate', () => {
 
   // @spec DATA-JOB-014
   it.each(['production', 'development'])(
-    'ignores both GL_CLOCK_FROZEN_ISO and GL_CLOCK_OFFSET_MS under NODE_ENV=%s without GL_ALLOW_CLOCK_OFFSET',
+    'ignores both DL_CLOCK_FROZEN_ISO and DL_CLOCK_OFFSET_MS under NODE_ENV=%s without DL_ALLOW_CLOCK_OFFSET',
     async (nodeEnv) => {
-      const frozen = { NODE_ENV: nodeEnv, GL_CLOCK_FROZEN_ISO: FROZEN_ISO };
+      const frozen = { NODE_ENV: nodeEnv, DL_CLOCK_FROZEN_ISO: FROZEN_ISO };
       await withEnv(frozen, async () => {
         const clock = clockFromEnv(frozen);
         expect(clock.nowIso()).not.toBe(FROZEN_ISO);
         expectRealTime(clock);
       });
-      const shifted = { NODE_ENV: nodeEnv, GL_CLOCK_OFFSET_MS: String(ONE_DAY_MS) };
+      const shifted = { NODE_ENV: nodeEnv, DL_CLOCK_OFFSET_MS: String(ONE_DAY_MS) };
       await withEnv(shifted, async () => {
         expectRealTime(clockFromEnv(shifted));
       });
@@ -157,15 +157,15 @@ describe('GL_CLOCK_OFFSET_MS and GL_CLOCK_FROZEN_ISO gate', () => {
   );
 
   // @spec DATA-JOB-014
-  it('honors both settings outside NODE_ENV=test when GL_ALLOW_CLOCK_OFFSET=1', async () => {
-    const frozen = { NODE_ENV: 'production', GL_ALLOW_CLOCK_OFFSET: '1', GL_CLOCK_FROZEN_ISO: FROZEN_ISO };
+  it('honors both settings outside NODE_ENV=test when DL_ALLOW_CLOCK_OFFSET=1', async () => {
+    const frozen = { NODE_ENV: 'production', DL_ALLOW_CLOCK_OFFSET: '1', DL_CLOCK_FROZEN_ISO: FROZEN_ISO };
     await withEnv(frozen, async () => {
       const clock = clockFromEnv(frozen);
       expect(clock.nowIso()).toBe(FROZEN_ISO);
       await sleep(20);
       expect(clock.nowIso()).toBe(FROZEN_ISO);
     });
-    const shifted = { NODE_ENV: 'production', GL_ALLOW_CLOCK_OFFSET: '1', GL_CLOCK_OFFSET_MS: String(ONE_DAY_MS) };
+    const shifted = { NODE_ENV: 'production', DL_ALLOW_CLOCK_OFFSET: '1', DL_CLOCK_OFFSET_MS: String(ONE_DAY_MS) };
     await withEnv(shifted, async () => {
       expectOffset(clockFromEnv(shifted), ONE_DAY_MS);
     });
@@ -238,7 +238,7 @@ describe('the server reads time only through its clock', () => {
   });
 
   // @spec DATA-SEAM-002, DATA-JOB-014
-  it('builds its clock from GL_CLOCK_FROZEN_ISO when createServer receives no clock (NODE_ENV=test)', async () => {
+  it('builds its clock from DL_CLOCK_FROZEN_ISO when createServer receives no clock (NODE_ENV=test)', async () => {
     const savedNodeEnv = process.env.NODE_ENV;
     process.env.NODE_ENV = 'test';
     const temp = await makeTempStoreDir();
@@ -248,12 +248,12 @@ describe('the server reads time only through its clock', () => {
       await writeSiblingFile(temp.dataPath, 'fixture.json', { ok: true });
       const base = loadConfig({
         NODE_ENV: 'test',
-        GL_DATA_PATH: temp.dataPath,
-        GL_HOST: '127.0.0.1',
-        GL_PORT: '0',
-        GL_JOBS: 'off',
-        GL_ALLOWED_ORIGINS: TEST_ORIGIN,
-        GL_CLOCK_FROZEN_ISO: FROZEN_ISO,
+        DL_DATA_PATH: temp.dataPath,
+        DL_HOST: '127.0.0.1',
+        DL_PORT: '0',
+        DL_JOBS: 'off',
+        DL_ALLOWED_ORIGINS: TEST_ORIGIN,
+        DL_CLOCK_FROZEN_ISO: FROZEN_ISO,
       });
       expect(base.clockFrozenIso).toBe(FROZEN_ISO);
       const config = Object.freeze({

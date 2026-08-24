@@ -35,7 +35,7 @@ import { ApiError } from '../../../src/data/api.js';
 import { handleActionResult } from '../../../src/evaluation/actionResults.js';
 import { ActionFeedback } from '../../../src/evaluation/dialogs/actionDialog.jsx';
 import { EVAL_ID } from '../../helpers/ui/evaluation-projections.js';
-import { groundlineSourceFiles, readRepoFile, stripComments } from '../helpers/formatting.js';
+import { datumlineSourceFiles, readRepoFile, stripComments } from '../helpers/formatting.js';
 
 const STATUSES = Object.freeze([0, 200, 400, 403, 404, 409, 422, 500, 502, 503]);
 const UNLISTED = Object.freeze(['ARCHIVE_LOCKED', 'RATE_LIMITED', 'BULK_ITEM_NOT_ELIGIBLE']);
@@ -145,7 +145,7 @@ describe('no evaluation surface branches on the HTTP status of a failure', () =>
 
   // @spec UI-PAGE-ERR-001
   it('reads no error status in src/evaluation/ (the page, its dialogs and its action panels)', () => {
-    const files = groundlineSourceFiles({ extensions: ['.js', '.jsx'] }).filter((rel) => rel.startsWith('src/evaluation/'));
+    const files = datumlineSourceFiles({ extensions: ['.js', '.jsx'] }).filter((rel) => rel.startsWith('src/evaluation/'));
     expect(files).toContain('src/evaluation/actionResults.js');
     const hits = [];
     for (const rel of files) {

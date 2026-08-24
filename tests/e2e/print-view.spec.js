@@ -72,7 +72,7 @@ async function signedIn(browser, role) {
 }
 
 function apiHeaders(user) {
-  return { 'X-Groundline-Expected-User': user.id };
+  return { 'X-Datumline-Expected-User': user.id };
 }
 
 async function getData(session, path) {

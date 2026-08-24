@@ -72,7 +72,7 @@ import { actionEntry, COACH_ACTIONS, coachEntries, coachingAssigned, coachingDel
 import { activeAttemptOf, DIRECTORY, PEOPLE, storedAttempt } from '../../helpers/ui/evaluation-projections.js';
 import { authMeFor, bootstrapWithDirectory, HOUR } from '../../helpers/ui/work-item-fixtures.js';
 
-const RENDERS_KEY = '__groundline6cC1CardPanelRenders';
+const RENDERS_KEY = '__datumline6cC1CardPanelRenders';
 
 /** A vi.mock factory wrapping the module's `exportName` to record each render's props. */
 const recorded = vi.hoisted(
@@ -81,7 +81,7 @@ const recorded = vi.hoisted(
     if (typeof mod[exportName] !== 'function') return mod;
     const { createElement: h } = await import('react');
     function Recorded(props) {
-      (globalThis.__groundline6cC1CardPanelRenders ??= []).push({ panel: exportName, id: props?.evaluation?.id, action: props?.action, host: props?.host });
+      (globalThis.__datumline6cC1CardPanelRenders ??= []).push({ panel: exportName, id: props?.evaluation?.id, action: props?.action, host: props?.host });
       return h(mod[exportName], props);
     }
     return { ...mod, [exportName]: Recorded };

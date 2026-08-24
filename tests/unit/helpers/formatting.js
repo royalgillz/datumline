@@ -12,7 +12,7 @@ export function norm(value) {
   return typeof value === 'string' ? value.replace(new RegExp('[' + String.fromCharCode(0xa0, 0x202f) + ']', 'g'), ' ') : value;
 }
 
-// V1.103 client files under src/ that Groundline never touches or scans.
+// V1.103 client files under src/ that Datumline never touches or scans.
 const V1103_PATHS = ['src/App.jsx', 'src/main.jsx', 'src/lib/', 'src/components/'];
 
 function isV1103(rel) {
@@ -29,9 +29,9 @@ function walk(dirAbs, out) {
   return out;
 }
 
-// Every Groundline client source file (repo-relative, forward slashes) under
+// Every Datumline client source file (repo-relative, forward slashes) under
 // src/ and web/, excluding the V1.103 client files.
-export function groundlineSourceFiles({ extensions = ['.js', '.jsx', '.css', '.html'] } = {}) {
+export function datumlineSourceFiles({ extensions = ['.js', '.jsx', '.css', '.html'] } = {}) {
   const files = [...walk(path.join(REPO_ROOT, 'src'), []), ...walk(path.join(REPO_ROOT, 'web'), [])];
   return files
     .map((abs) => path.relative(REPO_ROOT, abs).split(path.sep).join('/'))

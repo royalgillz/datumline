@@ -45,7 +45,7 @@ import { THEMES, WCAG_22_AA_TAGS } from './helpers/dev-a11y-style.js';
 import { seededGovernanceIds } from './helpers/governance-flow.js';
 import { signInAs } from './helpers/sessions.js';
 
-const PRODUCT = 'Groundline';
+const PRODUCT = 'Datumline';
 const LIVE_TIMEOUT = 30000;
 const WIDE = { width: 1440, height: 900 };
 const NARROW = { width: 390, height: 844 };

@@ -31,7 +31,7 @@
 //     server writes case records.
 // and docs/intent/data-platform/data-platform-design.md (Endpoint style,
 // Error envelope, Two apps side by side: the V1.103 client files under src/
-// stay until the switch and are not Groundline client code).
+// stay until the switch and are not Datumline client code).
 //
 // The store comes from recur-reads-scenario.js: eleven cases A1 to E1 built
 // through the real evaluation and case actions (see that file for the state
@@ -525,11 +525,11 @@ describe('Case people and program names resolved at read time', () => {
 // ---------------------------------------------------------------------------
 // Server-only case writes
 
-/** The V1.103 client files that stay beside Groundline until the switch (data-platform design, Two apps side by side). */
+/** The V1.103 client files that stay beside Datumline until the switch (data-platform design, Two apps side by side). */
 const V1103_CLIENT = ['src/App.jsx', 'src/main.jsx', 'src/lib/', 'src/components/'];
 const SOURCE_EXTENSIONS = /\.(js|jsx|mjs|cjs|ts|tsx)$/;
 
-async function groundlineClientFiles() {
+async function datumlineClientFiles() {
   const out = [];
   async function walk(dir) {
     for (const entry of await readdir(dir, { withFileTypes: true })) {
@@ -553,8 +553,8 @@ const WRITE_PATTERNS = [
 
 describe('Only the server writes recurrence cases', () => {
   // @spec RECUR-CORE-018
-  it('has no Groundline client code that reconciles or writes recurrence cases', async () => {
-    const files = await groundlineClientFiles();
+  it('has no Datumline client code that reconciles or writes recurrence cases', async () => {
+    const files = await datumlineClientFiles();
     const domain = files.find((f) => f.rel === 'src/domain/recurrence.js');
     expect(domain, 'src/domain/recurrence.js must exist and be scanned').toBeDefined();
     expect(domain.text).toMatch(/\breconcileCase\b/);

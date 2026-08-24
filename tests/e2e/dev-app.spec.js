@@ -1,5 +1,5 @@
-// `npm run dev` starts the Groundline app: the Groundline server on
-// 127.0.0.1:3101 and the Groundline Vite dev server on 5174, whose /api
+// `npm run dev` starts the Datumline app: the Datumline server on
+// 127.0.0.1:3101 and the Datumline Vite dev server on 5174, whose /api
 // proxy reaches that server (data-platform design, Building Alongside and
 // Switching Over, Two apps side by side; forLater F11). Playwright's
 // webServer runs the same two commands for this file; the opt-in smoke run
@@ -17,7 +17,7 @@ const PROXIED_HEALTH = 'http://localhost:5174/api/health';
 
 test.describe('npm run dev', () => {
   // @spec DATA-BUILD-003
-  test('serves GET /api/health from the Groundline server on 127.0.0.1:3101 with status ok', async ({ request }) => {
+  test('serves GET /api/health from the Datumline server on 127.0.0.1:3101 with status ok', async ({ request }) => {
     const res = await request.get(DIRECT_HEALTH);
     expect(res.status()).toBe(200);
     const body = await res.json();
@@ -38,7 +38,7 @@ test.describe('npm run dev', () => {
   });
 
   // @spec DATA-BUILD-003, DATA-BUILD-018
-  test('serves the Groundline client on 5174, started by npm run dev with the Groundline server and Vite config', async ({ request }) => {
+  test('serves the Datumline client on 5174, started by npm run dev with the Datumline server and Vite config', async ({ request }) => {
     const page = await request.get('http://localhost:5174/');
     expect(page.status()).toBe(200);
     const html = await page.text();

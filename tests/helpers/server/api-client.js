@@ -99,7 +99,7 @@ export function createApiClient(baseUrl, { userId, origin = baseUrl, expectedUse
   function defaultHeaders(method) {
     const headers = {};
     if (userId) headers[sessionHeader] = userId;
-    if (expectedUserId) headers['X-Groundline-Expected-User'] = expectedUserId;
+    if (expectedUserId) headers['X-Datumline-Expected-User'] = expectedUserId;
     if (!NON_MUTATING.has(method)) {
       headers.Origin = origin;
       headers['Content-Type'] = 'application/json';

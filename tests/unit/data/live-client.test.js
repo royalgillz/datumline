@@ -241,7 +241,7 @@ describe('one stream per browser', () => {
   });
 
   // @spec DATA-LIVE-031
-  it('rebroadcasts every event the leader receives on BroadcastChannel("groundline:events:<userId>")', async () => {
+  it('rebroadcasts every event the leader receives on BroadcastChannel("datumline:events:<userId>")', async () => {
     const leader = await openTab('A');
     await openTab('B');
     const stream = await openStream(leader);

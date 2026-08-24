@@ -72,7 +72,7 @@ import {
 } from '../../helpers/ui/work-item-fixtures.js';
 import { norm } from '../helpers/formatting.js';
 import { installResizeObserverStub } from '../helpers/primitives-part2.jsx';
-import { listGroundlineFiles, stripComments } from '../helpers/tokens-theme-build.js';
+import { listDatumlineFiles, stripComments } from '../helpers/tokens-theme-build.js';
 
 vi.setConfig({ testTimeout: 30000 });
 
@@ -190,7 +190,7 @@ describe('an evaluation time and the notification center days', () => {
 
 describe('the client source never reads the browser zone', () => {
   const code = () =>
-    listGroundlineFiles({ extensions: ['.js', '.jsx'] })
+    listDatumlineFiles({ extensions: ['.js', '.jsx'] })
       .filter(({ rel }) => rel.startsWith('src/'))
       .map(({ abs, rel }) => ({ rel, text: stripComments(readFileSync(abs, 'utf8')) }));
 
@@ -213,9 +213,9 @@ describe('the client source never reads the browser zone', () => {
   }
 
   // @spec UI-DS-TZ-006
-  it('has no local-time getter, resolved browser zone or zone-less locale formatting in any Groundline client file', () => {
+  it('has no local-time getter, resolved browser zone or zone-less locale formatting in any Datumline client file', () => {
     const files = code();
-    expect(files.length, 'Groundline client files to scan').toBeGreaterThan(50);
+    expect(files.length, 'Datumline client files to scan').toBeGreaterThan(50);
     const offenders = files.flatMap(({ rel, text }) => [...text.matchAll(BROWSER_ZONE)].map((m) => `${rel}: ${m[0]}`));
     expect(offenders).toEqual([]);
   });
@@ -343,7 +343,7 @@ describe('an export under a machine zone unlike the organization zone', () => {
   // The server writes the metadata block, its "Generated at" row in UTC and the organization zone.
   const CSV = [
     'Field,Value',
-    'Product,Groundline',
+    'Product,Datumline',
     'Organization,Test Org',
     'Export kind,All Evaluations',
     'Generated at,2026-10-08T16:00:00.000Z (Oct 8 2026 12:00 PM EDT)',

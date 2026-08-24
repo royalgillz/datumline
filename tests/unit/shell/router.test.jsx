@@ -28,7 +28,7 @@ function renderRouter(hash, children = null) {
 
 function expectedTitle(hash, record) {
   const match = matchRoute(hash);
-  return `${routeForHash(hash).title(match.params, record)} · Groundline`;
+  return `${routeForHash(hash).title(match.params, record)} · Datumline`;
 }
 
 beforeEach(() => {
@@ -162,8 +162,8 @@ describe('#/ redirect', () => {
 
 describe('document.title', () => {
   // @spec UI-NAV-URL-005, UI-DS-BRAND-019, UI-DS-A11Y-012
-  it('documentTitle gives "{title} · Groundline", for example "EV-1034 · Groundline"', () => {
-    expect(documentTitle(matchRoute('#/evaluations/EV-1034'))).toBe('EV-1034 · Groundline');
+  it('documentTitle gives "{title} · Datumline", for example "EV-1034 · Datumline"', () => {
+    expect(documentTitle(matchRoute('#/evaluations/EV-1034'))).toBe('EV-1034 · Datumline');
     for (const sample of ROUTE_SAMPLES) {
       expect(documentTitle(matchRoute(sample.hash)), sample.hash).toBe(expectedTitle(sample.hash));
     }
@@ -180,7 +180,7 @@ describe('document.title', () => {
   it('sets document.title on the first page load', async () => {
     document.title = 'Before';
     renderInApp(<RoutedPage />, { role: 'qa_lead', hash: '#/evaluations/EV-1034' });
-    await waitFor(() => expect(document.title).toBe('EV-1034 · Groundline'));
+    await waitFor(() => expect(document.title).toBe('EV-1034 · Datumline'));
   });
 
   // @spec UI-NAV-URL-005, UI-DS-BRAND-019, UI-DS-A11Y-012

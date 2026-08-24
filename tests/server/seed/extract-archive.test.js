@@ -3,7 +3,7 @@
 // Archive of the V1.103 store (data-platform design, Starting Data: Archive
 // and Seed, "Archive of the V1.103 store"; Module Map, Scripts:
 // scripts/seed/extract.mjs) and the server's refusal to read V1.103 files
-// (identity-access design, Starting Data: "The Groundline server never reads
+// (identity-access design, Starting Data: "The Datumline server never reads
 // server/test-users.json or anything under server/archive/").
 //
 // Every extract run works on a temporary repository-shaped tree built by
@@ -167,7 +167,7 @@ describe('npm run seed:extract refuses a missing archive file', () => {
   });
 });
 
-describe('the Groundline server never reads V1.103 credentials or the archive', () => {
+describe('the Datumline server never reads V1.103 credentials or the archive', () => {
   // Matches a reference to server/test-users.json, to the archive directory as
   // a path or path segment, or to an archive file name.
   const TEST_USERS_RE = /test-users/;
@@ -209,11 +209,11 @@ describe('the Groundline server never reads V1.103 credentials or the archive', 
     );
     expect(readsArchive).toEqual([]);
 
-    expect(() => loadConfig({ GL_DATA_PATH: 'server/test-users.json' })).toThrow(/test-users/);
-    expect(() => loadConfig({ GL_DATA_PATH: path.join(REPO_ROOT, 'server', 'test-users.json') })).toThrow(/test-users/);
+    expect(() => loadConfig({ DL_DATA_PATH: 'server/test-users.json' })).toThrow(/test-users/);
+    expect(() => loadConfig({ DL_DATA_PATH: path.join(REPO_ROOT, 'server', 'test-users.json') })).toThrow(/test-users/);
 
-    expect(() => loadConfig({ GL_DATA_PATH: 'server/archive/data-v1.103.json' })).toThrow(/server\/archive/);
-    expect(() => loadConfig({ GL_DATA_PATH: path.join(REPO_ROOT, 'server', 'archive', 'test-users-v1.103.json') })).toThrow(
+    expect(() => loadConfig({ DL_DATA_PATH: 'server/archive/data-v1.103.json' })).toThrow(/server\/archive/);
+    expect(() => loadConfig({ DL_DATA_PATH: path.join(REPO_ROOT, 'server', 'archive', 'test-users-v1.103.json') })).toThrow(
       /server\/archive/,
     );
   });

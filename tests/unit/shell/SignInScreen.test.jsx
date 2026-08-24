@@ -16,7 +16,7 @@
 //   or role="status") placed after the Sign in button in document order;
 // - each demo role chip is a button; the only other buttons on the screen are
 //   Sign in and the Show control;
-// - the Groundline mark is the UI-DS BrandMark (data-brand-tone).
+// - the Datumline mark is the UI-DS BrandMark (data-brand-tone).
 //
 // The captured `next` route is '#/sla/settings' (route 'sla.settings',
 // capability governance.read): the QA Lead holds it and the QAS does not.
@@ -212,12 +212,12 @@ describe('sign-in screen: the form', () => {
 
 describe('sign-in screen: identity and branding', () => {
   // @spec UI-NAV-SIGNIN-001, UI-NAV-SIGNIN-004, IAM-SCREEN-007, UI-DS-BRAND-003, MDATA-ORG-010
-  it('shows the Groundline mark and name, the organization name and endorsement line from GET /api/public/branding, the heading and the three lines', async () => {
+  it('shows the Datumline mark and name, the organization name and endorsement line from GET /api/public/branding, the heading and the three lines', async () => {
     const { container, fake } = await openSignIn();
     expect(fake.requestsTo('GET', '/api/public/branding').length).toBeGreaterThanOrEqual(1);
 
-    expect(container.querySelector('[data-brand-tone]'), 'the Groundline mark').not.toBeNull();
-    expect(screen.getAllByText('Groundline', { exact: true }).length).toBeGreaterThanOrEqual(1);
+    expect(container.querySelector('[data-brand-tone]'), 'the Datumline mark').not.toBeNull();
+    expect(screen.getAllByText('Datumline', { exact: true }).length).toBeGreaterThanOrEqual(1);
     const text = bodyText();
     expect(text).toContain('Test Health Partners');
     expect(screen.getByText('TEST HEALTH · CALL QUALITY', { exact: true })).toBeInTheDocument();
@@ -233,7 +233,7 @@ describe('sign-in screen: identity and branding', () => {
     const { user, fake } = await openSignIn({
       branding: replyError(500, 'INTERNAL_ERROR', 'Something went wrong. Try again.'),
     });
-    expect(screen.getAllByText('Groundline', { exact: true }).length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText('Datumline', { exact: true }).length).toBeGreaterThanOrEqual(1);
     const text = bodyText();
     expect(text).not.toContain('Test Health Partners');
     expect(text).not.toContain('CALL QUALITY');

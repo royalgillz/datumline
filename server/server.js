@@ -1,4 +1,4 @@
-// createServer(options): the whole Groundline server (data-platform design:
+// createServer(options): the whole Datumline server (data-platform design:
 // Module Map `server/server.js`; Component registration; Test seams;
 // Startup validation and unavailable mode; Single-writer guarantee;
 // Live Updates; Background Job Runner; System Health).
@@ -232,8 +232,8 @@ async function openStore({ jsonStore, dataPath, storeDir, registry, fs }) {
     return {
       unavailable: {
         reasonKey: 'schema_outdated',
-        reason: `The data store at ${dataPath} uses schemaVersion ${version}, and this Groundline needs ${CURRENT_SCHEMA_VERSION}. Stop the server, then run ${olderSchemaCommand(version)}.`,
-        message: `The data store uses schemaVersion ${version}, and this Groundline needs ${CURRENT_SCHEMA_VERSION}. Stop the server, then run ${olderSchemaCommand(version)}.`,
+        reason: `The data store at ${dataPath} uses schemaVersion ${version}, and this Datumline needs ${CURRENT_SCHEMA_VERSION}. Stop the server, then run ${olderSchemaCommand(version)}.`,
+        message: `The data store uses schemaVersion ${version}, and this Datumline needs ${CURRENT_SCHEMA_VERSION}. Stop the server, then run ${olderSchemaCommand(version)}.`,
       },
     };
   }
@@ -241,8 +241,8 @@ async function openStore({ jsonStore, dataPath, storeDir, registry, fs }) {
     return {
       unavailable: {
         reasonKey: 'schema_newer',
-        reason: `Data was written by a newer Groundline: the store uses schemaVersion ${version}, and this server supports ${CURRENT_SCHEMA_VERSION}.`,
-        message: `Data was written by a newer Groundline: the store uses schemaVersion ${version}, and this server supports ${CURRENT_SCHEMA_VERSION}.`,
+        reason: `Data was written by a newer Datumline: the store uses schemaVersion ${version}, and this server supports ${CURRENT_SCHEMA_VERSION}.`,
+        message: `Data was written by a newer Datumline: the store uses schemaVersion ${version}, and this server supports ${CURRENT_SCHEMA_VERSION}.`,
       },
     };
   }
@@ -427,7 +427,7 @@ async function startOnLock({ config, registry, iam, notify, clock, timings, fs, 
     stopDelivery();
   };
 
-  // DATA-BACKUP-003: an interval backup after a commit, whatever GL_JOBS says.
+  // DATA-BACKUP-003: an interval backup after a commit, whatever DL_JOBS says.
   const intervalBackups = createCommitBackups({ repo, storeDir, config, fs, logger });
   if (startupBackup?.stampIso) intervalBackups.knowBackup(startupBackup.stampIso);
   const stopBackups = repo.onCommit((commit) => intervalBackups.afterCommit(commit));
@@ -503,7 +503,7 @@ async function startOnLock({ config, registry, iam, notify, clock, timings, fs, 
     return closing;
   }
 
-  logger.info(`Groundline server listening on ${urlFor(config.host, port)}.`, { details: { port, storeEpoch: repo.storeEpoch() } });
+  logger.info(`Datumline server listening on ${urlFor(config.host, port)}.`, { details: { port, storeEpoch: repo.storeEpoch() } });
   return { url: urlFor(config.host, port), port, repo, runner, health, clock, close };
 }
 

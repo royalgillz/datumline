@@ -33,7 +33,7 @@
 //     so each read takes boot.cache afresh;
 //   boot.intents: submit({ action, path, body }) -> { key, promise },
 //     get(key) -> the intent, or undefined once discarded (decision G38);
-//   background reads carry X-Groundline-Background: 1 (area B1).
+//   background reads carry X-Datumline-Background: 1 (area B1).
 //
 // Not covered here: the idle_expired branch of DATA-LOAD-034 (decision G45);
 // the forced-navigation dialog with typed text of IAM-CLIENT-031 (slice 4,
@@ -78,9 +78,9 @@ import {
 const MY_WORK_PATH = '/api/work-items/queries/myWork';
 const MARK_READ_PATH = '/api/notifications/NOTIF-01JA4M3Z8K0000000000000001/actions/markRead';
 const NEW_EPOCH = '01JA4M3Z8KEPOCH00000000001';
-const BACKGROUND = 'x-groundline-background';
+const BACKGROUND = 'x-datumline-background';
 const DEACTIVATED_MESSAGE = 'Your account was deactivated.';
-const SERVER_MESSAGE = 'Groundline hit an unexpected error. Try again.';
+const SERVER_MESSAGE = 'Datumline hit an unexpected error. Try again.';
 
 const MY_WORK_BODY = Object.freeze({
   data: { items: [{ id: 'WI-1', entity: { type: 'evaluation', id: 'EV-1034' } }] },

@@ -1,4 +1,4 @@
-// In-process Groundline server with the real EVAL component (sub-slice 2e),
+// In-process Datumline server with the real EVAL component (sub-slice 2e),
 // for the coaching loop API tests (tests/api/evaluations/coaching.test.js and
 // coaching-access.test.js).
 //

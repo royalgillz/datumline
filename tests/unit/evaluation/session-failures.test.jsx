@@ -117,7 +117,7 @@ const EXPIRED_MESSAGE = 'Your session has expired. Sign in again to continue.';
 const NO_LONGER = `${DELETE} is no longer available:`;
 const CONFLICT_TITLE = `${EVAL_ID} changed while you were working`;
 const ALREADY_SENT = 'This change was already sent with different details.';
-const STORE_DOWN_TITLE = "Groundline's data store is unavailable";
+const STORE_DOWN_TITLE = "Datumline's data store is unavailable";
 const ACTION_TIMEOUT_MS = 30000;
 
 let page;
@@ -688,7 +688,7 @@ describe('a More actions dialog send answered 500', () => {
   // @spec UI-PAGE-ERR-045
   it.each([
     ['INTEGRITY_VIOLATION', 'The change would break a data rule and was not saved.'],
-    ['INTERNAL_ERROR', 'Groundline hit an unexpected error. Try again.'],
+    ['INTERNAL_ERROR', 'Datumline hit an unexpected error. Try again.'],
   ])('shows a danger message with the request ID stating nothing was saved after %s, and keeps the inputs', async (code, message) => {
     const requestId = `req-${code.toLowerCase().replace(/_/g, '-')}`;
     await openAsAdministrator([replyError(500, code, message, { requestId })]);

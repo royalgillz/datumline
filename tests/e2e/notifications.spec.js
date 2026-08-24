@@ -9,7 +9,7 @@
 // tests/e2e/, so the imports below are relative to that final place.
 //
 // Environment: playwright.config.js seeds a disposable store and starts the
-// Groundline server and Vite on 5174 with the clock frozen at the seed anchor
+// Datumline server and Vite on 5174 with the clock frozen at the seed anchor
 // 2026-10-08T16:00:00.000Z (decision G26), so the seeded QAS draft of the
 // "open-draft-b" story (High band, full content, its qas_submission deadline
 // 2026-10-08T21:40Z still ahead) can be submitted without a breach
@@ -91,7 +91,7 @@ test('the QA Lead bell rises live when the QAS submits a High draft, and the new
     expect(before).not.toBeNull();
 
     const qasId = await sessionUserId(qas);
-    const read = await qas.request.get(`${BASE_URL}/api/evaluations/${HIGH_DRAFT_ID}`, { headers: { 'X-Groundline-Expected-User': qasId } });
+    const read = await qas.request.get(`${BASE_URL}/api/evaluations/${HIGH_DRAFT_ID}`, { headers: { 'X-Datumline-Expected-User': qasId } });
     expect(read.status(), `${HIGH_DRAFT_ID} is readable by the QAS`).toBe(200);
     const draft = (await read.json()).data;
     expect(draft.status, `${HIGH_DRAFT_ID} is still the seeded draft; reseed the e2e store (restart the Playwright webServer)`).toBe('draft');
@@ -100,7 +100,7 @@ test('the QA Lead bell rises live when the QAS submits a High draft, and the new
     // form scores against (evaluation-workflow design, Actions: submit; MDATA's
     // draftConfig query).
     const config = await qas.request.post(`${BASE_URL}/api/programs/queries/draftConfig`, {
-      headers: { Origin: BASE_URL, 'Content-Type': 'application/json', 'X-Groundline-Expected-User': qasId },
+      headers: { Origin: BASE_URL, 'Content-Type': 'application/json', 'X-Datumline-Expected-User': qasId },
       data: { programCode: draft.programCode },
     });
     expect(config.status(), await config.text()).toBe(200);
@@ -111,7 +111,7 @@ test('the QA Lead bell rises live when the QAS submits a High draft, and the new
         Origin: BASE_URL,
         'Content-Type': 'application/json',
         'Idempotency-Key': crypto.randomUUID(),
-        'X-Groundline-Expected-User': qasId,
+        'X-Datumline-Expected-User': qasId,
       },
       data: { baseVersion: draft.version, configRevision },
     });

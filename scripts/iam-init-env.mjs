@@ -1,11 +1,11 @@
 // `npm run iam:init-env` (identity-access design: Sessions > Configuration;
 // Code modules `scripts/iam-init-env.mjs`).
 //
-// Writes a random GL_SESSION_SECRET of 48 random bytes (base64url text) to
+// Writes a random DL_SESSION_SECRET of 48 random bytes (base64url text) to
 // `.env`, the gitignored file the server reads its secret from, so the
 // server's refusal message for a missing secret (IAM-CONFIG-002) can point at
 // one command. Other lines of an existing `.env` are kept unchanged; an
-// existing GL_SESSION_SECRET line is replaced, so the file holds the secret
+// existing DL_SESSION_SECRET line is replaced, so the file holds the secret
 // once.
 //
 // `initEnv({ envPath })` is the testable entry; importing the module runs
@@ -21,7 +21,7 @@ import { fileURLToPath } from 'node:url';
 /** Random bytes in a new secret: above the 32-byte minimum (IAM-CONFIG-003). */
 export const SECRET_BYTES = 48;
 
-const SECRET_LINE_RE = /^\s*GL_SESSION_SECRET\s*=.*$/;
+const SECRET_LINE_RE = /^\s*DL_SESSION_SECRET\s*=.*$/;
 
 /** A new random session secret as base64url text. */
 export function newSessionSecret() {
@@ -29,7 +29,7 @@ export function newSessionSecret() {
 }
 
 /**
- * Writes a new GL_SESSION_SECRET to the .env file at `envPath`, keeping every
+ * Writes a new DL_SESSION_SECRET to the .env file at `envPath`, keeping every
  * other line. Resolves to { envPath, replaced } where `replaced` says whether
  * an earlier secret line was replaced.
  * @param {{ envPath: string }} options
@@ -48,7 +48,7 @@ export async function initEnv({ envPath } = {}) {
   if (lines.length > 0 && lines[lines.length - 1] === '') lines.pop();
   const kept = lines.filter((line) => !SECRET_LINE_RE.test(line));
   const replaced = kept.length !== lines.length;
-  kept.push(`GL_SESSION_SECRET=${newSessionSecret()}`);
+  kept.push(`DL_SESSION_SECRET=${newSessionSecret()}`);
   await writeFile(envPath, `${kept.join(newline)}${newline}`, 'utf8');
   return { envPath, replaced };
 }
@@ -65,7 +65,7 @@ if (isMain()) {
   initEnv({ envPath })
     .then(({ replaced }) => {
       const verb = replaced ? 'Replaced' : 'Wrote';
-      process.stdout.write(`${verb} GL_SESSION_SECRET in ${envPath}. Every signed-in browser signs in again after the server restarts.\n`);
+      process.stdout.write(`${verb} DL_SESSION_SECRET in ${envPath}. Every signed-in browser signs in again after the server restarts.\n`);
     })
     .catch((error) => {
       process.stderr.write(`Could not write ${envPath}: ${error.message}\n`);

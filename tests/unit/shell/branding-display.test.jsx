@@ -1,7 +1,7 @@
 // Where the organization's branding appears (master-data design,
 // Organization settings and GET /api/public/branding; shell-and-navigation
 // design, Branding and support contact; design-system Brand): the
-// unavailable-mode screen shows the Groundline identity plus only the branding
+// unavailable-mode screen shows the Datumline identity plus only the branding
 // the tab already holds, browser titles carry the product name and never the
 // organization name, and inside the signed-in app the organization appears
 // through the sidebar endorsement line beneath the product name.
@@ -79,12 +79,12 @@ afterEach(() => {
 describe('unavailable mode and the held branding', () => {
   // The StoreUnavailable screen replaces the sign-in screen (DATA-LOAD-029: instead of any screen).
   // @spec MDATA-READ-026, DATA-LOAD-029
-  it('shows the Groundline identity and the unavailable message only, when no branding read ever succeeded', async () => {
+  it('shows the Datumline identity and the unavailable message only, when no branding read ever succeeded', async () => {
     const fake = await signInWhileUnavailable(storeUnavailable());
     expect(screen.queryByLabelText('Work email', { selector: 'input' })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Sign in' })).toBeNull();
     expect(fake.requestsTo('GET', '/api/public/branding').length).toBeGreaterThanOrEqual(1);
-    expect(screen.getAllByText('Groundline', { exact: true }).length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText('Datumline', { exact: true }).length).toBeGreaterThanOrEqual(1);
     const text = bodyText();
     expect(text).toContain(UNAVAILABLE_MESSAGE);
     expect(text).not.toContain('CARE NETWORK');
@@ -95,7 +95,7 @@ describe('unavailable mode and the held branding', () => {
   // @spec MDATA-READ-026
   it('also shows the branding the tab holds from an earlier successful read', async () => {
     await signInWhileUnavailable(reply(200, brandingBody(BRANDING)));
-    expect(screen.getAllByText('Groundline', { exact: true }).length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText('Datumline', { exact: true }).length).toBeGreaterThanOrEqual(1);
     const text = bodyText();
     expect(text).toContain(UNAVAILABLE_MESSAGE);
     expect(screen.getByText('CARE NETWORK · CALL QUALITY', { exact: true })).toBeInTheDocument();
@@ -105,11 +105,11 @@ describe('unavailable mode and the held branding', () => {
 
 describe('organization display', () => {
   // @spec MDATA-ORG-010
-  it('keeps the browser title to "{route title} · Groundline" with no organization name, on the sign-in screen and in the app', async () => {
+  it('keeps the browser title to "{route title} · Datumline" with no organization name, on the sign-in screen and in the app', async () => {
     const signedOut = scriptSignInFlow(createFakeApi(), { branding: reply(200, brandingBody(BRANDING)) });
     const first = await renderApp({ fake: signedOut });
     await screen.findByLabelText('Work email', { selector: 'input' }, FIND);
-    expect(document.title).toMatch(/^.+ · Groundline$/);
+    expect(document.title).toMatch(/^.+ · Datumline$/);
     expect(document.title).not.toContain('CARE NETWORK');
     first.unmount();
     resetAppGlobals();
@@ -120,7 +120,7 @@ describe('organization display', () => {
     });
     await renderApp({ fake: signedIn, hash: '#/work' });
     await screen.findByRole('heading', { level: 1, name: 'My Work' }, FIND);
-    expect(document.title).toBe('My Work · Groundline');
+    expect(document.title).toBe('My Work · Datumline');
     expect(document.title).not.toContain(BOOTSTRAP_ORGANIZATION.name);
     expect(document.title).not.toContain('CARE NETWORK');
   });
@@ -135,7 +135,7 @@ describe('organization display', () => {
     await screen.findByRole('heading', { level: 1, name: 'My Work' }, FIND);
 
     const sidebar = getSidebarRegion();
-    const product = within(sidebar).getByText('Groundline', { exact: true });
+    const product = within(sidebar).getByText('Datumline', { exact: true });
     const endorsement = within(sidebar).getByText(BOOTSTRAP_ORGANIZATION.endorsementLine, { exact: true });
     expect(product.compareDocumentPosition(endorsement) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
 

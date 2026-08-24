@@ -4,7 +4,7 @@
 // the review decision panel in `review` mode and never inside the shared
 // action panel. This file covers the strip's placement, heading and profile
 // link, the Hide context / Show context toggle remembered under
-// `groundline:cnContext`, the careNavigatorContext query (its body, when it
+// `datumline:cnContext`, the careNavigatorContext query (its body, when it
 // is sent, and its live refetch through RPT's useReportQuery), the score
 // trend row (the Sparkline mapping, accessible name, window and latest
 // average, the empty text), the earlier coaching row (entries, order, cap,
@@ -127,7 +127,7 @@ vi.mock('../../../src/ui/charts/Sparkline.jsx', async (importOriginal) => {
 const CN_NAME = 'Test Navigator One';
 const OTHER_CN_NAME = 'Test Navigator Two';
 const CLOSE = ACTION_LABELS.closeNotEscalated;
-const STORAGE_KEY = 'groundline:cnContext';
+const STORAGE_KEY = 'datumline:cnContext';
 const MRN = 'TST-0042-7781';
 
 // The 8-week trend window: Mondays from Aug 17 to Oct 5, 2026 (START_ISO is Thursday Oct 8).
@@ -371,7 +371,7 @@ describe('heading and toggle', () => {
   });
 
   // @spec UI-PAGE-CONTEXT-004
-  it('is shown by default, hides and shows again, and remembers the choice under groundline:cnContext', async () => {
+  it('is shown by default, hides and shows again, and remembers the choice under datumline:cnContext', async () => {
     await openReview();
     expect(trendRow()).not.toBeNull();
     await click(within(stripRoot()).getByRole('button', { name: 'Hide context' }));

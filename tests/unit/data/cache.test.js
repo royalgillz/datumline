@@ -75,7 +75,7 @@ const LIST_KEY = '/api/evaluations?status=draft';
 const OTHER_KEY = '/api/evaluations?status=submitted';
 const RECORD_KEY = '/api/evaluations/EV-1034';
 const GLOBAL_LOADED_ISO = '2026-10-08T15:00:00.000Z';
-const SERVER_MESSAGE = 'Groundline hit an unexpected error. Try again.';
+const SERVER_MESSAGE = 'Datumline hit an unexpected error. Try again.';
 
 function evaluation(id, version, extra = {}) {
   return { id, version, status: 'draft', programCode: 'HAVEN', careNavigatorName: 'Test CN One', ...extra };

@@ -481,7 +481,7 @@ describe('failed and conflict entries', () => {
     [403, 'FORBIDDEN', 'You cannot save this evaluation.', {}],
     [404, 'NOT_FOUND', 'This evaluation was not found.', {}],
     [409, 'INVALID_TRANSITION', 'This evaluation can no longer be edited.', {}],
-    [500, 'INTERNAL_ERROR', 'Groundline hit an unexpected error. Try again.', {}],
+    [500, 'INTERNAL_ERROR', 'Datumline hit an unexpected error. Try again.', {}],
   ];
 
   for (const [status, code, message, fields] of FINAL) {

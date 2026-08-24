@@ -1,4 +1,4 @@
-// The Groundline mark, drawn from the one brand asset slot (BRAND_ASSETS).
+// The Datumline mark, drawn from the one brand asset slot (BRAND_ASSETS).
 //
 // - Below 24 px: always the simplified three-bar favicon geometry.
 // - 24 px and larger, tone "color": the full mark (its dark-background

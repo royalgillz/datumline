@@ -312,8 +312,8 @@ async function login(deps, req, res) {
 
 /**
  * GET /api/auth/config: `{ demoUsers, environmentName }`. Demo users are
- * listed only in demo mode (GL_DEMO_MODE=1 on a loopback-bound server): the
- * active users whose email domain is GL_DEMO_EMAIL_DOMAIN, as
+ * listed only in demo mode (DL_DEMO_MODE=1 on a loopback-bound server): the
+ * active users whose email domain is DL_DEMO_EMAIL_DOMAIN, as
  * `{ email, role, name }`.
  * @spec IAM-SCREEN-008, IAM-SCREEN-009, IAM-SCREEN-010, IAM-SCREEN-011, IAM-SCREEN-012
  */

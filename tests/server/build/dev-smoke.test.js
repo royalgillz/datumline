@@ -5,17 +5,17 @@
 //
 // Two parts:
 //
-//   1. Static checks that always run: `npm run dev` is the Groundline command,
+//   1. Static checks that always run: `npm run dev` is the Datumline command,
 //      and every package it starts (concurrently, Vite and the plugins of
 //      vite.web.config.js, the server's Express and the React client) is
 //      declared with an exact version and installed.
 //   2. The smoke run, in every Vitest run, on the scratch ports 3190 (API) and
 //      5190 (Vite), so it never meets a developer's app or a Playwright run on
 //      3101 and 5174: it seeds a master-only scratch store in a temporary
-//      folder, starts the unchanged `npm run dev` with GL_PORT and GL_WEB_PORT
+//      folder, starts the unchanged `npm run dev` with DL_PORT and DL_WEB_PORT
 //      naming the scratch ports (the server and vite.web.config.js read them,
-//      DATA-BUILD-028), GL_ALLOWED_ORIGINS the scratch Vite origin,
-//      GL_DATA_PATH on that store and a throwaway GL_SESSION_SECRET (values in
+//      DATA-BUILD-028), DL_ALLOWED_ORIGINS the scratch Vite origin,
+//      DL_DATA_PATH on that store and a throwaway DL_SESSION_SECRET (values in
 //      the environment win over .env), waits for both ports, loads the sign-in page HTML, checks that Vite
 //      serves its module entry and every module the entry imports, reads
 //      GET /api/health through the Vite proxy, then stops the app and checks
@@ -46,7 +46,7 @@ const CLIENT_PORT = 5190;
 const HOSTS = ['127.0.0.1', 'localhost', '[::1]'];
 const START_LIMIT_MS = 120000;
 
-const GROUNDLINE_DEV = 'concurrently -k -n server,client "node --env-file-if-exists=.env server/main.js" "vite --config vite.web.config.js"';
+const DATUMLINE_DEV = 'concurrently -k -n server,client "node --env-file-if-exists=.env server/main.js" "vite --config vite.web.config.js"';
 
 /** Packages `npm run dev` starts, and where package.json declares them. */
 const DEV_PACKAGES = Object.freeze({
@@ -128,11 +128,11 @@ function devEnv(dataPath) {
     ...process.env,
     BROWSER: 'none',
     FORCE_COLOR: '0',
-    GL_PORT: String(API_PORT),
-    GL_WEB_PORT: String(CLIENT_PORT),
-    GL_ALLOWED_ORIGINS: `http://localhost:${CLIENT_PORT}`,
-    GL_DATA_PATH: dataPath,
-    GL_SESSION_SECRET: randomBytes(48).toString('base64url'),
+    DL_PORT: String(API_PORT),
+    DL_WEB_PORT: String(CLIENT_PORT),
+    DL_ALLOWED_ORIGINS: `http://localhost:${CLIENT_PORT}`,
+    DL_DATA_PATH: dataPath,
+    DL_SESSION_SECRET: randomBytes(48).toString('base64url'),
   };
   for (const key of Object.keys(env)) if (key === 'NODE_ENV' || key === 'TEST' || key.startsWith('VITEST')) delete env[key];
   return env;
@@ -176,8 +176,8 @@ async function waitUntilFree(port) {
 
 describe('package.json keeps npm run dev working', () => {
   // @spec DATA-BUILD-007, DATA-BUILD-003
-  it('makes npm run dev start the Groundline server with .env loaded and the Groundline Vite config', () => {
-    expect(readPackageJson().scripts.dev).toBe(GROUNDLINE_DEV);
+  it('makes npm run dev start the Datumline server with .env loaded and the Datumline Vite config', () => {
+    expect(readPackageJson().scripts.dev).toBe(DATUMLINE_DEV);
   });
 
   // @spec DATA-BUILD-007
@@ -195,7 +195,7 @@ describe('package.json keeps npm run dev working', () => {
 describe('npm run dev smoke run', () => {
   // @spec DATA-BUILD-007, DATA-BUILD-028
   it(
-    'starts the Groundline app on the scratch ports 3190 and 5190 over a scratch store and loads its sign-in page',
+    'starts the Datumline app on the scratch ports 3190 and 5190 over a scratch store and loads its sign-in page',
     async () => {
       for (const port of [API_PORT, CLIENT_PORT]) {
         const busy = await fetchOnAnyHost(port, '/', { timeoutMs: 1000 });
@@ -203,7 +203,7 @@ describe('npm run dev smoke run', () => {
       }
       const ownStore = join(REPO_ROOT, 'server', 'store', 'data.json');
       const ownStoreBefore = sha256OfFile(ownStore);
-      const dir = mkdtempSync(join(tmpdir(), 'groundline-dev-smoke-'));
+      const dir = mkdtempSync(join(tmpdir(), 'datumline-dev-smoke-'));
       const dataPath = join(dir, 'data.json');
       const env = devEnv(dataPath);
       seedScratchStore(dataPath, env);
@@ -218,7 +218,7 @@ describe('npm run dev smoke run', () => {
         const page = await waitForPort(CLIENT_PORT, '/', output);
         expect(page.status).toBe(200);
         expect(page.contentType).toMatch(/text\/html/);
-        expect(page.text).toContain('<title>Groundline</title>');
+        expect(page.text).toContain('<title>Datumline</title>');
         expect(page.text).toMatch(/<div id=['"]root['"]><\/div>/);
         expect(page.text).toMatch(/src=['"]\/src\/app\/main\.jsx['"]/);
 

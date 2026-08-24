@@ -8,11 +8,11 @@
 // and resolves to an ExternalIdentity:
 //   { provider, issuer, tenantId, subject, email, emailTrusted, displayName }.
 // An identity never carries a role, programs or groups: those come only from
-// the Groundline user record.
+// the Datumline user record.
 //
 // The pilot has one adapter, `local` (bcrypt passwords in the credentials
 // store, keyed by user ID), enabled only when the server is bound to loopback
-// or GL_AUTH_ALLOW_LOCAL=1. Redirect adapters (`oidc-<name>`, `entra`) are
+// or DL_AUTH_ALLOW_LOCAL=1. Redirect adapters (`oidc-<name>`, `entra`) are
 // deferred, so no redirect provider is ever enabled here and an OIDC route
 // naming one finds nothing (404 NOT_FOUND).
 //
@@ -46,7 +46,7 @@ export function normalizeEmail(value) {
 
 /**
  * Whether the local provider is enabled: loopback binding, or
- * GL_AUTH_ALLOW_LOCAL=1 set explicitly. loadIamConfig computes it as
+ * DL_AUTH_ALLOW_LOCAL=1 set explicitly. loadIamConfig computes it as
  * `localEnabled` from `host` and `allowLocal`.
  * @param {object} config
  */

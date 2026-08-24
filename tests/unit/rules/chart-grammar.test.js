@@ -1,7 +1,7 @@
 // @vitest-environment node
 // The chart grammar source rules (sub-slice 3e, area E1): no legend, pie,
 // donut, gauge, radar or 3D chart, no SVG filter and no drop-shadow anywhere
-// in the Groundline source; Recharts with react-is pinned to the React
+// in the Datumline source; Recharts with react-is pinned to the React
 // version; horizontal 1 px --viz-grid gridlines with no plot fill; charts
 // coloured only from the chart tokens. Each rule is first checked against
 // known-bad and known-good snippets, then run over the real files.
@@ -31,9 +31,9 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 
-import { listGroundlineFiles, readRepoFile, repoFileExists, stripComments } from '../helpers/tokens-theme-build.js';
+import { listDatumlineFiles, readRepoFile, repoFileExists, stripComments } from '../helpers/tokens-theme-build.js';
 
-const files = () => listGroundlineFiles().map(({ abs, rel }) => ({ rel, text: readFileSync(abs, 'utf8') }));
+const files = () => listDatumlineFiles().map(({ abs, rel }) => ({ rel, text: readFileSync(abs, 'utf8') }));
 const codeFiles = () => files().filter((f) => /\.(js|jsx)$/.test(f.rel));
 
 function covered(list, min, what) {
@@ -205,9 +205,9 @@ describe('chart grammar matchers (self-check)', () => {
 });
 
 // ---------------------------------------------------------------------------
-// Rules over the Groundline source
+// Rules over the Datumline source
 
-describe('chart grammar over the Groundline source', () => {
+describe('chart grammar over the Datumline source', () => {
   // @spec UI-DS-BUILD-029, UI-DS-CHART-016, UI-DS-CHART-011
   it('imports no Recharts Legend, Pie, PieChart, RadialBar, RadialBarChart, Radar or RadarChart', () => {
     const out = [];
@@ -255,7 +255,7 @@ describe('chart grammar over the Groundline source', () => {
   });
 
   // @spec UI-DS-CHART-006
-  it('renders charts with Recharts: Groundline chart code imports it', () => {
+  it('renders charts with Recharts: Datumline chart code imports it', () => {
     const users = codeFiles().filter((f) => importSpecifiers(stripComments(f.text)).some((s) => packageOf(s) === 'recharts'));
     expect(users.map((f) => f.rel), 'files importing recharts').not.toEqual([]);
   });

@@ -1,6 +1,6 @@
 // @vitest-environment node
 //
-// Static rules over the Groundline client source (data-platform design,
+// Static rules over the Datumline client source (data-platform design,
 // Client Data Layer: "The client bundle contains no seed or demo data", every
 // server request through src/data/; shell-and-navigation design, Boot and
 // Session States: never seed or demo data). Each rule is first checked against
@@ -50,8 +50,8 @@ function walk(absDir, out = []) {
   return out;
 }
 
-/** Groundline client files under src/: `{ rel, text }`. */
-function groundlineSourceFiles() {
+/** Datumline client files under src/: `{ rel, text }`. */
+function datumlineSourceFiles() {
   return walk(path.join(REPO_ROOT, 'src'))
     .map((abs) => ({ abs, rel: toPosix(path.relative(REPO_ROOT, abs)) }))
     .filter(({ rel }) => !isV1103(rel))
@@ -102,7 +102,7 @@ describe('rule matchers', () => {
   it('flag direct fetch and storage use, not data-layer calls', () => {
     expect(directRequests("const res = await fetch('/api/programs');")).toEqual(['fetch(']);
     expect(directRequests("window.fetch('/api/bootstrap');")).toEqual(['window.fetch(']);
-    expect(directRequests("const v = window.localStorage.getItem('groundline:data');")).toEqual(['localStorage']);
+    expect(directRequests("const v = window.localStorage.getItem('datumline:data');")).toEqual(['localStorage']);
     expect(directRequests("sessionStorage.setItem('k', 'v');")).toEqual(['sessionStorage']);
     expect(directRequests("const body = await api.fetch('/api/programs');")).toEqual([]);
     expect(directRequests("const data = await fetchQuery(['programs'], { fresh: true });")).toEqual([]);
@@ -115,7 +115,7 @@ describe('rule matchers', () => {
 describe('no seed or demo data in the client', () => {
   // @spec DATA-LOAD-021, UI-NAV-BOOT-014
   it('covers the client data layer files', () => {
-    const rels = groundlineSourceFiles().map((f) => f.rel);
+    const rels = datumlineSourceFiles().map((f) => f.rel);
     expect(rels).toContain('src/data/api.js');
     expect(rels).toContain('src/data/boot.js');
     expect(rels.some((rel) => isV1103(rel))).toBe(false);
@@ -123,7 +123,7 @@ describe('no seed or demo data in the client', () => {
 
   // @spec DATA-LOAD-021, UI-NAV-BOOT-014
   it('has no file that imports scripts/seed', () => {
-    const offenders = groundlineSourceFiles()
+    const offenders = datumlineSourceFiles()
       .filter((f) => /\.(js|jsx|mjs)$/.test(f.rel))
       .flatMap((f) => seedImports(f.text).map((spec) => `${f.rel}: ${spec}`));
     expect(offenders).toEqual([]);
@@ -131,7 +131,7 @@ describe('no seed or demo data in the client', () => {
 
   // @spec DATA-LOAD-021, UI-NAV-BOOT-014
   it("has no file whose code contains 'SYN-' or '@test.local'", () => {
-    const offenders = groundlineSourceFiles().flatMap((f) => seedDataLiterals(f.text).map((hit) => `${f.rel}: ${hit}`));
+    const offenders = datumlineSourceFiles().flatMap((f) => seedDataLiterals(f.text).map((hit) => `${f.rel}: ${hit}`));
     expect(offenders).toEqual([]);
   });
 });
@@ -139,7 +139,7 @@ describe('no seed or demo data in the client', () => {
 describe('every server request goes through src/data/', () => {
   // @spec DATA-LOAD-032
   it('has no .jsx under src/shell, src/app or src/ui that calls fetch( or reads localStorage or sessionStorage', () => {
-    const scoped = groundlineSourceFiles().filter((f) => /^src\/(shell|app|ui)\//.test(f.rel) && f.rel.endsWith('.jsx'));
+    const scoped = datumlineSourceFiles().filter((f) => /^src\/(shell|app|ui)\//.test(f.rel) && f.rel.endsWith('.jsx'));
     expect(scoped.length).toBeGreaterThan(0);
     const offenders = scoped.flatMap((f) => directRequests(f.text).map((hit) => `${f.rel}: ${hit}`));
     expect(offenders).toEqual([]);
@@ -148,7 +148,7 @@ describe('every server request goes through src/data/', () => {
   // The data layer owns fetch; no other client file, of any kind, calls it.
   // @spec DATA-LOAD-032
   it('has no .js, .jsx or .mjs file outside src/data/ that calls fetch(', () => {
-    const outside = groundlineSourceFiles().filter((f) => !f.rel.startsWith('src/data/') && /\.(js|jsx|mjs)$/.test(f.rel));
+    const outside = datumlineSourceFiles().filter((f) => !f.rel.startsWith('src/data/') && /\.(js|jsx|mjs)$/.test(f.rel));
     expect(outside.length).toBeGreaterThan(0);
     const offenders = outside.flatMap((f) => [...stripComments(f.text).matchAll(DIRECT_FETCH)].map((m) => `${f.rel}: ${m[0]}`));
     expect(offenders).toEqual([]);
@@ -165,7 +165,7 @@ describe('every server request goes through src/data/', () => {
 describe('React binding', () => {
   // @spec DATA-LOAD-001
   it('exposes the data layer to React through useSyncExternalStore', () => {
-    const dataFiles = groundlineSourceFiles().filter((f) => f.rel.startsWith('src/data/') && /\.(js|jsx)$/.test(f.rel));
+    const dataFiles = datumlineSourceFiles().filter((f) => f.rel.startsWith('src/data/') && /\.(js|jsx)$/.test(f.rel));
     const users = dataFiles.filter((f) => /\buseSyncExternalStore\s*\(/.test(stripComments(f.text))).map((f) => f.rel);
     expect(users.length).toBeGreaterThan(0);
   });

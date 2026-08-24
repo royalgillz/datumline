@@ -1,4 +1,4 @@
-// In-process Groundline server with every real component on a copy of the
+// In-process Datumline server with every real component on a copy of the
 // default master-only seed, for the sub-slice 2h API tests of area A8
 // (GET /api/bootstrap) and any later test that needs a seeded store behind
 // the whole assembly.

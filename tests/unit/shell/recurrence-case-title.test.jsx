@@ -10,7 +10,7 @@
 // Expected behavior comes from
 // docs/intent/workspace-ui/shell-and-navigation/shell-and-navigation-design.md
 // (Routes: `#/recurrence/:id`, route ID `recurrenceCase`; the browser title
-// "{title} · Groundline" from the route's title and the record the page hands
+// "{title} · Datumline" from the route's title and the record the page hands
 // the shell; Breadcrumb "Parent / Current") and decision G180 in
 // docs/research/slice8/decisions-8.md, which the pre-flight records as the
 // reworded UI-NAV-ROUTE-013 (marker kept) and the UI-DS `caseLabel` spec
@@ -71,7 +71,7 @@ describe('the recurrence case route title', () => {
   it('is the case label in the browser title and the breadcrumb once the case is loaded', async () => {
     await openCasePage({ role: 'qa_lead', record: caseRecord('open', { allowedActions: [LOG] }) });
 
-    expect(document.title).toBe(`${CASE_LABEL} · Groundline`);
+    expect(document.title).toBe(`${CASE_LABEL} · Datumline`);
     expect(crumbText()).toBe(`Recurrence cases / ${CASE_LABEL}`);
     const crumbs = screen.getByRole('navigation', { name: 'Breadcrumb' });
     expect(within(crumbs).getByRole('link', { name: 'Recurrence cases' }).getAttribute('href')).toBe('#/recurrence');
@@ -85,12 +85,12 @@ describe('the recurrence case route title', () => {
 
     const pending = deferred();
     await openCasePage({ role: 'qa_lead', responders: { [CASE_ID]: pending } });
-    expect(document.title).toBe('Recurrence case · Groundline');
+    expect(document.title).toBe('Recurrence case · Datumline');
     expect(crumbText()).toBe('Recurrence cases / Recurrence case');
 
     pending.release(reply(200, { data: caseRecord('open', { allowedActions: [LOG] }), meta: { storeEpoch: STORE_EPOCH, storeRev: 42 } }));
     await settle(60);
-    expect(document.title).toBe(`${CASE_LABEL} · Groundline`);
+    expect(document.title).toBe(`${CASE_LABEL} · Datumline`);
     expect(crumbText()).toBe(`Recurrence cases / ${CASE_LABEL}`);
   });
 });

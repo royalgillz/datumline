@@ -67,12 +67,12 @@ import { expect } from '@playwright/test';
 import { METRICS } from '../../../src/domain/metrics/catalog.js';
 import { label, REPORT_AUDIENCE_LABELS, REPORT_CHART_TYPE_LABELS, REPORT_GROUP_BY_LABELS } from '../../../src/ui/labels.js';
 
-export const PRODUCT = 'Groundline';
+export const PRODUCT = 'Datumline';
 export const LIVE_TIMEOUT = 30000;
 export const DEFINITIONS_API = '/api/report-definitions';
 export const AUDIENCE_ROLES = Object.freeze(['qa_lead', 'ops_lead', 'program_director']);
-/** The export file name: `groundline-<slug>-<YYYYMMDD-HHmm>.csv` (RPT CSV Export, Writer). */
-export const EXPORT_FILE_RE = /^groundline-[a-z0-9-]+-\d{8}-\d{4}\.csv$/;
+/** The export file name: `datumline-<slug>-<YYYYMMDD-HHmm>.csv` (RPT CSV Export, Writer). */
+export const EXPORT_FILE_RE = /^datumline-[a-z0-9-]+-\d{8}-\d{4}\.csv$/;
 export const WIDE = Object.freeze({ width: 1280, height: 800 });
 export const NARROW = Object.freeze({ width: 390, height: 844 });
 
@@ -118,7 +118,7 @@ export function reportName(definition, n) {
 export async function asSignedInUser(request) {
   const me = await request.get('/api/auth/me');
   expect(me.status(), 'the session reads its own user').toBe(200);
-  return { headers: { 'X-Groundline-Expected-User': (await me.json()).data.user.id } };
+  return { headers: { 'X-Datumline-Expected-User': (await me.json()).data.user.id } };
 }
 
 /**
@@ -288,7 +288,7 @@ export async function closeExportDialog(page) {
  * latest version at 1280 and 390 px, and version 1), the builder for the
  * Administrator, and the export dialogs. A visit is
  * { hash, title?, viewport, ready?, dialog?: 'export' | 'export-full', drillFrom?: true }:
- *   - `title` the expected document title before " · Groundline" (none: any);
+ *   - `title` the expected document title before " · Datumline" (none: any);
  *   - `ready` locators that must show before checking;
  *   - `dialog` opens the export dialog on the page (export-full ticks
  *     "Include full MRNs" without typing a reason, so no form turns dirty);

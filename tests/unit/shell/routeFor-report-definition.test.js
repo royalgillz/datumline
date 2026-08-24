@@ -91,7 +91,7 @@ function failedIntent(overrides) {
     state: 'failed',
     code: 'INTERNAL_ERROR',
     httpStatus: 500,
-    message: 'Groundline hit an unexpected error. Try again.',
+    message: 'Datumline hit an unexpected error. Try again.',
     requestId: 'req-rpd-0101',
     atIso: NOW_ISO,
     retryable: false,

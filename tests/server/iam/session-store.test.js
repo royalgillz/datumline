@@ -70,7 +70,7 @@ const RECORD_KEYS = [
   'userAgent',
   'userId',
 ].sort();
-const LONG_UA = `Mozilla/5.0 (Windows NT 10.0; Win64; x64) GroundlineTest/${'9'.repeat(160)}`;
+const LONG_UA = `Mozilla/5.0 (Windows NT 10.0; Win64; x64) DatumlineTest/${'9'.repeat(160)}`;
 const SID_A = 'sidAlpha-0123456789abcdefGHIJKLmnopqr';
 const SID_B = 'sidBravo-0123456789abcdefGHIJKLmnopqr';
 const SID_C = 'sidCharlie-0123456789abcdefGHIJKLmnop';
@@ -80,7 +80,7 @@ let stores;
 let logLines;
 
 beforeEach(async () => {
-  temp = await makeTempStoreDir({ prefix: 'groundline-sessions-' });
+  temp = await makeTempStoreDir({ prefix: 'datumline-sessions-' });
   stores = [];
   logLines = [];
 });
@@ -128,7 +128,7 @@ function sessionData({
   createdAtIso = START_ISO,
   lifetimeMs = 8 * HOUR_MS,
   lastActivityAtIso = createdAtIso,
-  userAgent = 'GroundlineTest/1.0',
+  userAgent = 'DatumlineTest/1.0',
   extra = {},
 } = {}) {
   const absoluteExpiresAtIso = new Date(Date.parse(createdAtIso) + lifetimeMs).toISOString();

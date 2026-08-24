@@ -1,4 +1,4 @@
-// In-process Groundline server with the real NOTIF component driven by real
+// In-process Datumline server with the real NOTIF component driven by real
 // evaluation actions, for the recipient resolution, eligibility filter,
 // actor exclusion and no-recipient tests of sub-slice 2g, area A3
 // (tests/api/notifications/recipients.test.js and eligibility.test.js).

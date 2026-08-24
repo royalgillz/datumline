@@ -21,7 +21,7 @@ async function go(page, hash) {
 }
 
 async function apiData(page, user, path) {
-  const res = await page.request.get(path, { headers: { 'X-Groundline-Expected-User': user.id } });
+  const res = await page.request.get(path, { headers: { 'X-Datumline-Expected-User': user.id } });
   expect(res.status(), await res.text()).toBe(200);
   return (await res.json()).data;
 }

@@ -1,4 +1,4 @@
-// In-process Groundline server with the real EVAL component (sub-slice 2e),
+// In-process Datumline server with the real EVAL component (sub-slice 2e),
 // for the evaluation workflow API tests under tests/api/evaluations/ (areas
 // A4 to A10).
 //

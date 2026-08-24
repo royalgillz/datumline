@@ -1006,7 +1006,7 @@ describe('loading, empty, error and stale states', () => {
 
   // @spec UI-WORK-STATE-018
   it('shows an error EmptyState with the message, the request ID and Retry in place of the table, and Retry reloads', async () => {
-    const message = 'Groundline hit an unexpected error. Try again.';
+    const message = 'Datumline hit an unexpected error. Try again.';
     const { fake, user } = await openApp('qa_lead', {
       list: [replyError(500, 'INTERNAL', message, { requestId: 'req-list-0042' }), pagedList(SIXTY)],
     });
@@ -1056,7 +1056,7 @@ describe('loading, empty, error and stale states', () => {
       expect(listRequests(fake).length, 'one read at 500 ms').toBe(before + 1);
       await pause(1200);
       expect(listRequests(fake).length, 'one read for the burst').toBe(before + 1);
-      expect(listRequests(fake).at(-1).headers['x-groundline-background']).toBe('1');
+      expect(listRequests(fake).at(-1).headers['x-datumline-background']).toBe('1');
 
       // A steady stream, a ref every 200 ms for 1.6 s: a trailing debounce would never read while it lasts.
       // Windows open at 0, 600 and 1200 ms and close at 500, 1100 and 1700 ms, so two reads land inside the 1.6 s.

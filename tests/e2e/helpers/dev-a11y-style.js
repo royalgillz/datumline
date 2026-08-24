@@ -122,7 +122,7 @@ export function sampleHashFor(pattern) {
 }
 
 /**
- * ROUTES from src/shell/routes.js, read in the browser through the Groundline
+ * ROUTES from src/shell/routes.js, read in the browser through the Datumline
  * dev server (which resolves /src/ to the repository src folder), as
  * [{ id, pattern, public }].
  */
@@ -298,7 +298,7 @@ export function listRepoFiles(relDir) {
 const DEV_DIRS = ['src/ui/dev/', 'src/shell/dev/'];
 const V1103_SRC = ['src/App.jsx', 'src/main.jsx', 'src/lib/', 'src/components/'];
 
-/** Groundline client source outside the development-only folders. */
+/** Datumline client source outside the development-only folders. */
 export function productionSourceText() {
   return listRepoFiles('src')
     .filter((rel) => /\.(js|jsx)$/.test(rel))

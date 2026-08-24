@@ -98,7 +98,7 @@ describe('the store lock', () => {
 
       await expect(restoreOf(prepared, log)).rejects.toThrow(liveLockText(process.pid, LOCK_STARTED_ISO));
       expect(liveLockText(process.pid, LOCK_STARTED_ISO)).toBe(
-        `Stop the Groundline server (pid ${process.pid}, started 2026-10-10T11:30:00.000Z) first, then run the command again.`,
+        `Stop the Datumline server (pid ${process.pid}, started 2026-10-10T11:30:00.000Z) first, then run the command again.`,
       );
 
       await expectNothingChanged(prepared, { lockKept: true });
@@ -331,7 +331,7 @@ describe('a backup with an older schemaVersion', () => {
       await expectNothingChanged(prepared);
 
       // Follow the advice: the backup and credentials.json into an empty folder, migrate there, restore the copy.
-      const scratch = await makeTempStoreDir({ prefix: 'groundline-restore-forward-' });
+      const scratch = await makeTempStoreDir({ prefix: 'datumline-restore-forward-' });
       try {
         await copyFile(prepared.backupPath, scratch.dataPath);
         await copyFile(prepared.credentialsPath, join(scratch.dir, 'credentials.json'));

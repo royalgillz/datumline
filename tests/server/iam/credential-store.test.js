@@ -123,7 +123,7 @@ let clock;
 let credentialsPath;
 
 beforeEach(async () => {
-  temp = await makeTempStoreDir({ prefix: 'groundline-cred-store-' });
+  temp = await makeTempStoreDir({ prefix: 'datumline-cred-store-' });
   clock = createManualClock(START_ISO);
   credentialsPath = join(temp.dir, 'credentials.json');
 });

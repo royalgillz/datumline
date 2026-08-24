@@ -29,7 +29,7 @@
 // sends no write: opening a page or the side panel without acting changes
 // nothing, and no input is typed, so no unsaved-changes guard fires.
 //
-// The dark-theme gate is closed in the Groundline build, so the dark pass
+// The dark-theme gate is closed in the Datumline build, so the dark pass
 // sets data-theme="dark" on <html> after each navigation, as the slice-5
 // crawl does.
 //
@@ -47,7 +47,7 @@ import { assignedToOps, coachingSubmitted } from './helpers/coaching-fixtures.js
 import { createSubmittedEvaluation } from './helpers/review-fixtures.js';
 import { signInAs } from './helpers/sessions.js';
 
-const PRODUCT = 'Groundline';
+const PRODUCT = 'Datumline';
 const ID_FONT = 'ui-monospace, "Cascadia Mono", Consolas, monospace';
 const LIVE_TIMEOUT = 30000;
 const WIDE = { width: 1280, height: 800 };

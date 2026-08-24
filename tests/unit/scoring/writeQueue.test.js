@@ -124,7 +124,7 @@ function run(state, ...events) {
 }
 
 const ERRORS = Object.freeze({
-  network: { status: 0, code: 'NETWORK_ERROR', message: 'Groundline could not be reached.', retryable: true, fields: {}, requestId: null, details: {} },
+  network: { status: 0, code: 'NETWORK_ERROR', message: 'Datumline could not be reached.', retryable: true, fields: {}, requestId: null, details: {} },
   timeout: { status: 0, code: 'REQUEST_TIMEOUT', message: 'The request timed out.', retryable: true, fields: {}, requestId: null, details: {} },
   unavailable: {
     status: 503,

@@ -86,7 +86,7 @@ import {
   workItem,
 } from '../../helpers/ui/work-item-fixtures.js';
 
-const SERVER_MESSAGE = 'Groundline hit an unexpected error. Try again.';
+const SERVER_MESSAGE = 'Datumline hit an unexpected error. Try again.';
 const DEBOUNCE_MS = 500;
 const QUIET_MS = 2_000;
 
@@ -167,7 +167,7 @@ describe('the first boot', () => {
   // @spec UI-WORK-STATE-002, UI-WORK-STATE-021
   it('shows the shell LoadFailed state, without a skeleton, when the My Work query fails during the first boot', async () => {
     await openMyWork({ role: 'qa_lead', items: baseItems(), firstResponse: replyError(500, 'INTERNAL_ERROR', SERVER_MESSAGE) });
-    expect(screen.getByText('Groundline could not load your workspace')).toBeInTheDocument();
+    expect(screen.getByText('Datumline could not load your workspace')).toBeInTheDocument();
     expect(screen.getByText(SERVER_MESSAGE)).toBeInTheDocument();
     expect(myWorkHeading()).toBeNull();
     expect(document.querySelector('[data-slot="skeleton"]')).toBeNull();
@@ -323,7 +323,7 @@ describe('resync', () => {
     await settle(40);
     const reads = page.myWorkRequests();
     expect(reads).toHaveLength(start + 1);
-    expect(reads.at(-1).headers['x-groundline-background']).toBe('1');
+    expect(reads.at(-1).headers['x-datumline-background']).toBe('1');
 
     // Ready on the bootstrap alone: the page and its kept rows are shown while My Work loads.
     expect(myWorkHeading()).not.toBeNull();

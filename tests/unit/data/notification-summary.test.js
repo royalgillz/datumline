@@ -192,7 +192,7 @@ describe('loading and failing summaries', () => {
   it('enters error with the failed request ID when the summary request fails, keeps the workspace Ready, and Retry loads it', async () => {
     await openTab({
       summary: [
-        replyError(500, 'INTERNAL_ERROR', 'Groundline hit an unexpected error. Try again.', { requestId: 'req-notif-0004' }),
+        replyError(500, 'INTERNAL_ERROR', 'Datumline hit an unexpected error. Try again.', { requestId: 'req-notif-0004' }),
         summaryReply({ unreadCount: 2, unreadActionCount: 0 }),
       ],
     });

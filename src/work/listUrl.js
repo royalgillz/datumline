@@ -29,8 +29,8 @@ const TABLE_BELOW_PX = 768;
 // One value per page load (the SearchPage rule): history state survives a
 // reload, so a mark written by an earlier load tells this load it was reloaded.
 const PAGE_LOAD = typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : String(Math.random());
-const MRN_MARK = 'groundlineMrnFilter';
-const CURSOR_STACK = 'groundlineCursorStack';
+const MRN_MARK = 'datumlineMrnFilter';
+const CURSOR_STACK = 'datumlineCursorStack';
 
 export const MRN_NOTICE = 'The MRN filter is not kept after a reload';
 

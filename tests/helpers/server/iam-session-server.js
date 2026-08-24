@@ -1,4 +1,4 @@
-// In-process Groundline server with the real IAM component, for the session
+// In-process Datumline server with the real IAM component, for the session
 // cookie and session store API tests of sub-slice 2b (identity-access design:
 // Sessions, Code modules; data-platform design: Test seams). The assembly is
 // the `data` component, IAM built by createIamComponent({ env, fs }), a stub
@@ -8,12 +8,12 @@
 // shortened timings and scheduling off.
 //
 // Unlike startTestServer, this helper can start a second server on the same
-// directory (to check a restart), and it leaves GL_ALLOWED_ORIGINS unset so
-// the server uses the default Groundline origins.
+// directory (to check a restart), and it leaves DL_ALLOWED_ORIGINS unset so
+// the server uses the default Datumline origins.
 //
 // The store holds one active Administrator, and credentials.json holds a
 // cost-4 bcrypt hash of TEST_PASSWORD for that user at sessionEpoch 1, and
-// iamEnv sets GL_TEST_PASSWORD_COST to 4 (IAM-CONFIG-018), so a sign-in
+// iamEnv sets DL_TEST_PASSWORD_COST to 4 (IAM-CONFIG-018), so a sign-in
 // performs no rehash.
 // Test data only: every name and email below is fictional and no record holds PHI.
 // @spec DATA-SEAM-001, DATA-SEAM-002, DATA-SEAM-003
@@ -36,10 +36,10 @@ import { dataComponent, TEST_ORIGIN } from './test-server.js';
 import { START_ISO, TEST_TIMINGS } from './timings.js';
 
 /** A session secret of 48 bytes (test value only). */
-export const IAM_TEST_SECRET = 'groundline-test-secret-A-0123456789abcdefghijklm';
+export const IAM_TEST_SECRET = 'datumline-test-secret-A-0123456789abcdefghijklm';
 
 /** A second session secret of 48 bytes, for rotation tests (test value only). */
-export const IAM_TEST_SECRET_B = 'groundline-test-secret-B-0123456789abcdefghijklm';
+export const IAM_TEST_SECRET_B = 'datumline-test-secret-B-0123456789abcdefghijklm';
 
 /** The Administrator's password (12 to 64 characters, no email local part). */
 export const TEST_PASSWORD = 'violet-harbor-lantern-2026';
@@ -120,17 +120,17 @@ export function createSessionStubMdata() {
 }
 
 /**
- * The platform Config for a store at dataPath. GL_ALLOWED_ORIGINS is left
- * unset, so allowedOrigins holds the default Groundline origins.
+ * The platform Config for a store at dataPath. DL_ALLOWED_ORIGINS is left
+ * unset, so allowedOrigins holds the default Datumline origins.
  */
 export function buildIamTestConfig({ dataPath, dir }) {
-  const base = loadConfig({ NODE_ENV: 'test', GL_DATA_PATH: dataPath, GL_HOST: '127.0.0.1', GL_PORT: '0', GL_JOBS: 'off' });
+  const base = loadConfig({ NODE_ENV: 'test', DL_DATA_PATH: dataPath, DL_HOST: '127.0.0.1', DL_PORT: '0', DL_JOBS: 'off' });
   return Object.freeze({ ...base, dataPath, storeDir: dir, host: '127.0.0.1', port: 0, jobsEnabled: false, nodeEnv: 'test' });
 }
 
 /** The IAM environment object: the test secret, loopback host and test mode, plus overrides. */
 export function iamEnv(overrides = {}) {
-  return { NODE_ENV: 'test', GL_HOST: '127.0.0.1', GL_SESSION_SECRET: IAM_TEST_SECRET, GL_TEST_PASSWORD_COST: '4', ...overrides };
+  return { NODE_ENV: 'test', DL_HOST: '127.0.0.1', DL_SESSION_SECRET: IAM_TEST_SECRET, DL_TEST_PASSWORD_COST: '4', ...overrides };
 }
 
 /**
@@ -146,7 +146,7 @@ export function iamEnv(overrides = {}) {
 export async function startIamSessionServer(opts = {}) {
   process.env.NODE_ENV = 'test';
   const reuse = Boolean(opts.dir);
-  const temp = opts.dir ?? (await makeTempStoreDir({ prefix: 'groundline-iam-' }));
+  const temp = opts.dir ?? (await makeTempStoreDir({ prefix: 'datumline-iam-' }));
   const { dir, dataPath } = temp;
   const clock = opts.clock ?? createManualClock(START_ISO);
   const lines = [];
@@ -227,11 +227,11 @@ export function unsignCookieValue(value) {
 }
 
 /**
- * POST /api/auth/login as a browser on the Groundline Vite origin.
+ * POST /api/auth/login as a browser on the Datumline Vite origin.
  * @param {string} url server base URL
  * @param {{ email?: string, password?: string, origin?: string, userAgent?: string }} [options]
  */
-export function signIn(url, { email = ADMIN_EMAIL, password = TEST_PASSWORD, origin = TEST_ORIGIN, userAgent = 'GroundlineTest/1.0' } = {}) {
+export function signIn(url, { email = ADMIN_EMAIL, password = TEST_PASSWORD, origin = TEST_ORIGIN, userAgent = 'DatumlineTest/1.0' } = {}) {
   return sendRequest(url, 'POST', '/api/auth/login', {
     headers: { Origin: origin, 'Content-Type': 'application/json', 'User-Agent': userAgent },
     payload: JSON.stringify({ email, password }),
@@ -239,7 +239,7 @@ export function signIn(url, { email = ADMIN_EMAIL, password = TEST_PASSWORD, ori
 }
 
 /**
- * A GET with a session cookie; expectedUserId adds X-Groundline-Expected-User.
+ * A GET with a session cookie; expectedUserId adds X-Datumline-Expected-User.
  * @param {string} url
  * @param {string} path
  * @param {{ cookie?: string, expectedUserId?: string }} [options]
@@ -248,7 +248,7 @@ export function getWithCookie(url, path, { cookie, expectedUserId } = {}) {
   return sendRequest(url, 'GET', path, {
     headers: {
       ...(cookie ? { Cookie: cookie } : {}),
-      ...(expectedUserId ? { 'X-Groundline-Expected-User': expectedUserId } : {}),
+      ...(expectedUserId ? { 'X-Datumline-Expected-User': expectedUserId } : {}),
     },
   });
 }

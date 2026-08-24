@@ -15,7 +15,7 @@
 //      action and on every bulk item (DATA-CONC-001); every failing path is
 //      listed
 //      pre-action activations for actions declared attemptChanging, run even
-//      when GL_JOBS=off, with the request's ID and source (DATA-CHECK-015,
+//      when DL_JOBS=off, with the request's ID and source (DATA-CHECK-015,
 //      DATA-CHECK-017, DATA-JOB-015)
 //   8  the writer queue: STORE_BUSY (the repository's writer)
 //      inside the transaction: the Actor rebuilt from the user record

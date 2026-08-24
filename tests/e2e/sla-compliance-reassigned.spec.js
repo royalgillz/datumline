@@ -15,7 +15,7 @@
 // to that final place.
 //
 // Environment: playwright.config.js seeds a disposable store and starts the
-// Groundline server (clock frozen at the seed anchor) and Vite on 5174.
+// Datumline server (clock frozen at the seed anchor) and Vite on 5174.
 // Decision G175 of docs/research/slice7/decisions-7.md: the scenario drives a
 // fresh qa_lead_review record (review-fixtures.js createSubmittedEvaluation)
 // and moves its owner through reassign-fixtures.js reassignedTo, so no seeded
@@ -62,7 +62,7 @@ async function goToHash(page, hash) {
 }
 
 async function readOf(session, id) {
-  const res = await session.page.request.get(`${BASE_URL}/api/evaluations/${id}`, { headers: { 'X-Groundline-Expected-User': session.user.id } });
+  const res = await session.page.request.get(`${BASE_URL}/api/evaluations/${id}`, { headers: { 'X-Datumline-Expected-User': session.user.id } });
   expect(res.status(), await res.text()).toBe(200);
   return (await res.json()).data;
 }

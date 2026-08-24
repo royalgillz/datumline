@@ -3,7 +3,7 @@
 // "Logic in App.jsx with no Phase-1 equivalent (and no tests)") lists the
 // V1.103 functions the Phase-1 libraries never covered. This ledger gives each
 // one exactly one disposition:
-//   - tested:  its Groundline counterpart is exported by the named source
+//   - tested:  its Datumline counterpart is exported by the named source
 //              file, and the named test file exercises it (the test file
 //              names the counterpart, or the `evidence` text where the test
 //              reaches it through a pipeline);

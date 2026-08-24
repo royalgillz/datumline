@@ -1,4 +1,4 @@
-// In-process Groundline server for the slice-10 user administration API
+// In-process Datumline server for the slice-10 user administration API
 // tests (sub-slice 10b, areas B2 to B6): setup, reset and link tokens, the
 // public password routes, own-password change, the user actions, access
 // changes and user import.
@@ -94,7 +94,7 @@ function seededTokenEntries(tokens, byKey, nowIso) {
  *   signIn?: string[],
  * }} [opts]
  *   setup: more API calls as the Administrator on the preparing server (prepareEvalStore);
- *   env: IAM environment overrides (for example GL_PUBLIC_ORIGIN);
+ *   env: IAM environment overrides (for example DL_PUBLIC_ORIGIN);
  *   signIn: account keys signed in at start (default ['admin']); `server.client` is the first
  */
 export async function startUserAdminServer({ accounts, setup, clockIso = EVAL_START_ISO, env = {}, tokens = [], signIn: signInKeys = ['admin'] } = {}) {

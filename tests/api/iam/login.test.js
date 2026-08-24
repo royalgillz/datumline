@@ -11,7 +11,7 @@
 //
 // Contracts these tests rely on beyond the designs:
 //   - the login body is `{ email, password }` and the route takes no
-//     `Idempotency-Key`; the session cookie is `groundline.sid` (http);
+//     `Idempotency-Key`; the session cookie is `datumline.sid` (http);
 //   - the bcrypt comparison is observed through a pass-through spy on
 //     bcryptjs `compare` and `compareSync`; the gate used by the concurrency
 //     tests holds only the asynchronous `compare`, which is what lets the
@@ -71,7 +71,7 @@ import {
 
 const INVALID_MESSAGE = 'Email or password is incorrect.';
 const INACTIVE_MESSAGE = 'This account is inactive. Contact your Administrator.';
-const ABSOLUTE_EXPIRY_ISO = '2026-10-05T22:00:00.000Z'; // START_ISO + 8 h (GL_SESSION_ABSOLUTE_HOURS default)
+const ABSOLUTE_EXPIRY_ISO = '2026-10-05T22:00:00.000Z'; // START_ISO + 8 h (DL_SESSION_ABSOLUTE_HOURS default)
 const SYSTEM_TX = Object.freeze({ source: 'system', actor: { system: true, jobName: null } });
 
 const { admin, qas, inactive, noPassword, archived } = LOGIN_USER;
@@ -132,7 +132,7 @@ describe('POST /api/auth/login, success', () => {
     expect(user).toMatchObject({ id: admin.id, name: 'Test Administrator', email: 'admin@test.local', role: 'administrator', programCodes: [] });
     expect([...user.capabilities].sort()).toEqual([...capabilitiesFor('administrator')].sort());
     expect(session).toEqual({ provider: 'local', absoluteExpiresAtIso: ABSOLUTE_EXPIRY_ISO, idleTimeoutMinutes: null, idleExpiresAtIso: null });
-    expect(sessionCookieOf(res)).toMatch(/^groundline\.sid=.+/);
+    expect(sessionCookieOf(res)).toMatch(/^datumline\.sid=.+/);
   }, 30_000);
 
   // @spec IAM-LOGIN-018, IAM-IDP-003
@@ -231,7 +231,7 @@ describe('POST /api/auth/login, success', () => {
   // @spec IAM-LOGIN-016
   it('ignores a cookie value chosen by someone else and issues its own session ID', async () => {
     const server = await startIamServer();
-    const planted = 'groundline.sid=planted-session-id-from-another-tab';
+    const planted = 'datumline.sid=planted-session-id-from-another-tab';
 
     const res = await signIn(server, 'admin@test.local', PASSWORD, { cookie: planted });
 
@@ -291,11 +291,11 @@ describe('POST /api/auth/login, success', () => {
   }, 30_000);
 
   // @spec IAM-CONFIG-018
-  it('under NODE_ENV=test with GL_TEST_PASSWORD_COST, keeps a hash at that cost and upgrades a lower one to it', async () => {
+  it('under NODE_ENV=test with DL_TEST_PASSWORD_COST, keeps a hash at that cost and upgrades a lower one to it', async () => {
     const archivedHash = await hashFor(PASSWORD, 10);
 
     // Cost 10 is not below the configured 10: the sign-in records its time and keeps the hash.
-    const keeping = await startIamServer({ env: { GL_TEST_PASSWORD_COST: '10' } });
+    const keeping = await startIamServer({ env: { DL_TEST_PASSWORD_COST: '10' } });
     expect((await signIn(keeping, 'archived@test.local', PASSWORD)).status).toBe(200);
     await vi.waitFor(
       async () => expect((await readCredentialsFile(keeping)).signIns.some((s) => s.userId === archived.id)).toBe(true),
@@ -304,7 +304,7 @@ describe('POST /api/auth/login, success', () => {
     expect((await readCredentialsFile(keeping)).credentials.find((c) => c.userId === archived.id).passwordHash).toBe(archivedHash);
 
     // Cost 10 is below the configured 11: the hash is replaced by a cost-11 hash of the same password.
-    const upgrading = await startIamServer({ env: { GL_TEST_PASSWORD_COST: '11' } });
+    const upgrading = await startIamServer({ env: { DL_TEST_PASSWORD_COST: '11' } });
     expect((await signIn(upgrading, 'archived@test.local', PASSWORD)).status).toBe(200);
     await vi.waitFor(
       async () => expect(costOf((await readCredentialsFile(upgrading)).credentials.find((c) => c.userId === archived.id).passwordHash)).toBe(11),

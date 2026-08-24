@@ -274,7 +274,7 @@ describe('request IDs in every log line of a request', () => {
 
 describe('pre-action activations', () => {
   // @spec DATA-JOB-015, DATA-CHECK-015, DATA-CHECK-017
-  it('runs the activation job once before an attempt-changing action with GL_JOBS=off, as the job actor with the request ID', async () => {
+  it('runs the activation job once before an attempt-changing action with DL_JOBS=off, as the job actor with the request ID', async () => {
     const widget = buildWidget();
     const parts = assembly({ fixtureOptions: { preAction: { mode: 'write' } } });
     const server = await startTestServer({ ...parts, store: buildDocument({ widgets: [widget] }), config: { jobsEnabled: false } });

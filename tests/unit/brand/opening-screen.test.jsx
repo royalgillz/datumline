@@ -1,4 +1,4 @@
-// The opening screen ("Opening Groundline"): the colour mark, whose --accent
+// The opening screen ("Opening Datumline"): the colour mark, whose --accent
 // ground line passes 3:1 only on --surface, sits on a --surface card centred
 // on the --bg page, never directly on --bg. From build slice 2 the opening
 // screen is the CheckingSession screen, so GET /api/auth/me is held
@@ -28,11 +28,11 @@ afterEach(() => {
 describe('opening screen', () => {
   // @spec UI-DS-BRAND-025, UI-NAV-BOOT-002
   // A fresh App import (renderApp resets the module graph) can take several seconds under load.
-  it('draws the 48 px colour mark and "Opening Groundline" on a --surface card over the --bg page', { timeout: 20000 }, async () => {
+  it('draws the 48 px colour mark and "Opening Datumline" on a --surface card over the --bg page', { timeout: 20000 }, async () => {
     const fake = createFakeApi().on('GET', '/api/auth/me', deferred());
     const { container } = await renderApp({ fake });
     const status = screen.getByRole('status');
-    expect(status).toHaveTextContent('Opening Groundline');
+    expect(status).toHaveTextContent('Opening Datumline');
 
     const mark = container.querySelector('[data-brand-tone="color"]');
     expect(mark, 'the colour mark').not.toBeNull();

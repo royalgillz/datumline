@@ -86,7 +86,7 @@ const SAVE_LABEL = ACTION_LABELS.update; // "Save draft"
 const SUBMIT_LABEL = ACTION_LABELS.submit;
 const DELETE_LABEL = ACTION_LABELS.deleteDraft;
 
-const NETWORK_TEXT = 'Not saved: Groundline could not be reached';
+const NETWORK_TEXT = 'Not saved: Datumline could not be reached';
 
 const QAS_USER = Object.freeze({ id: 'USR-0001', name: 'Test QAS', role: 'qas', programCodes: ['HAVEN'] });
 
@@ -113,7 +113,7 @@ function failedIntent(overrides = {}) {
     state: 'failed',
     code: 'INTERNAL_ERROR',
     httpStatus: 500,
-    message: 'Groundline hit an unexpected error. Try again.',
+    message: 'Datumline hit an unexpected error. Try again.',
     requestId: 'req-save-0101',
     retryable: false,
     ...overrides,
@@ -422,11 +422,11 @@ describe('SaveStatus: the states of DATA saveStatus', () => {
   });
 
   // @spec UI-NAV-SAVE-014
-  it('reads "Not saved: Groundline could not be reached" when the intent failed at the network', () => {
+  it('reads "Not saved: Datumline could not be reached" when the intent failed at the network', () => {
     const network = failedIntent({
       code: 'NETWORK_ERROR',
       httpStatus: 0,
-      message: 'Groundline could not be reached. Check your connection and try again.',
+      message: 'Datumline could not be reached. Check your connection and try again.',
       requestId: null,
       retryable: true,
     });
@@ -444,15 +444,15 @@ describe('SaveStatus: the states of DATA saveStatus', () => {
   // Read where the design names no more: any failure the server answered reads plain "Not saved" (shell design, Decisions row "Mixed save failures").
   // @spec UI-NAV-SAVE-014
   it('keeps the plain "Not saved" when a network failure and a failure the server answered are both listed', () => {
-    const network = failedIntent({ code: 'NETWORK_ERROR', httpStatus: 0, message: 'Groundline could not be reached.', requestId: null, retryable: true });
+    const network = failedIntent({ code: 'NETWORK_ERROR', httpStatus: 0, message: 'Datumline could not be reached.', requestId: null, retryable: true });
     const { host } = renderSaveStatus(createFakeBoot({ save: saveStatus('failed', { [KEY_A]: network, [KEY_B]: failedIntent({ entityRef: EV_B }) }) }));
     expect(visibleText(host)).toContain('Not saved');
     expect(visibleText(host)).not.toContain('could not be reached');
   });
 
   // @spec UI-NAV-SAVE-014
-  it('reads "Not saved: Groundline could not be reached" for a lone request timeout', () => {
-    const timedOut = failedIntent({ code: 'REQUEST_TIMEOUT', httpStatus: 0, message: 'Groundline did not answer in time.', requestId: null, retryable: true });
+  it('reads "Not saved: Datumline could not be reached" for a lone request timeout', () => {
+    const timedOut = failedIntent({ code: 'REQUEST_TIMEOUT', httpStatus: 0, message: 'Datumline did not answer in time.', requestId: null, retryable: true });
     const { host } = renderSaveStatus(createFakeBoot({ save: saveStatus('failed', { [KEY_A]: timedOut }) }));
     expect(visibleText(host)).toContain(NETWORK_TEXT);
   });
@@ -462,7 +462,7 @@ describe('SaveStatus: the states of DATA saveStatus', () => {
     const loadStatus = Object.freeze({
       state: 'failed',
       lastLoadedAtIso: null,
-      lastFailure: Object.freeze({ code: 'NETWORK_ERROR', status: 0, message: 'Groundline could not be reached.', requestId: null }),
+      lastFailure: Object.freeze({ code: 'NETWORK_ERROR', status: 0, message: 'Datumline could not be reached.', requestId: null }),
     });
     const { host } = renderSaveStatus(createFakeBoot({ save: saveStatus('idle', {}, null), loadStatus }));
     expect(visibleText(host)).not.toContain('Not saved');
@@ -837,11 +837,11 @@ describe('the top bar in the App', () => {
     vi.useRealTimers();
     const fake = scriptSignedInFlow(createFakeApi(), {
       authMe: AUTH_ME_QAS,
-      bootstrap: replyError(500, 'INTERNAL_ERROR', 'Groundline hit an unexpected error. Try again.', { requestId: 'req-boot-0042' }),
+      bootstrap: replyError(500, 'INTERNAL_ERROR', 'Datumline hit an unexpected error. Try again.', { requestId: 'req-boot-0042' }),
     });
     await renderApp({ fake, hash: '#/work' });
 
-    await screen.findByText('Groundline could not load your workspace', {}, { timeout: 15000 });
+    await screen.findByText('Datumline could not load your workspace', {}, { timeout: 15000 });
     expect(bodyText()).not.toContain('Not saved');
     expect(screen.queryByRole('button', { name: /Not saved/ })).toBeNull();
   });

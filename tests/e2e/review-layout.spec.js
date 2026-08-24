@@ -13,7 +13,7 @@
 // tests/e2e/, so the imports below are relative to that final place.
 //
 // Environment: playwright.config.js seeds a disposable store and starts the
-// Groundline server and Vite on 5174 with the clock frozen at the seed
+// Datumline server and Vite on 5174 with the clock frozen at the seed
 // anchor. The scenario only reads (decision G130: read-only scenarios may use
 // seeded records): it chooses an action but never completes one. The record
 // is picked at run time from the QA Lead's submitted list by its read's
@@ -46,7 +46,7 @@ const BAR = '[data-slot="sticky-action-bar"]';
 const REVIEW_ACTIONS = Object.freeze(['closeNotEscalated', 'returnForRework', 'assignToOperations']);
 
 function apiHeaders(user) {
-  return { 'X-Groundline-Expected-User': user.id };
+  return { 'X-Datumline-Expected-User': user.id };
 }
 
 /** The summaries of the evaluations `session` can read with `status`. */

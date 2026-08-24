@@ -5,7 +5,7 @@
 // "Loading `.env` in npm scripts").
 //
 // Expected behavior: package.json runs `node --env-file-if-exists=.env
-// scripts/store-migrate.mjs`; the store directory comes from GL_DATA_PATH;
+// scripts/store-migrate.mjs`; the store directory comes from DL_DATA_PATH;
 // the command accepts only `--apply` and exits 1 with a usage message for
 // anything else; on an up-to-date store it exits 0 and changes nothing, with
 // or without `--apply`.
@@ -53,7 +53,7 @@ describe('npm run store:migrate', () => {
     expect(pkg.scripts['store:migrate']).toBe('node --env-file-if-exists=.env scripts/store-migrate.mjs');
 
     const prepared = await prepareRestoreCase();
-    const result = await runMigrateCli(['--force'], { GL_DATA_PATH: prepared.dataPath });
+    const result = await runMigrateCli(['--force'], { DL_DATA_PATH: prepared.dataPath });
     expect(result.code).toBe(1);
     expect(`${result.stdout}\n${result.stderr}`).toContain('Usage: npm run store:migrate [-- --apply]');
     expect(await snapshotStoreDir(prepared.dir)).toEqual(prepared.before);
@@ -64,7 +64,7 @@ describe('npm run store:migrate', () => {
     'with arguments %j exits 0 on an up-to-date store and changes nothing',
     async (args) => {
       const prepared = await prepareRestoreCase();
-      const result = await runMigrateCli(args, { GL_DATA_PATH: prepared.dataPath });
+      const result = await runMigrateCli(args, { DL_DATA_PATH: prepared.dataPath });
       expect(result.code).toBe(0);
       expect(result.stdout).toContain('No migration is pending');
       expect(await snapshotStoreDir(prepared.dir)).toEqual(prepared.before);

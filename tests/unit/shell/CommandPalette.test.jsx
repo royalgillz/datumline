@@ -31,7 +31,7 @@
 // "Pages", "Records", "Recent"); the top-bar search trigger is a button whose
 // name contains "Search"; the search page's search box is a `searchbox` (or
 // `textbox`) in `main`; the Recent references live under
-// groundline:recent:<userId> (see recent.test.js).
+// datumline:recent:<userId> (see recent.test.js).
 //
 // Not covered here: the "Mark all notifications read" and "Keyboard
 // shortcuts" effects (their presence is checked; their behavior belongs to
@@ -241,7 +241,7 @@ describe('opening and closing the palette', () => {
 
   // @spec UI-NAV-PALETTE-001, UI-NAV-PALETTE-003
   it('opens on Ctrl+K with the keyboard-shortcuts switch off', async () => {
-    window.localStorage.setItem('groundline:shortcuts', 'off');
+    window.localStorage.setItem('datumline:shortcuts', 'off');
     const { user } = await openApp('qas');
     await openPalette(user);
   });
@@ -256,7 +256,7 @@ describe('opening and closing the palette', () => {
 
   // @spec UI-NAV-PALETTE-003
   it('does not open on / while the keyboard-shortcuts switch is off', async () => {
-    window.localStorage.setItem('groundline:shortcuts', 'off');
+    window.localStorage.setItem('datumline:shortcuts', 'off');
     const { user } = await openApp('qa_lead');
     document.activeElement?.blur?.();
     await user.keyboard('/');
@@ -402,14 +402,14 @@ describe('Switch theme and the dark-theme gate', () => {
 
     await switchTheme(user, 'Dark');
     await waitFor(() => expect(document.documentElement).toHaveAttribute('data-theme', 'dark'));
-    expect(window.localStorage.getItem('groundline:theme')).toBe('dark');
+    expect(window.localStorage.getItem('datumline:theme')).toBe('dark');
 
     await switchTheme(user, 'Light');
-    await waitFor(() => expect(window.localStorage.getItem('groundline:theme')).toBe('light'));
+    await waitFor(() => expect(window.localStorage.getItem('datumline:theme')).toBe('light'));
     expect(document.documentElement).toHaveAttribute('data-theme', 'light');
 
     await switchTheme(user, 'System');
-    await waitFor(() => expect(window.localStorage.getItem('groundline:theme')).toBe('system'));
+    await waitFor(() => expect(window.localStorage.getItem('datumline:theme')).toBe('system'));
     // matchMedia in these tests reports no dark preference, so System resolves to light.
     expect(document.documentElement).toHaveAttribute('data-theme', 'light');
   });
@@ -610,7 +610,7 @@ describe('Recent group', () => {
   // @spec UI-NAV-PALETTE-011, UI-NAV-RECENT-003, UI-NAV-RECENT-004
   it('fetches labels by ids when the palette opens, lists the records and drops those in meta.missing', async () => {
     const me = authMeFor('qa_lead').data.user;
-    const key = `groundline:recent:${me.id}`;
+    const key = `datumline:recent:${me.id}`;
     window.localStorage.setItem(key, JSON.stringify([{ type: 'evaluation', id: 'EV-1034' }, { type: 'evaluation', id: 'EV-1040' }]));
 
     const { user, fake } = await openApp('qa_lead', {
@@ -640,7 +640,7 @@ describe('Recent group', () => {
   // @spec UI-NAV-RECENT-003, UI-NAV-RECENT-004
   it('reads Care Navigator labels from the kebab-case collection path and drops a missing one', async () => {
     const me = authMeFor('qa_lead').data.user;
-    const key = `groundline:recent:${me.id}`;
+    const key = `datumline:recent:${me.id}`;
     const GONE_CN = 'CN-01JA4M3Z8K0000000000000008';
     window.localStorage.setItem(key, JSON.stringify([{ type: 'care_navigator', id: CN_ID }, { type: 'care_navigator', id: GONE_CN }]));
 
@@ -671,7 +671,7 @@ describe('Recent group', () => {
   // @spec UI-NAV-RECENT-008, UI-NAV-PALETTE-017, UI-NAV-RECENT-003
   it('labels a Recent recurrence case with its case label, never its RC- ID', async () => {
     const authMe = authMeFor('qa_lead');
-    const key = `groundline:recent:${authMe.data.user.id}`;
+    const key = `datumline:recent:${authMe.data.user.id}`;
     window.localStorage.setItem(key, JSON.stringify([{ type: 'recurrence_case', id: RC_ID }]));
     const bootstrap = bootstrapFor(authMe);
     bootstrap.data.appVersion = APP_VERSION;
@@ -726,7 +726,7 @@ describe('Recent group', () => {
 
   // @spec UI-NAV-RECENT-006
   it("never reads another user's Recent list", async () => {
-    const otherKey = `groundline:recent:${authMeFor('qas').data.user.id}`;
+    const otherKey = `datumline:recent:${authMeFor('qas').data.user.id}`;
     window.localStorage.setItem(otherKey, JSON.stringify([{ type: 'evaluation', id: 'EV-1077' }]));
     const getItem = vi.spyOn(Storage.prototype, 'getItem');
 

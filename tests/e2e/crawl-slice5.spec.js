@@ -41,7 +41,7 @@
 // read-only scenarios may use seeded records). Records are picked at run time
 // through the API, never by a hard-coded ID.
 //
-// The dark-theme gate is closed in the Groundline build, so the dark pass
+// The dark-theme gate is closed in the Datumline build, so the dark pass
 // sets data-theme="dark" on <html> after each navigation, as the slice-4
 // crawl does.
 //
@@ -60,7 +60,7 @@ import { createSubmittedEvaluation } from './helpers/review-fixtures.js';
 import { ROLE_KEYS, signInAs } from './helpers/sessions.js';
 
 const BASE_URL = 'http://localhost:5174';
-const PRODUCT = 'Groundline';
+const PRODUCT = 'Datumline';
 const ID_FONT = 'ui-monospace, "Cascadia Mono", Consolas, monospace';
 const SHOTS_DIR = path.join(REPO_ROOT, 'docs', 'research', 'slice5', 'screens', '5c', 'after');
 const LIVE_TIMEOUT = 30000;
@@ -80,7 +80,7 @@ const canOpen = (page, user, id) =>
   );
 
 function apiHeaders(user) {
-  return { 'X-Groundline-Expected-User': user.id };
+  return { 'X-Datumline-Expected-User': user.id };
 }
 
 async function getData(page, user, url) {

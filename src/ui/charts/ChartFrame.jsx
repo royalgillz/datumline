@@ -116,7 +116,7 @@ export function ChartFrame({
   const missingDomain = multiples && !Array.isArray(yDomain);
   if (missingDomain && !belowMinimum && !reportedMissingDomain.has(name)) {
     reportedMissingDomain.add(name);
-    console.error(`Groundline: ChartFrame "${name}" has ${series.length} series and no yDomain; showing the data table instead.`);
+    console.error(`Datumline: ChartFrame "${name}" has ${series.length} series and no yDomain; showing the data table instead.`);
   }
 
   let body;

@@ -2,15 +2,15 @@
 // Build isolation from the V1.103 app (sub-slice 2a; data-platform design:
 // Building Alongside and Switching Over, Two apps side by side).
 //
-// Groundline code never imports from src/App.jsx, src/main.jsx, src/lib/,
+// Datumline code never imports from src/App.jsx, src/main.jsx, src/lib/,
 // src/components/ or server/index.cjs (the switch deleted them; switch.test.js
-// checks they stay gone), and the two apps share no data: Groundline keeps its own store path
+// checks they stay gone), and the two apps share no data: Datumline keeps its own store path
 // (server/store/), its own ports (3101 and 5174) and its own session cookie
 // name, and serves no transitional legacy API (the V1.103 GET and PUT
 // /api/state).
 //
 // The client-side source rules of build slice 1 (tests/unit/rules) check the
-// Groundline client files; this file adds the server, script and test trees
+// Datumline client files; this file adds the server, script and test trees
 // and the data separation.
 //
 // Module contracts this file relies on (data-platform design, Module Map), each read in one place:
@@ -36,13 +36,13 @@ const REPO_ROOT = fileURLToPath(new URL('../../../', import.meta.url));
 const THIS_FILE = fileURLToPath(import.meta.url);
 const CASE_INSENSITIVE = process.platform === 'win32';
 
-/** Import targets Groundline code must never reach (DATA-BUILD-006). */
+/** Import targets Datumline code must never reach (DATA-BUILD-006). */
 const FORBIDDEN_FILES = ['src/App.jsx', 'src/main.jsx', 'server/index.cjs'];
 const FORBIDDEN_DIRS = ['src/lib', 'src/components'];
 
-/** Where Groundline code lives: new folders under server/, src/, web/, scripts/ and tests/, and its own configs. */
-const GROUNDLINE_ROOTS = ['server', 'src', 'web', 'scripts', 'tests'];
-const GROUNDLINE_ROOT_FILES = ['vite.web.config.js', 'vitest.config.js', 'playwright.config.js'];
+/** Where Datumline code lives: new folders under server/, src/, web/, scripts/ and tests/, and its own configs. */
+const DATUMLINE_ROOTS = ['server', 'src', 'web', 'scripts', 'tests'];
+const DATUMLINE_ROOT_FILES = ['vite.web.config.js', 'vitest.config.js', 'playwright.config.js'];
 const SKIPPED_DIRS = new Set(['node_modules', '.git', '.vite', '.vite-web', 'dist', 'dist-web', 'coverage', 'test-results', 'playwright-report']);
 const SKIPPED_PATHS = ['server/archive', 'server/store'];
 const CODE_EXTENSIONS = new Set(['.js', '.jsx', '.mjs', '.cjs', '.ts', '.tsx', '.html']);
@@ -91,10 +91,10 @@ function isSkipped(rel) {
   return SKIPPED_PATHS.some((p) => underDir(rel, p));
 }
 
-/** Every Groundline code file, as repository-relative POSIX paths. */
-function groundlineFiles() {
+/** Every Datumline code file, as repository-relative POSIX paths. */
+function datumlineFiles() {
   const files = [];
-  for (const root of GROUNDLINE_ROOTS) {
+  for (const root of DATUMLINE_ROOTS) {
     for (const rel of walkFiles(root)) {
       if (isSkipped(rel)) continue;
       if (!CODE_EXTENSIONS.has(extname(rel))) continue;
@@ -102,7 +102,7 @@ function groundlineFiles() {
       files.push(rel);
     }
   }
-  for (const rel of GROUNDLINE_ROOT_FILES) if (existsSync(join(REPO_ROOT, rel))) files.push(rel);
+  for (const rel of DATUMLINE_ROOT_FILES) if (existsSync(join(REPO_ROOT, rel))) files.push(rel);
   return files.sort();
 }
 
@@ -147,14 +147,14 @@ function v1103ImportsOf(text, fromRel) {
 }
 
 function serverSourceFiles() {
-  return groundlineFiles().filter((rel) => rel.startsWith('server/'));
+  return datumlineFiles().filter((rel) => rel.startsWith('server/'));
 }
 
 // ---------------------------------------------------------------------------
 
-describe('no Groundline import from V1.103 code', () => {
+describe('no Datumline import from V1.103 code', () => {
   // @spec DATA-BUILD-006
-  it('recognizes V1.103 imports in every import form and passes Groundline imports', () => {
+  it('recognizes V1.103 imports in every import form and passes Datumline imports', () => {
     const from = 'server/http/example.js';
     const clientFrom = 'src/app/example.jsx';
     const hits = (line, rel = clientFrom) => v1103ImportsOf(line, rel).length;
@@ -175,11 +175,11 @@ describe('no Groundline import from V1.103 code', () => {
     expect(hits('<script type="module" src="/src/app/main.jsx"></script>', 'web/index.html')).toBe(0);
   });
 
-  // The whole-tree scan reads every Groundline file: about 1 s alone, 1 to 29 s measured beside a full ui and server
+  // The whole-tree scan reads every Datumline file: about 1 s alone, 1 to 29 s measured beside a full ui and server
   // run, so it takes 60 s, about twice the slowest (data-platform design, Test seams: Static source scans).
   // @spec DATA-BUILD-006
-  it('finds no import of src/App.jsx, src/main.jsx, src/lib/, src/components/ or server/index.cjs in Groundline code', { timeout: 60_000 }, () => {
-    const files = groundlineFiles();
+  it('finds no import of src/App.jsx, src/main.jsx, src/lib/, src/components/ or server/index.cjs in Datumline code', { timeout: 60_000 }, () => {
+    const files = datumlineFiles();
     for (const rel of REQUIRED_SCANNED) expect(files, `${rel} is scanned`).toContain(rel);
     expect(files.length).toBeGreaterThanOrEqual(40);
     expect(files.some((rel) => rel.startsWith('src/'))).toBe(true);
@@ -194,7 +194,7 @@ describe('no Groundline import from V1.103 code', () => {
 
 describe('the two apps share no data', () => {
   // @spec DATA-BUILD-008
-  it('keeps the Groundline store in server/store/, apart from the V1.103 store and credentials', () => {
+  it('keeps the Datumline store in server/store/, apart from the V1.103 store and credentials', () => {
     const config = loadConfig({});
     const dataPath = resolve(REPO_ROOT, config.dataPath);
     const storeDir = resolve(REPO_ROOT, config.storeDir);
@@ -202,19 +202,19 @@ describe('the two apps share no data', () => {
     expect(storeDir).toBe(join(REPO_ROOT, 'server', 'store'));
     expect(samePath(dataPath, join(REPO_ROOT, 'server', 'data.json'))).toBe(false);
     expect(samePath(storeDir, join(REPO_ROOT, 'server'))).toBe(false);
-    expect(() => loadConfig({ GL_DATA_PATH: join(REPO_ROOT, 'server', 'data.json') })).toThrow();
+    expect(() => loadConfig({ DL_DATA_PATH: join(REPO_ROOT, 'server', 'data.json') })).toThrow();
   });
 
   // @spec DATA-BUILD-008, DATA-BUILD-002
   it('uses ports 3101 and 5174, apart from the V1.103 ports 3001 and 5173', async () => {
     expect(loadConfig({}).port).toBe(3101);
 
-    const groundlineVite = readFileSync(join(REPO_ROOT, 'vite.web.config.js'), 'utf8');
-    // The resolved config with no port in the environment: GL_WEB_PORT and GL_PORT only move a scratch run (DATA-BUILD-028).
+    const datumlineVite = readFileSync(join(REPO_ROOT, 'vite.web.config.js'), 'utf8');
+    // The resolved config with no port in the environment: DL_WEB_PORT and DL_PORT only move a scratch run (DATA-BUILD-028).
     const resolved = (await import('../../../vite.web.config.js')).default;
     expect(resolved.server.port).toBe(5174);
     expect(resolved.server.proxy['/api'].target).toBe('http://127.0.0.1:3101');
-    expect(groundlineVite).not.toMatch(/\b(?:3001|5173)\b/);
+    expect(datumlineVite).not.toMatch(/\b(?:3001|5173)\b/);
     // The V1.103 server and Vite config that used 3001 and 5173 are gone (DATA-BUILD-016).
     expect(existsSync(join(REPO_ROOT, 'server', 'index.cjs'))).toBe(false);
     expect(existsSync(join(REPO_ROOT, 'vite.config.js'))).toBe(false);
@@ -222,8 +222,8 @@ describe('the two apps share no data', () => {
 
   // @spec DATA-BUILD-002
   it('builds from its own HTML entry and its own Vite configuration, apart from the V1.103 entry', () => {
-    const groundlineVite = readFileSync(join(REPO_ROOT, 'vite.web.config.js'), 'utf8');
-    expect(groundlineVite).toMatch(/\broot:\s*path\.resolve\(\s*repoRoot\s*,\s*['"]web['"]\s*\)/);
+    const datumlineVite = readFileSync(join(REPO_ROOT, 'vite.web.config.js'), 'utf8');
+    expect(datumlineVite).toMatch(/\broot:\s*path\.resolve\(\s*repoRoot\s*,\s*['"]web['"]\s*\)/);
     const entry = readFileSync(join(REPO_ROOT, 'web', 'index.html'), 'utf8');
     expect(entry).toMatch(/<script[^>]+type="module"[^>]+src="\/src\/app\/main\.jsx"/);
     expect(entry).not.toMatch(/\/src\/main\.jsx/);
@@ -268,8 +268,8 @@ describe('the two apps share no data', () => {
   });
 
   // @spec DATA-BUILD-008
-  it('has no Groundline code that calls the legacy /api/state endpoint', () => {
-    const callers = groundlineFiles()
+  it('has no Datumline code that calls the legacy /api/state endpoint', () => {
+    const callers = datumlineFiles()
       .filter((rel) => !rel.startsWith('tests/'))
       .filter((rel) => /['"`]\/api\/state\b|['"`]\/state['"`]/.test(readFileSync(join(REPO_ROOT, rel), 'utf8')));
     expect(callers).toEqual([]);

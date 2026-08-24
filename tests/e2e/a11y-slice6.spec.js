@@ -29,7 +29,7 @@ import { assignedToOps, coachingSubmitted } from './helpers/coaching-fixtures.js
 import { createSubmittedEvaluation } from './helpers/review-fixtures.js';
 import { signInAs } from './helpers/sessions.js';
 
-const PRODUCT = 'Groundline';
+const PRODUCT = 'Datumline';
 const LIVE_TIMEOUT = 30000;
 const WIDE = { width: 1280, height: 800 };
 const NARROW = { width: 390, height: 844 };

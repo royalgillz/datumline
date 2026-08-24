@@ -1,4 +1,4 @@
-// Playwright global setup: waits until the Groundline dev server answers on
+// Playwright global setup: waits until the Datumline dev server answers on
 // http://localhost:5174/, then requests the development routes once (the
 // design-system gallery and the shell preview) so Vite's dependency
 // optimizer and first transforms finish before the test workers start.
@@ -38,14 +38,14 @@ async function waitForServer(url, timeoutMs) {
 /**
  * Launches the one Chromium browser server every worker connects to
  * (playwright.config.js `use.connectOptions`), publishes its endpoint in
- * GL_PW_BROWSER_WS_ENDPOINT, which the workers inherit, and returns the
+ * DL_PW_BROWSER_WS_ENDPOINT, which the workers inherit, and returns the
  * teardown that closes it.
  * @spec DATA-SEAM-016
  */
 export async function launchSharedBrowser() {
   // An IPv4 loopback address: the workers' connections never wait on resolving localhost.
   const server = await chromium.launchServer({ host: '127.0.0.1' });
-  process.env.GL_PW_BROWSER_WS_ENDPOINT = server.wsEndpoint();
+  process.env.DL_PW_BROWSER_WS_ENDPOINT = server.wsEndpoint();
   return async () => {
     await server.close();
   };

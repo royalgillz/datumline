@@ -1,4 +1,4 @@
-// The route table: every hash route of the Groundline client with the build
+// The route table: every hash route of the Datumline client with the build
 // slice that delivers its screen, the pure
 // matcher, entity references to URLs, the capability check per route, the one
 // query serializer and the browser title. Only this file builds record URLs;
@@ -565,7 +565,7 @@ export function buildQuery(query) {
 }
 
 /**
- * The browser title for a match: "{route title} · Groundline".
+ * The browser title for a match: "{route title} · Datumline".
  * @spec UI-NAV-URL-005, UI-DS-BRAND-019, UI-DS-A11Y-012
  */
 export function documentTitle(match, record) {

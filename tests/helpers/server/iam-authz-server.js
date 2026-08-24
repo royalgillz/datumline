@@ -1,4 +1,4 @@
-// In-process Groundline server with the real IAM component, for the
+// In-process Datumline server with the real IAM component, for the
 // authorization API tests of sub-slice 2b (tests/api/iam/authorization,
 // scoped-reads and writer-actor). Built on startTestServer (temporary store
 // directory, manual clock, seeded ULIDs, shortened timings, scheduling off)
@@ -42,9 +42,9 @@ export const TEST_SESSION_SECRET = 'a3f1c9e07b5d42868e1f0c7a9b3d5e2f4a6c8e0b1d3f
 /** IAM's environment in API tests. */
 export const IAM_TEST_ENV = Object.freeze({
   NODE_ENV: 'test',
-  GL_SESSION_SECRET: TEST_SESSION_SECRET,
-  GL_HOST: '127.0.0.1',
-  GL_TEST_PASSWORD_COST: '4',
+  DL_SESSION_SECRET: TEST_SESSION_SECRET,
+  DL_HOST: '127.0.0.1',
+  DL_TEST_PASSWORD_COST: '4',
 });
 
 export const OTHER_PROGRAM_CODE = 'OTHER';
@@ -241,8 +241,8 @@ export function spyOnProvided(component, calls) {
 /** The `name=value` pair of the session cookie from a Set-Cookie header. */
 export function sessionCookieFrom(setCookie) {
   const list = [].concat(setCookie ?? []);
-  const entry = list.find((c) => /^(__Host-)?groundline\.sid=/.test(c));
-  if (!entry) throw new Error(`No groundline.sid cookie in Set-Cookie: ${JSON.stringify(list)}`);
+  const entry = list.find((c) => /^(__Host-)?datumline\.sid=/.test(c));
+  if (!entry) throw new Error(`No datumline.sid cookie in Set-Cookie: ${JSON.stringify(list)}`);
   return entry.split(';')[0];
 }
 

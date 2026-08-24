@@ -20,7 +20,7 @@
 // tests/e2e/, so the imports below are relative to that final place.
 //
 // Environment: playwright.config.js seeds a disposable store and starts the
-// Groundline server (clock frozen at the seed anchor) and Vite on 5174. The
+// Datumline server (clock frozen at the seed anchor) and Vite on 5174. The
 // matched record and the flag are picked at run time from the QAS's list,
 // reads and draftConfig, never by a hard-coded ID. The flow creates and
 // submits one evaluation, so the tests run in order in one worker and the
@@ -83,7 +83,7 @@ const escapeRegExp = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 function apiHeaders(user, extra = {}) {
   // POSTs need the app's Origin (the server's origin check), as the other e2e specs send it.
-  return { Origin: BASE_URL, 'X-Groundline-Expected-User': user.id, ...extra };
+  return { Origin: BASE_URL, 'X-Datumline-Expected-User': user.id, ...extra };
 }
 
 async function getData(session, url) {

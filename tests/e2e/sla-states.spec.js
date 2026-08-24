@@ -31,7 +31,7 @@
 // imports below are relative to that final place.
 //
 // Environment: playwright.config.js seeds a disposable store and starts the
-// Groundline server (clock frozen at the seed anchor 2026-10-08T16:00:00.000Z)
+// Datumline server (clock frozen at the seed anchor 2026-10-08T16:00:00.000Z)
 // and Vite on 5174. The browser judges SLA state at browser time plus
 // liveStatus.serverOffsetMs, which keeps the client within a heartbeat of the
 // anchor, so the expected live states are `attemptLiveState(attempt, anchor)`.
@@ -91,7 +91,7 @@ async function signedIn(browser, role, options) {
 }
 
 function apiHeaders(user) {
-  return { Origin: BASE_URL, 'Content-Type': 'application/json', 'X-Groundline-Expected-User': user.id };
+  return { Origin: BASE_URL, 'Content-Type': 'application/json', 'X-Datumline-Expected-User': user.id };
 }
 
 async function dataOf(res, what) {

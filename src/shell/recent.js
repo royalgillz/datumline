@@ -1,5 +1,5 @@
 // Recent: the references { type, id } of the last records a user opened in
-// this browser, under groundline:recent:<userId>, with no label, name or MRN.
+// this browser, under datumline:recent:<userId>, with no label, name or MRN.
 // Every access goes through src/ui/storage.js, so unavailable storage leaves
 // Recent empty for the session and never throws.
 // @spec UI-NAV-RECENT-001, UI-NAV-RECENT-002, UI-NAV-RECENT-004, UI-NAV-RECENT-005, UI-NAV-RECENT-006, UI-NAV-RECENT-007, UI-NAV-URL-008
@@ -8,7 +8,7 @@ import { readStored, removeStored, writeStored } from '../ui/storage.js';
 export const RECENT_LIMIT = 10;
 
 export function recentKey(userId) {
-  return `groundline:recent:${userId}`;
+  return `datumline:recent:${userId}`;
 }
 
 const sameRef = (a, b) => a.type === b.type && a.id === b.id;

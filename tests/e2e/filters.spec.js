@@ -1,5 +1,5 @@
 // The evaluation list filter bar, its URL state and the MRN filter in
-// Chromium against the seeded Groundline store on port 5174 (sub-slice 3d,
+// Chromium against the seeded Datumline store on port 5174 (sub-slice 3d,
 // area D5; work-queues design, Filter Chips and URL State; shell-and-
 // navigation design, Router context and URL state).
 //
@@ -148,7 +148,7 @@ async function columnTexts(page, header) {
 /** meta.total of a list query made with the page's own session (and its expected-user header, IAM-PIPE-013). */
 async function listTotal(page, query) {
   const { id } = await currentUser(page);
-  const res = await page.request.get(`${LIST_PATH}?${new URLSearchParams({ ...query, limit: '1' })}`, { headers: { 'X-Groundline-Expected-User': id } });
+  const res = await page.request.get(`${LIST_PATH}?${new URLSearchParams({ ...query, limit: '1' })}`, { headers: { 'X-Datumline-Expected-User': id } });
   expect(res.status()).toBe(200);
   return (await res.json()).meta.total;
 }

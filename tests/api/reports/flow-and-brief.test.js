@@ -706,7 +706,7 @@ describe('the weekly brief bundle', () => {
     for (const roleKey of REPORT_READER_ROLE_KEYS) {
       const { data, meta } = await bundleAs(roleKey, { page: 'brief', preset: 'previous_week' });
       expect(data.header, roleKey).toMatchObject({
-        productName: 'Groundline',
+        productName: 'Datumline',
         organizationName,
         period: { preset: 'previous_week', ...PREVIOUS_WEEK, timezone: 'America/New_York' },
         asOfIso: minuteOf(server.nowIso()),

@@ -113,7 +113,7 @@ test.describe('one stream per browser profile', () => {
     const session = await signInAs(browser, 'qa_lead');
     const { context, page: first, user, watch: firstWatch } = session;
     try {
-      const lockName = `groundline:sse:${user.id}`;
+      const lockName = `datumline:sse:${user.id}`;
       await expect(liveLabel(first)).toBeVisible({ timeout: 30000 });
 
       // Feature detection: the client relies on BroadcastChannel and the Web Locks API in each supported engine.

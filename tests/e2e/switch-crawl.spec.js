@@ -45,7 +45,7 @@ const DETAIL_SOURCES = {
 /** The first record key of a list read as the signed-in user, or null when the read is refused or empty. */
 async function firstRecordKey(page, user, { list, query = {}, field = 'id' }) {
   const params = new URLSearchParams(query);
-  const res = await page.request.get(`${list}${params.size ? `?${params}` : ''}`, { headers: { 'X-Groundline-Expected-User': user.id } });
+  const res = await page.request.get(`${list}${params.size ? `?${params}` : ''}`, { headers: { 'X-Datumline-Expected-User': user.id } });
   if (res.status() !== 200) return null;
   const body = await res.json();
   return body.data?.[0]?.[field] ?? null;

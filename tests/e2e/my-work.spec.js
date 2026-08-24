@@ -46,7 +46,7 @@ const GROUP_LABELS = ['Overdue', 'Due soon', 'Due today', 'Upcoming', 'No deadli
 test.describe.configure({ mode: 'serial' });
 
 function apiHeaders(user, extra = {}) {
-  return { Origin: BASE_URL, 'Content-Type': 'application/json', 'X-Groundline-Expected-User': user.id, ...extra };
+  return { Origin: BASE_URL, 'Content-Type': 'application/json', 'X-Datumline-Expected-User': user.id, ...extra };
 }
 
 /** The signed-in user's My Work items, read through the page's session. */

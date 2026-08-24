@@ -13,7 +13,7 @@
 // design, Loading and Read Failures, and its Decisions row "Two reads of a
 // hidden record in development"; UI-PAGE-LOAD-007).
 //
-// The production bundle is loaded on the Groundline origin
+// The production bundle is loaded on the Datumline origin
 // (http://localhost:5174): every request outside /api is answered from
 // dist-web/, and /api goes on to the running server through Vite's proxy, so
 // the session cookie and the server's origin check stay as they are.
@@ -35,7 +35,7 @@ const ORIGIN = 'http://localhost:5174';
 const LIVE_TIMEOUT = 30000;
 
 /** The expected-user header every authenticated read carries (identity-access design, expected-user check). */
-const asUser = (session) => ({ headers: { 'X-Groundline-Expected-User': session.user.id } });
+const asUser = (session) => ({ headers: { 'X-Datumline-Expected-User': session.user.id } });
 
 /** Every evaluation ID GET /api/evaluations lists to a session, across pages. */
 async function listedIds(session) {
@@ -53,7 +53,7 @@ async function listedIds(session) {
   throw new Error('The list never returned a null nextCursor.');
 }
 
-/** Answer every request to the Groundline origin outside /api from dist-web/ (the SPA entry for "/"). */
+/** Answer every request to the Datumline origin outside /api from dist-web/ (the SPA entry for "/"). */
 async function serveProductionBuild(context) {
   await context.route(
     (url) => url.origin === ORIGIN && !url.pathname.startsWith('/api'),

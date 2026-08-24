@@ -90,7 +90,7 @@ test.describe.configure({ mode: 'serial' });
 // API helpers (each call carries the session's cookies through page.request)
 
 function apiHeaders(user, extra = {}) {
-  return { Origin: BASE_URL, 'Content-Type': 'application/json', 'X-Groundline-Expected-User': user.id, ...extra };
+  return { Origin: BASE_URL, 'Content-Type': 'application/json', 'X-Datumline-Expected-User': user.id, ...extra };
 }
 
 async function readOf(session, id) {

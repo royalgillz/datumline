@@ -167,7 +167,7 @@ export function Stepper({ evaluation, now }) {
   const errorKey = error ? `${error.kind}:${error.attemptIds.join(',')}` : null;
 
   useEffect(() => {
-    if (errorKey) console.error(`Groundline: stage timing for ${evaluation.id} is inconsistent (${errorKey}).`);
+    if (errorKey) console.error(`Datumline: stage timing for ${evaluation.id} is inconsistent (${errorKey}).`);
   }, [evaluation.id, errorKey]);
 
   if (error) {

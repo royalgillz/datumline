@@ -29,7 +29,7 @@
 // Drafts are picked at run time, leaving EV-1150 (submitted by
 // notifications.spec.js) alone.
 //
-// The dark-theme gate is closed in the Groundline build, so the dark pass
+// The dark-theme gate is closed in the Datumline build, so the dark pass
 // sets data-theme="dark" on <html> after each navigation, as the 3d crawl
 // does.
 //
@@ -44,7 +44,7 @@ import { REPO_ROOT, THEMES } from './helpers/dev-a11y-style.js';
 import { ROLE_KEYS, signInAs } from './helpers/sessions.js';
 
 const BASE_URL = 'http://localhost:5174';
-const PRODUCT = 'Groundline';
+const PRODUCT = 'Datumline';
 const ID_FONT = 'ui-monospace, "Cascadia Mono", Consolas, monospace';
 const SHOTS_DIR = path.join(REPO_ROOT, 'test-results', 'crawl-slice4');
 const LEAVE_ALONE = 'EV-1150';
@@ -62,7 +62,7 @@ const canOpen = (page, user, id) =>
   );
 
 function apiHeaders(user) {
-  return { 'X-Groundline-Expected-User': user.id };
+  return { 'X-Datumline-Expected-User': user.id };
 }
 
 async function getData(page, user, url) {

@@ -27,7 +27,7 @@ import { useAnyFormDirty } from './unsavedChanges.jsx';
 const SAVED_SHOWN_MS = 4000;
 const RELATIVE_REFRESH_MS = 30_000;
 const NOT_SAVED = 'Not saved';
-const NOT_REACHED = 'Not saved: Groundline could not be reached';
+const NOT_REACHED = 'Not saved: Datumline could not be reached';
 // No usable answer (a network failure, or a timeout: no response or a stalled body). The network copy shows
 // only while every failed intent is one of these; any failure the server answered reads plain "Not saved".
 const UNREACHED_CODES = new Set(['NETWORK_ERROR', 'REQUEST_TIMEOUT']);

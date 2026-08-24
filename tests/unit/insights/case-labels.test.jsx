@@ -123,7 +123,7 @@ function briefData() {
     page: 'brief',
     asOfIso: START_ISO,
     period: { ...PERIOD },
-    header: { productName: 'Groundline', organizationName: 'Fixture Health Network', period: { ...PERIOD }, programs: [{ code: 'HAVEN', name: 'Haven' }], asOfIso: START_ISO, storeEpoch: STORE_EPOCH, storeRev: 42 },
+    header: { productName: 'Datumline', organizationName: 'Fixture Health Network', period: { ...PERIOD }, programs: [{ code: 'HAVEN', name: 'Haven' }], asOfIso: START_ISO, storeEpoch: STORE_EPOCH, storeRev: 42 },
     summaryStrip: briefStrip(),
     chartHeadlines: [],
     breachReasons: [],

@@ -77,14 +77,14 @@ import {
 } from '../../helpers/ui/evaluation-projections.js';
 import { authMeFor, bootstrapWithDirectory, HOUR, workItem } from '../../helpers/ui/work-item-fixtures.js';
 
-const RENDERS_KEY = '__groundline5cA1PanelReviewPanelRenders';
+const RENDERS_KEY = '__datumline5cA1PanelReviewPanelRenders';
 
 const recordedReviewPanel = vi.hoisted(() => async (importOriginal) => {
   const mod = await importOriginal();
   if (typeof mod.ReviewPanel !== 'function') return mod;
   const { createElement: h } = await import('react');
   function RecordedReviewPanel(props) {
-    (globalThis.__groundline5cA1PanelReviewPanelRenders ??= []).push({ id: props?.evaluation?.id, action: props?.action, host: props?.host });
+    (globalThis.__datumline5cA1PanelReviewPanelRenders ??= []).push({ id: props?.evaluation?.id, action: props?.action, host: props?.host });
     return h(mod.ReviewPanel, props);
   }
   return { ...mod, ReviewPanel: RecordedReviewPanel };

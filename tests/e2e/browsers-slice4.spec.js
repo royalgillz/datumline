@@ -26,7 +26,7 @@ import { expect, firefox, test, webkit } from '@playwright/test';
 import { signInAs } from './helpers/sessions.js';
 
 const BASE_URL = 'http://localhost:5174';
-const PRODUCT = 'Groundline';
+const PRODUCT = 'Datumline';
 const LIVE_TIMEOUT = 30000;
 const LEAVE_ALONE = 'EV-1150';
 const ENGINES = [
@@ -36,7 +36,7 @@ const ENGINES = [
 
 /** A seeded open draft of the QAS's own, EV-1150 last. */
 async function ownDraft(page, user) {
-  const res = await page.request.get(`${BASE_URL}/api/evaluations?status=draft&limit=200`, { headers: { 'X-Groundline-Expected-User': user.id } });
+  const res = await page.request.get(`${BASE_URL}/api/evaluations?status=draft&limit=200`, { headers: { 'X-Datumline-Expected-User': user.id } });
   expect(res.status(), await res.text()).toBe(200);
   const rows = (await res.json()).data.filter((row) => row.assignedQasUserId === user.id && !row.deleted);
   return (rows.find((row) => row.id !== LEAVE_ALONE) ?? rows[0])?.id ?? null;

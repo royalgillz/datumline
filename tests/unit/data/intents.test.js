@@ -153,7 +153,7 @@ describe('intents on a Ready client', () => {
   // @spec DATA-API-012
   it('reuses the same Idempotency-Key and body unchanged on every retry of the intent', async () => {
     await readyIntents();
-    fake.on('POST', MARK_ALL_READ_PATH, networkError(), replyError(500, 'INTERNAL_ERROR', 'Groundline hit an unexpected error. Try again.'), MARK_ALL_READ_OK);
+    fake.on('POST', MARK_ALL_READ_PATH, networkError(), replyError(500, 'INTERNAL_ERROR', 'Datumline hit an unexpected error. Try again.'), MARK_ALL_READ_OK);
 
     const intent = intents.submit({ action: 'markAllRead', path: MARK_ALL_READ_PATH, body: { upToNotificationId: NOTIF_NEWER_ID } });
     const first = track(intent.promise);
@@ -306,7 +306,7 @@ describe('nothing is sent before Ready', () => {
     ['checking_session', (f) => f.on('GET', '/api/auth/me', hang()).on('GET', '/api/public/branding', hang())],
     ['signed_out', (f) => scriptSignedOut(f)],
     ['booting', (f) => scriptSignedInQas(f, { bootstrap: hang() })],
-    ['load_failed', (f) => scriptSignedInQas(f, { bootstrap: replyError(500, 'INTERNAL_ERROR', 'Groundline hit an unexpected error. Try again.') })],
+    ['load_failed', (f) => scriptSignedInQas(f, { bootstrap: replyError(500, 'INTERNAL_ERROR', 'Datumline hit an unexpected error. Try again.') })],
     [
       'store_unavailable',
       (f) =>
@@ -394,11 +394,11 @@ describe('record screens before Ready', () => {
   // @spec DATA-LOAD-022
   it('makes nothing editable at a record route on the LoadFailed screen', async () => {
     const fake = scriptSignedInFlow(createFakeApi(), {
-      bootstrap: replyError(500, 'INTERNAL_ERROR', 'Groundline hit an unexpected error. Try again.', { requestId: 'req-boot-0022' }),
+      bootstrap: replyError(500, 'INTERNAL_ERROR', 'Datumline hit an unexpected error. Try again.', { requestId: 'req-boot-0022' }),
     });
     await renderApp({ fake, hash: RECORD_HASH });
 
-    await screen.findByText('Groundline could not load your workspace', {}, FIND);
+    await screen.findByText('Datumline could not load your workspace', {}, FIND);
     expect(screen.getByRole('button', { name: 'Retry' })).toBeEnabled();
     expect(editableControls()).toEqual([]);
     expect(bodyText()).not.toContain('EV-1034');
@@ -412,7 +412,7 @@ describe('record screens before Ready', () => {
       .on('GET', '/api/health', hang());
     await renderApp({ fake, hash: RECORD_HASH });
 
-    await screen.findByText("Groundline's data store is unavailable", { exact: false }, FIND);
+    await screen.findByText("Datumline's data store is unavailable", { exact: false }, FIND);
     expect(editableControls()).toEqual([]);
     expect(bodyText()).not.toContain('EV-1034');
   });

@@ -8,7 +8,7 @@
 //   - POST /api/users/:id/actions/issueSetupLink { baseVersion, purpose }
 //     answers 200 with `data` = { user, link, expiresAtIso } (G232): `user`
 //     the Administrator's projection with credentialState.pendingLink set in
-//     the same commit, `link` = `{GL_PUBLIC_ORIGIN}/#/set-password?token=...`
+//     the same commit, `link` = `{DL_PUBLIC_ORIGIN}/#/set-password?token=...`
 //     (default origin http://localhost:5174), shown in that response only;
 //   - a replay with the same Idempotency-Key answers the user projection with
 //     meta.idempotentReplay true and no link (G232; IAM-TOKEN-033,
@@ -108,12 +108,12 @@ describe('issueSetupLink', () => {
   }, LONG);
 
   // @spec IAM-CONFIG-017, IAM-TOKEN-009
-  it('builds the link on GL_PUBLIC_ORIGIN when it is set, with the token in the URL fragment', async () => {
-    const server = await startUserAdminServer({ env: { GL_PUBLIC_ORIGIN: 'http://groundline.test:8443' } });
+  it('builds the link on DL_PUBLIC_ORIGIN when it is set, with the token in the URL fragment', async () => {
+    const server = await startUserAdminServer({ env: { DL_PUBLIC_ORIGIN: 'http://datumline.test:8443' } });
     const res = await issueLink(server, A.unset.id, 'setup');
     expect(res.status).toBe(200);
     const url = new URL(res.body.data.link);
-    expect(url.origin).toBe('http://groundline.test:8443');
+    expect(url.origin).toBe('http://datumline.test:8443');
     expect(url.pathname).toBe('/');
     expect(url.search).toBe('');
     expect(url.hash).toMatch(/^#\/set-password\?token=[A-Za-z0-9_-]{43}$/);

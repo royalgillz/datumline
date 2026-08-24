@@ -50,7 +50,7 @@ const ENTRY = '<!doctype html><html lang="en"><head></head><body></body></html>'
 describe('DARK_THEME_ENABLED to data-dark-theme-gate', () => {
   // @spec UI-DS-THEME-004
   it('writes "open" exactly once when theme.js declares DARK_THEME_ENABLED = true', async () => {
-    themeFile.source = "export const DARK_THEME_ENABLED = true;\nexport const THEME_STORAGE_KEY = 'groundline:theme';\n";
+    themeFile.source = "export const DARK_THEME_ENABLED = true;\nexport const THEME_STORAGE_KEY = 'datumline:theme';\n";
     const { values, output } = await gateFor(ENTRY);
     expect(values).toEqual(['open']);
     expect(output.match(/data-dark-theme-gate=/g)).toHaveLength(1);

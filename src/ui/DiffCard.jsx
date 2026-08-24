@@ -8,7 +8,7 @@ import { Button } from './Button.jsx';
 import { Card, CardContent, CardHeader, CardTitle } from './Card.jsx';
 import { cn } from './cn.js';
 
-// The table type of every Groundline table: overline headers on --bg, small body cells.
+// The table type of every Datumline table: overline headers on --bg, small body cells.
 const HEAD = 'border-b border-border bg-bg px-3 py-2 text-left align-bottom text-overline uppercase text-muted';
 // Words never split while they fit a column; a token longer than its column breaks, and the table scrolls inside its region at worst.
 const CELL = 'px-2 py-2 align-top text-small sm:px-3';

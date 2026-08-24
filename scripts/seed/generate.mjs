@@ -563,7 +563,7 @@ async function replayPlan({ assembly, steps, planVersion, clock, windowStartMs, 
 export async function generate({
   seed = DEFAULT_SEED,
   anchorIso = DEFAULT_ANCHOR_ISO,
-  out = process.env.GL_DATA_PATH,
+  out = process.env.DL_DATA_PATH,
   force = false,
   masterOnly = false,
   fs = nodeFs,
@@ -577,7 +577,7 @@ export async function generate({
   const windowStartMs = anchorMs - WINDOW_MS;
   const windowStartIso = new Date(windowStartMs).toISOString();
 
-  const config = loadConfig({ NODE_ENV: process.env.NODE_ENV, GL_DATA_PATH: out });
+  const config = loadConfig({ NODE_ENV: process.env.NODE_ENV, DL_DATA_PATH: out });
   const dataPath = config.dataPath;
   const storeDir = dirname(dataPath);
   const credentialsPath = join(storeDir, 'credentials.json');

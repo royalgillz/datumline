@@ -358,8 +358,8 @@ describe('browser title', () => {
     document.title = 'Before';
     renderInApp(<RoutedPage />, { role: 'qas', hash: '#/users/USR-0009' });
     await screen.findByText(NOT_PERMITTED);
-    await waitFor(() => expect(document.title).toBe(`${titleOf('#/users/USR-0009')} · Groundline`));
-    expect(document.title).toBe('USR-0009 · Groundline');
+    await waitFor(() => expect(document.title).toBe(`${titleOf('#/users/USR-0009')} · Datumline`));
+    expect(document.title).toBe('USR-0009 · Datumline');
   });
 
   // @spec UI-NAV-URL-005
@@ -376,12 +376,12 @@ describe('browser title', () => {
       </>,
       { role: 'ops_personnel', hash: '#/work' },
     );
-    await waitFor(() => expect(document.title).toBe('My Work · Groundline'));
+    await waitFor(() => expect(document.title).toBe('My Work · Datumline'));
     await act(async () => {
       router.navigate('#/admin/health');
     });
     await screen.findByText(NOT_PERMITTED);
-    await waitFor(() => expect(document.title).toBe('System health · Groundline'));
+    await waitFor(() => expect(document.title).toBe('System health · Datumline'));
   });
 
   // @spec UI-NAV-URL-005
@@ -389,20 +389,20 @@ describe('browser title', () => {
     const record = { name: 'Test Navigator Seven' };
     renderInApp(<RoutedPage record={record} />, { role: 'qa_lead', hash: '#/care-navigators/CN-0007' });
     await screen.findByText(PLACEHOLDER_TEXT);
-    await waitFor(() => expect(document.title).toBe('Test Navigator Seven · Groundline'));
+    await waitFor(() => expect(document.title).toBe('Test Navigator Seven · Datumline'));
   });
 });
 
 describe('browser title of a route labelled by capability', () => {
   // @spec UI-NAV-URL-013
   it.each([
-    ['qas', '#/insights', 'My performance · Groundline'],
-    ['ops_personnel', '#/insights', 'My performance · Groundline'],
-    ['qa_lead', '#/insights', 'Overview · Groundline'],
-    ['administrator', '#/insights', 'Overview · Groundline'],
-    ['qas', '#/evaluations', 'My evaluations · Groundline'],
-    ['ops_personnel', '#/evaluations?status=closed', 'My coaching · Groundline'],
-    ['program_director', '#/evaluations', 'Evaluations · Groundline'],
+    ['qas', '#/insights', 'My performance · Datumline'],
+    ['ops_personnel', '#/insights', 'My performance · Datumline'],
+    ['qa_lead', '#/insights', 'Overview · Datumline'],
+    ['administrator', '#/insights', 'Overview · Datumline'],
+    ['qas', '#/evaluations', 'My evaluations · Datumline'],
+    ['ops_personnel', '#/evaluations?status=closed', 'My coaching · Datumline'],
+    ['program_director', '#/evaluations', 'Evaluations · Datumline'],
   ])('titles %s on %s with the label the sidebar shows them', async (role, hash, expected) => {
     document.title = 'Before';
     renderInApp(<RoutedPage />, { role, hash });
@@ -412,7 +412,7 @@ describe('browser title of a route labelled by capability', () => {
   // @spec UI-NAV-URL-013
   it('keeps the route title for a child route of a labelled item', async () => {
     renderInApp(<RoutedPage />, { role: 'qas', hash: '#/evaluations/EV-1034' });
-    await waitFor(() => expect(document.title).toBe('EV-1034 · Groundline'));
+    await waitFor(() => expect(document.title).toBe('EV-1034 · Datumline'));
   });
 });
 
@@ -420,10 +420,10 @@ describe('document.title on forbidden and unknown routes', () => {
   // @spec UI-NAV-URL-010, UI-NAV-URL-005
   it('titles a forbidden route from its own title(params) with no record', async () => {
     const cases = [
-      ['qas', '#/users/USR-0009', 'USR-0009 · Groundline'],
-      ['qas', '#/care-navigators/CN-0007', 'CN-0007 · Groundline'],
-      ['qa_lead', '#/reports/builder', 'Report builder · Groundline'],
-      ['administrator', '#/evaluations/new', 'New evaluation · Groundline'],
+      ['qas', '#/users/USR-0009', 'USR-0009 · Datumline'],
+      ['qas', '#/care-navigators/CN-0007', 'CN-0007 · Datumline'],
+      ['qa_lead', '#/reports/builder', 'Report builder · Datumline'],
+      ['administrator', '#/evaluations/new', 'New evaluation · Datumline'],
     ];
     for (const [role, hash, expected] of cases) {
       document.title = 'Before';
@@ -431,18 +431,18 @@ describe('document.title on forbidden and unknown routes', () => {
       renderInApp(<RoutedPage record={{ id: 'X', name: 'Test Record Name' }} />, { role, hash });
       expect(await screen.findByText(NOT_PERMITTED), `${role} ${hash}`).toBeInTheDocument();
       await waitFor(() => expect(document.title, `${role} ${hash}`).toBe(expected));
-      expect(document.title).toBe(`${titleOf(hash)} · Groundline`);
+      expect(document.title).toBe(`${titleOf(hash)} · Datumline`);
       cleanup();
     }
   });
 
   // @spec UI-NAV-URL-011
-  it('titles a hash that matches no route "Page not found · Groundline"', async () => {
+  it('titles a hash that matches no route "Page not found · Datumline"', async () => {
     for (const hash of ['#/no-such-page', '#/evaluations/EV-1034/unknown', '#main-content']) {
       document.title = 'Before';
       renderInApp(<RoutedPage />, { role: 'administrator', hash });
       expect(await screen.findByText(NOT_FOUND), hash).toBeInTheDocument();
-      await waitFor(() => expect(document.title, hash).toBe('Page not found · Groundline'));
+      await waitFor(() => expect(document.title, hash).toBe('Page not found · Datumline'));
       cleanup();
     }
   });
@@ -461,12 +461,12 @@ describe('document.title on forbidden and unknown routes', () => {
       </>,
       { role: 'ops_personnel', hash: '#/work' },
     );
-    await waitFor(() => expect(document.title).toBe('My Work · Groundline'));
+    await waitFor(() => expect(document.title).toBe('My Work · Datumline'));
     await act(async () => router.navigate('#/pipeline'));
-    await waitFor(() => expect(document.title).toBe('Pipeline · Groundline'));
+    await waitFor(() => expect(document.title).toBe('Pipeline · Datumline'));
     await act(async () => router.navigate('#/nowhere'));
-    await waitFor(() => expect(document.title).toBe('Page not found · Groundline'));
+    await waitFor(() => expect(document.title).toBe('Page not found · Datumline'));
     await act(async () => router.navigate('#/evaluations/EV-1040'));
-    await waitFor(() => expect(document.title).toBe('EV-1040 · Groundline'));
+    await waitFor(() => expect(document.title).toBe('EV-1040 · Datumline'));
   });
 });

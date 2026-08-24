@@ -12,7 +12,7 @@ import { readStored, writeStored } from './storage.js';
 // @spec UI-DS-THEME-002, UI-DS-THEME-003
 export const DARK_THEME_ENABLED = false;
 
-export const THEME_STORAGE_KEY = 'groundline:theme';
+export const THEME_STORAGE_KEY = 'datumline:theme';
 
 export const THEME_CHOICES = Object.freeze(['system', 'light', 'dark']);
 

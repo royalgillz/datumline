@@ -17,7 +17,7 @@
 // final place.
 //
 // Environment: playwright.config.js seeds a disposable store and starts the
-// Groundline server (clock frozen at the seed anchor) and Vite on 5174. An
+// Datumline server (clock frozen at the seed anchor) and Vite on 5174. An
 // overdue stage cannot be created at the frozen clock, so these scenarios
 // use the seeded overdue records only (open-ops-a to c and open-coached-a
 // and b, decision G146), picked at run time from the reader's list by the
@@ -64,7 +64,7 @@ const ACCEPT_COMMENT = 'Coaching verified against two follow-up calls this week.
 test.describe.configure({ mode: 'serial' });
 
 function apiHeaders(user) {
-  return { 'X-Groundline-Expected-User': user.id };
+  return { 'X-Datumline-Expected-User': user.id };
 }
 
 async function readOf(session, id) {

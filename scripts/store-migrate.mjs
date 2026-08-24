@@ -23,7 +23,7 @@
 // error is logged as one more line and never replaces that error.
 //
 // CLI: node scripts/store-migrate.mjs [--apply]; the store directory comes
-// from GL_DATA_PATH. Exits 0 on success and 1 with the message on refusal.
+// from DL_DATA_PATH. Exits 0 on success and 1 with the message on refusal.
 // @spec DATA-MIGRATE-004, DATA-MIGRATE-005, DATA-MIGRATE-006, DATA-MIGRATE-007, DATA-MIGRATE-008, DATA-MIGRATE-009, DATA-MIGRATE-010, DATA-MIGRATE-011, DATA-MIGRATE-012, DATA-BACKUP-005, DATA-LOCK-003, DATA-LOCK-008
 
 import * as nodeFs from 'node:fs/promises';
@@ -92,7 +92,7 @@ export async function migrateStore({
   components = PRODUCTION_COMPONENTS,
 } = {}) {
   if (typeof storeDir !== 'string' || storeDir.length === 0) throw new TypeError('migrateStore needs the store directory.');
-  const config = loadConfig({ NODE_ENV: process.env.NODE_ENV, GL_DATA_PATH: join(storeDir, DATA_FILE_NAME) });
+  const config = loadConfig({ NODE_ENV: process.env.NODE_ENV, DL_DATA_PATH: join(storeDir, DATA_FILE_NAME) });
   const { dataPath, storeDir: dir } = config;
   const lockPath = `${dataPath}.lock`;
 
@@ -108,7 +108,7 @@ export async function migrateStore({
     const pending = pendingMigrations(steps, fromVersion);
     const stepIds = pending.map((step) => step.id);
     if (pending.length === 0) {
-      log(`The store ${dataPath} is at schemaVersion ${fromVersion}, the version this Groundline uses. No migration is pending; nothing was changed.`);
+      log(`The store ${dataPath} is at schemaVersion ${fromVersion}, the version this Datumline uses. No migration is pending; nothing was changed.`);
       return { fromVersion, toVersion: fromVersion, stepIds, applied: false, premigrationBackup: null, warnings: [] };
     }
 
@@ -166,7 +166,7 @@ export async function migrateStore({
       );
     }
 
-    log(`The store ${dataPath} is at schemaVersion ${fromVersion}; this Groundline uses ${toVersion}. Pending steps:`);
+    log(`The store ${dataPath} is at schemaVersion ${fromVersion}; this Datumline uses ${toVersion}. Pending steps:`);
     for (const step of pending) log(`${step.id}: schemaVersion ${step.fromVersion} -> ${step.toVersion}`);
     for (const warning of warnings) log(`Warning: ${describeFinding(warning)}`);
     log('The migrated store passes validation.');

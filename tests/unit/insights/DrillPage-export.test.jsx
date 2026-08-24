@@ -116,7 +116,7 @@ function exportReply(rowCount) {
   const header = 'evaluationId,programCode';
   const lines = Array.from({ length: rowCount }, (_, i) => `EV-${2000 + i},HAVEN`);
   return reply(200, {
-    data: { fileName: 'groundline-drilldown-2026-10-08.csv', csv: [header, ...lines].join('\r\n'), rowCount, excluded: {} },
+    data: { fileName: 'datumline-drilldown-2026-10-08.csv', csv: [header, ...lines].join('\r\n'), rowCount, excluded: {} },
     meta: { storeEpoch: STORE_EPOCH, storeRev: 42, auditEventIds: [ulidId('AUD', 1)] },
   });
 }
@@ -151,7 +151,7 @@ let blobUrls = null;
 /** jsdom has no URL.createObjectURL; the export saves its CSV through one. */
 function stubObjectUrls() {
   const had = { create: URL.createObjectURL, revoke: URL.revokeObjectURL };
-  URL.createObjectURL = vi.fn(() => 'blob:groundline-test/1');
+  URL.createObjectURL = vi.fn(() => 'blob:datumline-test/1');
   URL.revokeObjectURL = vi.fn();
   return () => {
     URL.createObjectURL = had.create;

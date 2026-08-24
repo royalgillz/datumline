@@ -11,7 +11,7 @@
 // configuration and breach categories from initializeProgramSla) and starts a
 // server with the data component, the real IAM, MDATA, SLA and EVAL
 // components, a stub RECUR and the stub NOTIF, scheduling off
-// (`GL_JOBS=off`), and the manual clock at Monday 2026-10-05 11:00 in New
+// (`DL_JOBS=off`), and the manual clock at Monday 2026-10-05 11:00 in New
 // York (REVIEW_START_ISO, 15:00Z). Every move of the clock drops the
 // sessions, so each account signs in again at the new time.
 //

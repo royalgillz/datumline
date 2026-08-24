@@ -13,7 +13,7 @@
 // with the anchoring zone; period basis per column; grouping and row order;
 // metrics with their definition versions; row count; excluded counts by
 // reason; storeEpoch, storeRev and asOfIso; MRN handling) and the file name
-// `groundline-<slug>-<YYYYMMDD-HHmm>.csv` in the viewer's zone, the slug the
+// `datumline-<slug>-<YYYYMMDD-HHmm>.csv` in the viewer's zone, the slug the
 // lower-case report or view name with every character other than letters,
 // digits and hyphens removed; from docs/intent/master-data/master-data-design.md
 // (`organizationSettings(view)`, provided as `mdata.organizationSettings`:
@@ -277,27 +277,27 @@ describe('buildExportMetadata: report exports', () => {
 
 describe('exportFileName', () => {
   // @spec RPT-CSV-021
-  it('names the file groundline-<slug>-<YYYYMMDD-HHmm>.csv in the viewer zone', () => {
-    expect(exportFileName({ name: 'All Evaluations', atIso: '2026-10-05T16:29:00.000Z', timezone: 'America/New_York' })).toBe('groundline-allevaluations-20261005-1229.csv');
-    expect(exportFileName({ name: 'All Evaluations', atIso: '2026-10-05T16:29:00.000Z', timezone: 'America/Chicago' })).toBe('groundline-allevaluations-20261005-1129.csv');
+  it('names the file datumline-<slug>-<YYYYMMDD-HHmm>.csv in the viewer zone', () => {
+    expect(exportFileName({ name: 'All Evaluations', atIso: '2026-10-05T16:29:00.000Z', timezone: 'America/New_York' })).toBe('datumline-allevaluations-20261005-1229.csv');
+    expect(exportFileName({ name: 'All Evaluations', atIso: '2026-10-05T16:29:00.000Z', timezone: 'America/Chicago' })).toBe('datumline-allevaluations-20261005-1129.csv');
   });
 
   // @spec RPT-CSV-021
   it('takes the date and time in the viewer zone across a UTC day boundary', () => {
-    expect(exportFileName({ name: 'SLA compliance', atIso: '2026-10-06T02:05:00.000Z', timezone: 'America/Los_Angeles' })).toBe('groundline-slacompliance-20261005-1905.csv');
+    expect(exportFileName({ name: 'SLA compliance', atIso: '2026-10-06T02:05:00.000Z', timezone: 'America/Los_Angeles' })).toBe('datumline-slacompliance-20261005-1905.csv');
   });
 
   // @spec RPT-CSV-021
   it('lower-cases the name and keeps only letters, digits and hyphens', () => {
     expect(exportFileName({ name: 'Q3 Lead-Review report! (v2), final_draft', atIso: '2026-10-05T16:29:00.000Z', timezone: 'America/New_York' })).toBe(
-      'groundline-q3lead-reviewreportv2finaldraft-20261005-1229.csv',
+      'datumline-q3lead-reviewreportv2finaldraft-20261005-1229.csv',
     );
   });
 
   // @spec RPT-CSV-021
   it('writes the hour on a 24-hour clock with leading zeros', () => {
-    expect(exportFileName({ name: 'Drill', atIso: '2026-01-02T08:03:00.000Z', timezone: 'America/New_York' })).toBe('groundline-drill-20260102-0303.csv');
-    expect(exportFileName({ name: 'Drill', atIso: '2026-01-02T22:45:00.000Z', timezone: 'America/New_York' })).toBe('groundline-drill-20260102-1745.csv');
+    expect(exportFileName({ name: 'Drill', atIso: '2026-01-02T08:03:00.000Z', timezone: 'America/New_York' })).toBe('datumline-drill-20260102-0303.csv');
+    expect(exportFileName({ name: 'Drill', atIso: '2026-01-02T22:45:00.000Z', timezone: 'America/New_York' })).toBe('datumline-drill-20260102-1745.csv');
   });
 });
 

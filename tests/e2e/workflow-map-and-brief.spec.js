@@ -118,7 +118,7 @@ function drillOf(url) {
 
 /** The names of the Care Navigators the signed-in user's bootstrap lists. */
 async function careNavigatorNames(page, user) {
-  const res = await page.request.get('/api/bootstrap', { headers: { 'X-Groundline-Expected-User': user.id } });
+  const res = await page.request.get('/api/bootstrap', { headers: { 'X-Datumline-Expected-User': user.id } });
   expect(res.status(), await res.text()).toBe(200);
   return ((await res.json()).data.careNavigators ?? []).map((cn) => cn.name).filter(Boolean);
 }
@@ -203,7 +203,7 @@ test('the Program Director opens the weekly brief for the previous week, with no
     await expectPage(page, 'Weekly brief');
     const header = page.locator('[data-section="brief-header"]');
     await expect(header).toContainText(PREVIOUS_WEEK.inWords, { timeout: LIVE_TIMEOUT });
-    await expect(header).toContainText('Groundline');
+    await expect(header).toContainText('Datumline');
     await expect(header).toContainText('CARE NETWORK');
     for (const name of BRIEF_SECTIONS) await expect(page.locator(`[data-section="${name}"]`), name).toHaveCount(1);
     await expect(page.getByRole('button', { name: 'Copy summary' })).toBeVisible();

@@ -60,8 +60,8 @@ describe('gate constant', () => {
   });
 
   // @spec UI-DS-THEME-016
-  it('stores the choice under groundline:theme with the choices system, light and dark', () => {
-    expect(THEME_STORAGE_KEY).toBe('groundline:theme');
+  it('stores the choice under datumline:theme with the choices system, light and dark', () => {
+    expect(THEME_STORAGE_KEY).toBe('datumline:theme');
     expect(THEME_CHOICES).toEqual(['system', 'light', 'dark']);
   });
 });
@@ -93,10 +93,10 @@ describe('applying and reading the theme', () => {
   });
 
   // @spec UI-DS-THEME-011
-  it('readThemeChoice returns the stored groundline:theme choice', () => {
-    localStorage.setItem('groundline:theme', 'dark');
+  it('readThemeChoice returns the stored datumline:theme choice', () => {
+    localStorage.setItem('datumline:theme', 'dark');
     expect(readThemeChoice()).toBe('dark');
-    localStorage.setItem('groundline:theme', 'system');
+    localStorage.setItem('datumline:theme', 'system');
     expect(readThemeChoice()).toBe('system');
   });
 
@@ -134,11 +134,11 @@ describe('applying and reading the theme', () => {
   it('setThemeChoice applies and stores the choice; system follows prefers-color-scheme', () => {
     setThemeChoice('dark');
     expect(html().getAttribute('data-theme')).toBe('dark');
-    expect(localStorage.getItem('groundline:theme')).toBe('dark');
+    expect(localStorage.getItem('datumline:theme')).toBe('dark');
 
     window.matchMedia = vi.fn(fakeMatchMedia(true));
     setThemeChoice('system');
-    expect(localStorage.getItem('groundline:theme')).toBe('system');
+    expect(localStorage.getItem('datumline:theme')).toBe('system');
     expect(html().getAttribute('data-theme')).toBe('dark');
 
     window.matchMedia = vi.fn(fakeMatchMedia(false));
@@ -147,7 +147,7 @@ describe('applying and reading the theme', () => {
 
     setThemeChoice('light');
     expect(html().getAttribute('data-theme')).toBe('light');
-    expect(localStorage.getItem('groundline:theme')).toBe('light');
+    expect(localStorage.getItem('datumline:theme')).toBe('light');
   });
 
   // @spec UI-DS-THEME-016
@@ -185,7 +185,7 @@ describe('following the system colour scheme', () => {
   // @spec UI-DS-THEME-015
   it('re-applies the theme on a prefers-color-scheme change while the gate is open and the choice is system', () => {
     html().setAttribute('data-dark-theme-gate', 'open');
-    localStorage.setItem('groundline:theme', 'system');
+    localStorage.setItem('datumline:theme', 'system');
     applyTheme('light');
     const media = liveMatchMedia(false);
     const stop = watchSystemTheme();
@@ -220,7 +220,7 @@ describe('following the system colour scheme', () => {
     ]) {
       html().setAttribute('data-dark-theme-gate', gate);
       localStorage.clear();
-      if (stored) localStorage.setItem('groundline:theme', stored);
+      if (stored) localStorage.setItem('datumline:theme', stored);
       const before = stored === 'dark' && gate === 'open' ? 'dark' : 'light';
       applyTheme(before);
       const media = liveMatchMedia(before === 'dark');
@@ -234,7 +234,7 @@ describe('following the system colour scheme', () => {
   // @spec UI-DS-THEME-020
   it('leaves a theme the page pins alone on a system change, and follows again once the page stops pinning it', () => {
     html().setAttribute('data-dark-theme-gate', 'open');
-    localStorage.setItem('groundline:theme', 'system');
+    localStorage.setItem('datumline:theme', 'system');
     applyTheme('light');
     let pinned = true;
     const media = liveMatchMedia(false);

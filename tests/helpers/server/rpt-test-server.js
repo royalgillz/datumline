@@ -1,4 +1,4 @@
-// In-process Groundline server with the reporting queries (sub-slice 3c,
+// In-process Datumline server with the reporting queries (sub-slice 3c,
 // area C8) for tests/api/reports/query-endpoints.test.js,
 // tests/api/reports/drilldown.test.js and the work-count API test of area C4.
 //

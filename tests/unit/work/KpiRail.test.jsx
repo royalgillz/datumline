@@ -104,7 +104,7 @@ const COUNTS = Object.freeze({
 /** A 16-hex-digit fingerprint per key. */
 const FP = Object.freeze(Object.fromEntries(Object.keys(COUNTS).map((key, i) => [key, `a1b2c3d4e5f6${String(i).padStart(4, '0')}`])));
 
-const SERVER_MESSAGE = 'Groundline hit an unexpected error. Try again.';
+const SERVER_MESSAGE = 'Datumline hit an unexpected error. Try again.';
 const METRIC_FAILED_MESSAGE = 'This figure could not be computed.';
 const METRIC_REQUEST_ID = 'req-test-kpi-0042';
 const COMPARISON = Object.freeze({ previousValue: 68, delta: 7, previousN: 68, fromDate: '2026-09-08', toDate: '2026-10-07', suppressed: null });

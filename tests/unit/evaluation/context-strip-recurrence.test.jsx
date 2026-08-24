@@ -35,7 +35,7 @@
 // "Earlier coaching on these rubrics"); each case is a list item holding one
 // link to its case page; a failed row holds a "Retry" button. The strip
 // reads through the session's boot: `boot.post` for careNavigatorContext
-// (RPT's useReportQuery) and `boot.get` for the case list, as every Groundline
+// (RPT's useReportQuery) and `boot.get` for the case list, as every Datumline
 // screen does; the snapshot's `bootstrap.careNavigators` names the Care
 // Navigator.
 //

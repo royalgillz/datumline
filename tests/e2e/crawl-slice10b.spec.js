@@ -59,7 +59,7 @@ import { REPO_ROOT, THEMES, watchPage } from './helpers/dev-a11y-style.js';
 import { signInAs } from './helpers/sessions.js';
 
 const BASE_URL = 'http://localhost:5174';
-const PRODUCT = 'Groundline';
+const PRODUCT = 'Datumline';
 const ID_FONT = 'ui-monospace, "Cascadia Mono", Consolas, monospace';
 const LIVE_TIMEOUT = 30000;
 const WIDE = { width: 1280, height: 800 };
@@ -253,7 +253,7 @@ function dropSessionCheck(watch) {
 /** A record the session may read for the print view: a closed one first, else any. */
 async function printableId(session) {
   for (const query of ['status=closed&limit=1', 'limit=1']) {
-    const res = await session.page.request.get(`${BASE_URL}/api/evaluations?${query}`, { headers: { 'X-Groundline-Expected-User': session.user.id } });
+    const res = await session.page.request.get(`${BASE_URL}/api/evaluations?${query}`, { headers: { 'X-Datumline-Expected-User': session.user.id } });
     expect(res.status()).toBe(200);
     const [row] = (await res.json()).data;
     if (row) return row.id;

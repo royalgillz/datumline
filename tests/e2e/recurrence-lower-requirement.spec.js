@@ -31,7 +31,7 @@
 // to tests/e2e/, so the imports below are relative to that final place.
 //
 // Environment: playwright.config.js seeds a disposable store and starts the
-// Groundline server (clock frozen at the seed anchor) and Vite on 5174.
+// Datumline server (clock frozen at the seed anchor) and Vite on 5174.
 //
 // Expected behavior comes from the recurrence design (States: confirmLowerTier;
 // Tier changes: Lowering a held requirement; Notification Requests), the

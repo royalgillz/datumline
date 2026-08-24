@@ -7,7 +7,7 @@
 // bind address and the Origin allowlist.
 //
 // Expected values come from docs/intent/data-platform/data-platform-design.md
-// and the DATA-API and DATA-ERR specs. The Groundline Vite and API origins are
+// and the DATA-API and DATA-ERR specs. The Datumline Vite and API origins are
 // ports 5174 and 3101 (Building Alongside and Switching Over).
 //
 // Module contracts this file relies on (data-platform design, Module Map):
@@ -235,7 +235,7 @@ describe('Origin allowlist on mutating requests', () => {
 
 describe('configuration defaults', () => {
   // @spec DATA-API-027
-  it('defaults the Origin allowlist to the Groundline Vite and API origins on localhost and 127.0.0.1', () => {
+  it('defaults the Origin allowlist to the Datumline Vite and API origins on localhost and 127.0.0.1', () => {
     const config = loadConfig({});
     expect([...config.allowedOrigins].sort()).toEqual(
       ['http://127.0.0.1:3101', 'http://127.0.0.1:5174', 'http://localhost:3101', 'http://localhost:5174'].sort(),
@@ -243,15 +243,15 @@ describe('configuration defaults', () => {
   });
 
   // @spec DATA-API-027
-  it('builds the allowlist from GL_ALLOWED_ORIGINS when it is set', () => {
-    const config = loadConfig({ GL_ALLOWED_ORIGINS: 'http://allowed.example.test' });
+  it('builds the allowlist from DL_ALLOWED_ORIGINS when it is set', () => {
+    const config = loadConfig({ DL_ALLOWED_ORIGINS: 'http://allowed.example.test' });
     expect([...config.allowedOrigins]).toEqual(['http://allowed.example.test']);
   });
 
   // @spec DATA-API-028
-  it('binds to 127.0.0.1 by default and takes GL_HOST when it is set', async () => {
+  it('binds to 127.0.0.1 by default and takes DL_HOST when it is set', async () => {
     expect(loadConfig({}).host).toBe('127.0.0.1');
-    expect(loadConfig({ GL_HOST: '0.0.0.0' }).host).toBe('0.0.0.0');
+    expect(loadConfig({ DL_HOST: '0.0.0.0' }).host).toBe('0.0.0.0');
 
     const server = await startTestServer();
     expect(new URL(server.url).hostname).toBe('127.0.0.1');

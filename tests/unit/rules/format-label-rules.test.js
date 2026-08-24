@@ -1,10 +1,10 @@
-// Source rules for formatting, labels and brand (UI-DS). Scans the Groundline
+// Source rules for formatting, labels and brand (UI-DS). Scans the Datumline
 // client files under src/ and web/ (never the V1.103 files) and lists every
 // offending line, so a failure names the file and line to fix.
 import { describe, expect, it } from 'vitest';
 import {
   findMatches,
-  groundlineSourceFiles,
+  datumlineSourceFiles,
   readRepoFile,
   stripComments,
 } from '../helpers/formatting.js';
@@ -36,7 +36,7 @@ const UNKNOWN_TEXT = /['"`]Unknown \(/;
 const DOMAIN_WORD_MAP = /\b[a-z]+(?:_[a-z]+)+\s*:\s*(?:\{[^}]*\bword\s*:\s*)?['"`][A-Z][a-z]/;
 
 function sourceFiles() {
-  const files = groundlineSourceFiles();
+  const files = datumlineSourceFiles();
   // The scan is only meaningful once the formatter and label maps exist.
   expect(files).toContain(FORMAT_FILE);
   expect(files).toContain(LABELS_FILE);
@@ -135,7 +135,7 @@ describe('label rules', () => {
   });
 
   // @spec UI-DS-LABEL-022
-  it('never uses the em dash in Groundline client files', () => {
+  it('never uses the em dash in Datumline client files', () => {
     const files = sourceFiles();
     const literal = new RegExp(EM_DASH);
     const escaped = /\\u2014|\\u\{2014\}|&mdash;|&#8212;|&#x2014;/i;

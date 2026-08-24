@@ -38,7 +38,7 @@ import { freeCasePair, openCaseWith } from './helpers/recurrence-fixtures.js';
 import { signInAs } from './helpers/sessions.js';
 
 const BASE_URL = 'http://localhost:5174';
-const PRODUCT = 'Groundline';
+const PRODUCT = 'Datumline';
 const LIVE_TIMEOUT = 30000;
 const WIDE = { width: 1440, height: 900 };
 const NARROW = { width: 390, height: 844 };
@@ -62,7 +62,7 @@ async function caseAction(session, record, action, body) {
     headers: {
       Origin: BASE_URL,
       'Content-Type': 'application/json',
-      'X-Groundline-Expected-User': session.user.id,
+      'X-Datumline-Expected-User': session.user.id,
       'Idempotency-Key': crypto.randomUUID(),
     },
     data: { baseVersion: record.version, ...body },

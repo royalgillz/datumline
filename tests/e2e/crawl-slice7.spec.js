@@ -61,7 +61,7 @@ import { createSubmittedEvaluation } from './helpers/review-fixtures.js';
 import { signInAs } from './helpers/sessions.js';
 
 const BASE_URL = 'http://localhost:5174';
-const PRODUCT = 'Groundline';
+const PRODUCT = 'Datumline';
 const ID_FONT = 'ui-monospace, "Cascadia Mono", Consolas, monospace';
 const SHOTS_DIR = path.join(REPO_ROOT, 'docs', 'research', 'slice7', 'screens', '7', 'after');
 const LIVE_TIMEOUT = 30000;
@@ -81,7 +81,7 @@ const canOpen = (page, user, id) =>
   );
 
 async function getData(page, user, url) {
-  const res = await page.request.get(`${BASE_URL}${url}`, { headers: { 'X-Groundline-Expected-User': user.id } });
+  const res = await page.request.get(`${BASE_URL}${url}`, { headers: { 'X-Datumline-Expected-User': user.id } });
   expect(res.status(), await res.text()).toBe(200);
   return (await res.json()).data;
 }

@@ -1,7 +1,7 @@
 /*
- * Groundline colour and elevation tokens (UI-DS Tokens).
+ * Datumline colour and elevation tokens (UI-DS Tokens).
  *
- * The only file in the Groundline client that holds raw colour values.
+ * The only file in the Datumline client that holds raw colour values.
  * Light theme on :root, dark theme on :root[data-theme="dark"]; the dark
  * block overrides the light declarations it names and inherits the rest.
  * Derived tokens (--brand-subtle and the --status-*-bg tints) are stored as

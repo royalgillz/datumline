@@ -443,9 +443,9 @@ describe('packaging as one ESM module (DATA-DOMAIN-001)', () => {
     expect(domainImports.length).toBeGreaterThan(0);
   });
 
-  // The browser half, statically: the Groundline client modules Vite bundles
+  // The browser half, statically: the Datumline client modules Vite bundles
   // (src/app, src/shell, src/ui; the V1.103 files are not client modules of
-  // Groundline) reach src/domain only through relative specifiers ending in
+  // Datumline) reach src/domain only through relative specifiers ending in
   // .js that resolve to an existing domain file. The Playwright test
   // tests/e2e/domain-browser.spec.js imports every domain file in Chromium.
   // @spec DATA-DOMAIN-001, DATA-DOMAIN-007

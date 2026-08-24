@@ -3,7 +3,7 @@
 // outside overlays and highlights. It rotates continuously while shown, and
 // under prefers-reduced-motion: reduce it is static (no rotation) and keeps
 // its accessible busy semantics. The Spinner's markup is rendered on the
-// server and its classes are compiled with the Groundline stylesheet, the
+// server and its classes are compiled with the Datumline stylesheet, the
 // same Tailwind compiler @tailwindcss/vite uses.
 import { describe, it, expect, beforeAll } from 'vitest';
 import path from 'node:path';

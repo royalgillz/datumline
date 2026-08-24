@@ -44,14 +44,14 @@ afterAll(async () => {
 });
 
 async function freshDir() {
-  const temp = await makeTempStoreDir({ prefix: 'groundline-seed-valid-' });
+  const temp = await makeTempStoreDir({ prefix: 'datumline-seed-valid-' });
   cleanups.push(temp.cleanup);
   return temp;
 }
 
 /** The production registry, assembled the way createServer assembles it. */
 function productionRegistry(dataPath) {
-  const registry = createRegistry({ config: loadConfig({ NODE_ENV: 'test', GL_DATA_PATH: dataPath }) });
+  const registry = createRegistry({ config: loadConfig({ NODE_ENV: 'test', DL_DATA_PATH: dataPath }) });
   const components = seedComponents();
   for (const component of components) component.register(registry.forComponent(component.key));
   registry.resolveUses(components.map((c) => c.key));

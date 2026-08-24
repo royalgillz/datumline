@@ -85,4 +85,4 @@ export const DEFAULT_TIMEZONE = 'America/New_York';
  * module, the weekly brief and every export read it from here.
  * @spec MDATA-ORG-015
  */
-export const PRODUCT_NAME = 'Groundline';
+export const PRODUCT_NAME = 'Datumline';
