@@ -236,7 +236,7 @@ describe('test tooling configuration', () => {
 
   // @spec UI-DS-BUILD-028
   it('sets the default number of Playwright workers to 2, so a run without --workers uses 2', () => {
-    const code = stripComments(readRepoFile('playwright.config.js'));
+    const code = stripComments(readRepoFile('playwright.config.js').replace(/\r\n/g, '\n'));
     // One top-level `workers` option with the literal value 2 (no environment
     // switch, no percentage), inside the object given to defineConfig. A
     // project's own limit (chromium-last's one worker, DATA-SEAM-021) sits

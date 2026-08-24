@@ -35,6 +35,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { describe, expect, it } from 'vitest';
+import { HAS_DOCS } from '../helpers/local-docs.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const PHASE1_DIR = path.join(ROOT, 'docs', 'reference', 'phase1-libs', 'tests');
@@ -401,7 +402,7 @@ function neighbourhood(content, title) {
 
 // ---------------------------------------------------------------------------
 
-describe('the Phase-1 test inventory (DATA-DOMAIN-011)', () => {
+describe.skipIf(!HAS_DOCS)('the Phase-1 test inventory (DATA-DOMAIN-011)', () => {
   // @spec DATA-DOMAIN-011
   it('parses 98 it() titles: 30 in businessHours, 30 in scoring and 38 in slaEngine', () => {
     const counts = Object.fromEntries(PHASE1_FILES.map((file) => [file, phase1Titles().filter((t) => t.file === file).length]));
@@ -418,7 +419,7 @@ describe('the Phase-1 test inventory (DATA-DOMAIN-011)', () => {
 
 describe('the ledger (DATA-DOMAIN-011)', () => {
   // @spec DATA-DOMAIN-011
-  it('gives every one of the 98 Phase-1 titles a disposition and lists no title that does not exist', () => {
+  it.skipIf(!HAS_DOCS)('gives every one of the 98 Phase-1 titles a disposition and lists no title that does not exist', () => {
     const parsed = phase1Titles().map((t) => `${t.file}::${t.title}`).sort();
     const ledgered = ledgerEntries().map((e) => `${e.file}::${e.title}`).sort();
     expect(ledgered).toEqual(parsed);
@@ -443,7 +444,7 @@ describe('the ledger (DATA-DOMAIN-011)', () => {
   });
 
   // @spec DATA-DOMAIN-011
-  it('names only designs that exist under docs/intent', () => {
+  it.skipIf(!HAS_DOCS)('names only designs that exist under docs/intent', () => {
     const named = [...new Set(ledgerEntries().map((e) => e.design).filter(Boolean))].sort();
     const missing = named.filter((design) => !existsSync(path.join(ROOT, 'docs', 'intent', design, `${path.basename(design)}-design.md`)));
     expect(missing).toEqual([]);

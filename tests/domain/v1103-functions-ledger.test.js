@@ -22,6 +22,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { describe, expect, it } from 'vitest';
+import { HAS_DOCS } from '../helpers/local-docs.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const V1103_APP = JSON.parse(readFileSync(path.join(ROOT, 'tests', 'domain', 'fixtures', 'v1103-app-functions.json'), 'utf8'));
@@ -89,7 +90,7 @@ describe('the V1.103-only function ledger (DATA-DOMAIN-012)', () => {
   // Section 14 names most functions in backticks; it names the rest as groups resolved against App.jsx:
   // `processScheduled*`, "both migrations" (every migrate* function) and "the notification helpers (545-564)".
   // @spec DATA-DOMAIN-012
-  it('holds every function platform audit section 14 lists, and no other', () => {
+  it.skipIf(!HAS_DOCS)('holds every function platform audit section 14 lists, and no other', () => {
     const audit = read('docs/research/platform-audit.md');
     const start = audit.indexOf('### Logic in App.jsx with no Phase-1 equivalent');
     const section = audit.slice(start, audit.indexOf('Recommendation:', start));
@@ -105,7 +106,7 @@ describe('the V1.103-only function ledger (DATA-DOMAIN-012)', () => {
   });
 
   // @spec DATA-DOMAIN-012
-  it('gives every retired function an existing owning design and a reason', () => {
+  it.skipIf(!HAS_DOCS)('gives every retired function an existing owning design and a reason', () => {
     for (const e of entries.filter((x) => x.disposition === 'retired')) {
       expect(existsSync(path.join(ROOT, 'docs', 'intent', e.design, `${e.design}-design.md`)), e.name).toBe(true);
       expect(e.reason.trim().length, e.name).toBeGreaterThan(20);

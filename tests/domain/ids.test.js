@@ -33,6 +33,7 @@ import {
   isProgramCode,
 } from '../../src/domain/ids.js';
 import { testUlid } from '../helpers/server/seeded-random.js';
+import { HAS_DOCS } from '../helpers/local-docs.js';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const DESIGN_PATH = path.join(repoRoot, 'docs', 'intent', 'data-platform', 'data-platform-design.md');
@@ -102,7 +103,7 @@ describe('ID_PREFIXES', () => {
   });
 
   // @spec DATA-DOMAIN-014
-  it('is checked against a list that equals the design\'s registered prefix table', () => {
+  it.skipIf(!HAS_DOCS)('is checked against a list that equals the design\'s registered prefix table', () => {
     expect(designPrefixTable()).toEqual(REGISTERED_PREFIXES);
   });
 

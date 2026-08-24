@@ -187,7 +187,7 @@ describe('the Datumline server never reads V1.103 credentials or the archive', (
       if (rel === 'server/index.cjs') continue;
       // Read synchronously: ~110 awaited reads each wait for an event-loop turn, which under the seed tests' CPU load took over 5 s.
       // RPT registers an action named `archive` (reporting design, Lifecycle) as `name: 'archive'`; it is no path.
-      const code = stripComments(readFileSync(path.join(REPO_ROOT, rel), 'utf8')).replace(/\bname:\s*['"`]archive['"`]/g, '');
+      const code = stripComments(readFileSync(path.join(REPO_ROOT, rel), 'utf8').replace(/\r\n/g, '\n')).replace(/\bname:\s*['"`]archive['"`]/g, '');
       if (rel !== 'server/config.js' && TEST_USERS_RE.test(code)) offenders.push(`${rel}: test-users`);
       if (rel !== 'server/config.js' && ARCHIVE_PATH_RE.test(code)) offenders.push(`${rel}: archive path`);
     }

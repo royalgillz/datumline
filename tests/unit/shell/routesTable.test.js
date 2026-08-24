@@ -19,6 +19,7 @@ import {
   stripHash,
 } from '../helpers/routing.jsx';
 import { REPO_ROOT } from '../helpers/formatting.js';
+import { HAS_DOCS } from '../../helpers/local-docs.js';
 
 function sampleFor(pattern) {
   const sample = ROUTE_SAMPLES.find((s) => s.pattern === pattern);
@@ -382,7 +383,7 @@ describe('build slice per route', () => {
   }
 
   // @spec UI-NAV-ROUTE-035
-  it('declares slice and screen on every route entry with the values of the design table', () => {
+  it.skipIf(!HAS_DOCS)('declares slice and screen on every route entry with the values of the design table', () => {
     const table = designSliceTable();
     expect(table.size).toBeGreaterThanOrEqual(ROUTE_SAMPLES.length);
     const routes = routeList();

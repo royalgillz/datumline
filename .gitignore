@@ -7,7 +7,7 @@ dist-web/
 test-results/
 .e2e-store/
 playwright-report/
-coverage/
+/coverage/
 
 # Datumline identity store (credentials and sessions): never pushed
 server/store/

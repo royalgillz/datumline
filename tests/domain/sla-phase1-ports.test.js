@@ -76,6 +76,7 @@ import {
   ownershipEntryIdOf,
   thrownBy,
 } from '../helpers/server/sla-close-fixtures.js';
+import { HAS_DOCS } from '../helpers/local-docs.js';
 
 const THIS_FILE = fileURLToPath(import.meta.url);
 const ROOT = path.resolve(path.dirname(THIS_FILE), '../..');
@@ -266,8 +267,8 @@ const VALID_BREACH = Object.freeze({
 
 // ---------------------------------------------------------------------------
 
-describe('Phase-1 slaEngine titles owned by sub-slice 2d', () => {
-  const phase1Titles = titlesOf(readFileSync(PHASE1_SLA_ENGINE, 'utf8'));
+describe.skipIf(!HAS_DOCS)('Phase-1 slaEngine titles owned by sub-slice 2d', () => {
+  const phase1Titles = HAS_DOCS ? titlesOf(readFileSync(PHASE1_SLA_ENGINE, 'utf8')) : [];
   const owned = phase1Titles.filter((title) => !OWNED_BY_2C.includes(title));
 
   // @spec DATA-DOMAIN-011

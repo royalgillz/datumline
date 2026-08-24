@@ -40,6 +40,7 @@ import { PAGE_COMPONENTS, RoutedPage } from '@/shell/RoutedPage.jsx';
 import { matchRoute, routeById } from '@/shell/routes.js';
 import { CAPS, ROLE_KEYS, renderInApp } from '../helpers/routing.jsx';
 import { REPO_ROOT } from '../helpers/formatting.js';
+import { HAS_DOCS } from '../../helpers/local-docs.js';
 
 // Each page component becomes a probe printing its route ID, params and
 // query; the module's other exports stay real.
@@ -89,7 +90,7 @@ function probeProps(testId) {
 
 describe('the report route entries', () => {
   // @spec UI-NAV-ROUTE-035
-  it('keep slice 11 and the screen names of the design table for reports, report and reports.builder', () => {
+  it.skipIf(!HAS_DOCS)('keep slice 11 and the screen names of the design table for reports, report and reports.builder', () => {
     const table = designSliceTable();
     const expected = { reports: 'Reports list', report: 'Report page', 'reports.builder': 'Report Builder' };
     for (const [id, screenName] of Object.entries(expected)) {

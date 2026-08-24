@@ -28,6 +28,7 @@ import {
   capabilitiesFor,
   isProgramScoped,
 } from '@/domain/capabilities.js';
+import { HAS_DOCS } from '../../helpers/local-docs.js';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
 const DESIGN_PATH = path.join(repoRoot, 'docs', 'intent', 'identity-access', 'identity-access-design.md');
@@ -89,7 +90,7 @@ function expectRow(capability) {
   expect([...actual].sort()).toEqual([...holders].sort());
 }
 
-describe('the encoded table matches the IAM design', () => {
+describe.skipIf(!HAS_DOCS)('the encoded table matches the IAM design', () => {
   it('equals the capability matrix table of identity-access-design.md, row by row and cell by cell', () => {
     const text = readFileSync(DESIGN_PATH, 'utf8');
     const section = text.slice(text.indexOf('## Roles and Capabilities'), text.indexOf('## Visibility and Program Scope'));

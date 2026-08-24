@@ -169,7 +169,9 @@ describe('seeded account names', () => {
     expect(new Set(initials).size).toBe(names.length);
     for (const name of names) expect(name).not.toMatch(/^Test /);
     const sources = ['server/archive/data-v1.103.json', 'server/archive/test-users-v1.103.json', 'docs/reference/application-blueprint.md', 'docs/reference/planned-updates-v1201.md', 'docs/reference/product-overview-hld-lld.md'];
-    const archiveText = (await Promise.all(sources.map((f) => readFile(path.join(REPO_ROOT, f), 'utf8')))).join('\n');
+    // docs/reference is local only; the archive files are always present.
+    const present = sources.filter((f) => existsSync(path.join(REPO_ROOT, f)));
+    const archiveText = (await Promise.all(present.map((f) => readFile(path.join(REPO_ROOT, f), 'utf8')))).join('\n');
     for (const word of names.flatMap((n) => n.split(' '))) expect(archiveText, word).not.toContain(word);
   });
 });
