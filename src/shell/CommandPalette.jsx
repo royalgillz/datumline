@@ -149,8 +149,11 @@ function recentLabel(collection, record, bootstrap, user) {
  * The labelled Recent references, read for this user when the palette opens; drops those the server lists as missing.
  * @spec UI-NAV-RECENT-003, UI-NAV-RECENT-004, UI-NAV-RECENT-008
  */
-function useRecent(boot, open, user) {
+function useRecent(boot, open, user, bootstrap) {
   const userId = user?.id;
+  // The shell's held bootstrap, read when the answers arrive (it stays through a session expiry).
+  const shownBootstrap = useRef(bootstrap);
+  shownBootstrap.current = bootstrap;
   const [recent, setRecent] = useState([]);
   useEffect(() => {
     if (!open || !boot || !userId) return undefined;
@@ -174,7 +177,7 @@ function useRecent(boot, open, user) {
       if (!current) return;
       const labels = new Map();
       const missing = [];
-      const bootstrap = boot.getSnapshot?.()?.bootstrap ?? null;
+      const bootstrap = shownBootstrap.current ?? null;
       for (const { collection, records, missing: gone } of answers) {
         for (const record of records) labels.set(`${collection}:${record.id}`, recentLabel(collection, record, bootstrap, user));
         for (const id of gone) missing.push(`${collection}:${id}`);
@@ -265,7 +268,7 @@ function RecordText({ label, id, type, secondary, result }) {
  * @spec IAM-MRN-025, UI-DS-THEME-010, UI-DS-THEME-018, UI-DS-STYLE-012
  */
 export function CommandPalette() {
-  const { boot } = useShellBoot();
+  const { boot, snapshot } = useShellBoot();
   const { user, capabilities, state } = useSession();
   // The palette opens only while the client is Ready (the shell also shows Refreshing and the re-authentication states).
   const ready = Boolean(boot) && state === 'ready';
@@ -279,7 +282,7 @@ export function CommandPalette() {
   const listRef = useActiveDescendantSync(inputRef);
   const q = query.trim();
   const [found, onSearchKeyUp] = useRecordSearch(boot, open, q);
-  const recent = useRecent(boot, open, user);
+  const recent = useRecent(boot, open, user, snapshot?.bootstrap);
 
   const show = useRef(null);
   show.current = () => {

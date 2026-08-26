@@ -33,10 +33,10 @@ const noSnapshot = () => null;
 // DATA's snapshot carries no bootstrap; App's other shown states, ready and refreshing, carry one.
 const KEPT_STATES = new Set(['store_unavailable', 'booting', 'load_failed', 'session_expired', 'revalidating']);
 // Per boot: the last bootstrap read and the user it was read for; per snapshot: its kept copy.
-// shortcut: only a new bootstrap replaces the hold, so a first Booting after the same user signs in again
-// would read it; nothing outside the kept shell reads useShellBoot then. Clear it on sign-out if that changes.
 const heldBootstraps = new WeakMap();
 const keptSnapshots = new WeakMap();
+// Boots whose sign-out drops the hold; the shell is gone then, so the boot itself is watched.
+const watchedBoots = new WeakSet();
 
 /**
  * The snapshot the shell reads: as given, except that while the same user's
@@ -50,6 +50,12 @@ export function keptShellSnapshot(boot, snapshot) {
   if (!boot || !snapshot) return snapshot;
   const userId = snapshot.user?.id ?? null;
   if (snapshot.bootstrap) {
+    if (!watchedBoots.has(boot) && boot.subscribe) {
+      watchedBoots.add(boot);
+      boot.subscribe(() => {
+        if (!boot.getSnapshot()?.user) heldBootstraps.delete(boot);
+      });
+    }
     heldBootstraps.set(boot, { userId, bootstrap: snapshot.bootstrap });
     return snapshot;
   }

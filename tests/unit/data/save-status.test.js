@@ -612,6 +612,20 @@ describe('the server time sample of an action response', () => {
     expect(offset).toBe(-7_200_000);
     expect(Date.parse(saveStatus().lastSavedAtIso), 'browser time plus serverOffsetMs').toBe(Date.now() + offset);
   });
+
+  // @spec DATA-STATUS-030
+  it('forgets lastSavedAtIso when every intent is discarded, so the next user starts with no saved time', async () => {
+    await readyBoot();
+    await openStream();
+    fake.on('POST', UPDATE_PATH, ok(EV_ID, 4));
+    send('update', UPDATE_PATH, updateBody());
+    await flush();
+    expect(saveStatus().lastSavedAtIso).not.toBeNull();
+
+    boot.intents.clear();
+    await flush();
+    expect(saveStatus()).toMatchObject({ state: 'idle', lastSavedAtIso: null, intents: {} });
+  });
 });
 
 describe('a store epoch change', () => {

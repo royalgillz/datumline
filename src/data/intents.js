@@ -81,7 +81,7 @@ export function checkRequest(action, body, collection = 'evaluations') {
  */
 // @spec DATA-API-012, DATA-API-013, DATA-LOAD-022, DATA-LOAD-027, DATA-LOAD-031, DATA-LIVE-022, DATA-DOMAIN-015
 // @spec DATA-STATUS-003, DATA-STATUS-005, DATA-STATUS-006, DATA-STATUS-007, DATA-STATUS-008, DATA-STATUS-009, DATA-STATUS-010
-// @spec DATA-STATUS-011, DATA-STATUS-012, DATA-STATUS-013, DATA-STATUS-014, DATA-STATUS-016, DATA-ERR-029, DATA-ERR-030, UI-NAV-SAVE-016
+// @spec DATA-STATUS-011, DATA-STATUS-012, DATA-STATUS-013, DATA-STATUS-014, DATA-STATUS-016, DATA-STATUS-030, DATA-ERR-029, DATA-ERR-030, UI-NAV-SAVE-016
 export function createIntents({ api, cache = null, onChange = () => {}, nowMs = () => Date.now() }) {
   const intents = new Map(); // key -> { key, action, path, body, entityRef, state, failure, atIso }
   const inflight = new Map(); // key -> settled-never-rejects promise of the request out
@@ -275,6 +275,7 @@ export function createIntents({ api, cache = null, onChange = () => {}, nowMs = 
     clear() {
       intents.clear();
       handlers.clear();
+      lastSavedAtIso = null;
       publish();
     },
   };

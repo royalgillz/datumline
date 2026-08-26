@@ -276,4 +276,18 @@ describe('useShellBoot in the kept shell', () => {
     boot.publish({ userSwitched: null, state: 'revalidating', user: { ...QA_LEAD, id: 'USR-0009' } });
     expect(zoneShown()).toBe('none');
   });
+
+  // @spec UI-NAV-BOOT-047
+  it('drops the held bootstrap at sign-out, so the same user signing in again boots with none until a new one is read', () => {
+    const boot = createFakeBoot();
+    const first = renderTopBarPart(boot, <Probe />);
+    expect(zoneShown()).toBe(ORG_ZONE);
+    // Signed out: the shell is gone, so nothing renders useShellBoot.
+    first.unmount();
+    boot.publish({ state: 'signed_out', user: null, bootstrap: null });
+
+    boot.publish({ state: 'booting', user: QA_LEAD });
+    renderTopBarPart(boot, <Probe />);
+    expect(zoneShown()).toBe('none');
+  });
 });
