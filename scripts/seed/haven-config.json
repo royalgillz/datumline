@@ -66,16 +66,10 @@
     ],
     "encounterTypes": [
       {
-        "label": "Follow"
-      },
-      {
         "label": "Follow Up"
       },
       {
         "label": "QV"
-      },
-      {
-        "label": "F/U"
       }
     ]
   },

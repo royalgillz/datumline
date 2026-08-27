@@ -73,18 +73,23 @@ function foldLabel(value) {
   return String(value).toLowerCase().replace(/[^a-z0-9]/g, '');
 }
 
+// The owner's answer: Follow, Follow Up and F/U are one follow-up type (DATA-EXTRACT-017).
+const SAME_TYPE = Object.freeze({ follow: 'followup', fu: 'followup' });
+
 /**
  * The proposed encounter type list: Haven evaluations' distinct values,
  * folded so case, spacing and punctuation variants become one entry, each
  * labelled with its most frequent written form (first seen on a tie).
+ * @spec DATA-EXTRACT-006, DATA-EXTRACT-017
  */
 function proposedEncounterTypes(evaluations) {
   const groups = new Map();
   for (const evaluation of evaluations) {
     if (evaluation?.programCode !== PROGRAM_CODE || typeof evaluation.encounterType !== 'string') continue;
     const written = evaluation.encounterType.trim().replace(/\s+/g, ' ');
-    const key = foldLabel(written);
-    if (key === '') continue;
+    const folded = foldLabel(written);
+    if (folded === '') continue;
+    const key = SAME_TYPE[folded] ?? folded;
     if (!groups.has(key)) groups.set(key, new Map());
     const counts = groups.get(key);
     counts.set(written, (counts.get(written) ?? 0) + 1);

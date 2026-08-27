@@ -265,12 +265,11 @@ describe('flags', () => {
 });
 
 describe('encounter types', () => {
-  // @spec DATA-EXTRACT-006
-  it('proposes four entries, folding case, spacing and punctuation variants into one', () => {
+  // @spec DATA-EXTRACT-006, DATA-EXTRACT-017
+  it('proposes two entries, folding case, spacing and punctuation variants and the follow-up forms into one', () => {
     const labels = encounterTypeLabels(config);
-    expect(labels).toHaveLength(4);
-    expect(new Set(labels.map(foldEncounterType)).size).toBe(4);
-    expect(labels.map(foldEncounterType).sort()).toEqual(['follow', 'followup', 'fu', 'qv']);
+    expect(labels).toHaveLength(2);
+    expect(labels.map(foldEncounterType).sort()).toEqual(['followup', 'qv']);
   });
 
   // @spec DATA-EXTRACT-006
@@ -283,15 +282,17 @@ describe('encounter types', () => {
     expect(havenValues).toContain('Follow Up');
     expect(havenValues).toContain('Follow up');
 
-    const folded = encounterTypeLabels(config).map(foldEncounterType);
+    // Follow, Follow Up and F/U are one type (DATA-EXTRACT-017).
+    const group = (value) => (['follow', 'followup', 'fu'].includes(foldEncounterType(value)) ? 'followup' : foldEncounterType(value));
+    const folded = encounterTypeLabels(config).map(group);
     for (const value of havenValues) {
-      expect(folded.filter((f) => f === foldEncounterType(value))).toHaveLength(1);
+      expect(folded.filter((f) => f === group(value))).toHaveLength(1);
     }
   });
 
   // @spec DATA-EXTRACT-006
   it('labels each entry with its most frequent written form, in first-seen order', () => {
-    expect(encounterTypeLabels(config)).toEqual(['Follow', 'Follow Up', 'QV', 'F/U']);
+    expect(encounterTypeLabels(config)).toEqual(['Follow Up', 'QV']);
   });
 
   // @spec DATA-EXTRACT-006
@@ -334,7 +335,7 @@ describe('encounter types', () => {
     await extract(tree.extractOptions);
 
     const labels = encounterTypeLabels(await readJson(tree.configPath));
-    expect(labels).toHaveLength(4);
+    expect(labels).toHaveLength(2);
     expect(labels.map(foldEncounterType)).not.toContain('intakevisit');
   });
 });
