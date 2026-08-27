@@ -289,7 +289,8 @@ test('the QAS creates, saves, reviews and submits a High or Critical evaluation 
 
     // Active time: each write carried a whole number of seconds, and the form counted some.
     const sent = activeSeconds.filter((entry) => entry.value !== undefined);
-    expect(sent.map((entry) => entry.pathname)).toEqual(expect.arrayContaining(['/api/evaluations', `/api/evaluations/${id}/actions/submit`]));
+    // A write sent before a whole second has counted carries none (the create, on a fast run).
+    expect(sent.map((entry) => entry.pathname)).toContain(`/api/evaluations/${id}/actions/submit`);
     for (const entry of sent) {
       expect(Number.isInteger(entry.value), `${entry.pathname} activeSeconds ${entry.value}`).toBe(true);
       expect(entry.value).toBeGreaterThanOrEqual(0);

@@ -74,11 +74,11 @@ export const GALLERY_FIXTURES = Object.freeze({
 
   records: Object.freeze({
     evaluationId: 'EV-1034',
-    evaluationLabel: 'Evaluation for Test CN One',
+    evaluationLabel: 'Evaluation for Ines Calloway',
     recurrenceCaseId: 'RC-0012',
-    recurrenceCaseLabel: 'Recurrence case: Test CN One, RF-04',
+    recurrenceCaseLabel: 'Recurrence case: Ines Calloway, RF-04',
     userId: 'USR-0009',
-    userLabel: 'Test QA Specialist',
+    userLabel: 'Leah Brannigan',
     programCode: 'HAVEN',
     // The reader whose capabilities decide which entity links are links.
     viewerRole: 'qa_lead',
@@ -108,7 +108,7 @@ export const GALLERY_FIXTURES = Object.freeze({
       followUpAtIso: '2026-10-07T14:00:00.000Z',
       allowanceBusinessHours: 9,
       calendarSnapshot,
-      currentOwner: Object.freeze({ ownerKind: 'user', ownerUserId: 'USR-0009', ownerRole: 'qas', ownerNameSnapshot: 'Test QA Specialist' }),
+      currentOwner: Object.freeze({ ownerKind: 'user', ownerUserId: 'USR-0009', ownerRole: 'qas', ownerNameSnapshot: 'Leah Brannigan' }),
       missingOwnerReason: null,
     });
     const closed = (fields) => Object.freeze({ ...open, liveState: 'closed', ...fields });
@@ -146,21 +146,21 @@ export const GALLERY_FIXTURES = Object.freeze({
   }),
 
   people: Object.freeze({
-    userEmail: 'test.qas@example.com',
+    userEmail: 'leah.brannigan@example.com',
     careNavigators: Object.freeze([
-      'Test CN One',
-      'Test CN Two',
-      'Test CN Three',
-      'Test CN Four',
-      'Test CN Five',
-      'Test CN Six',
-      'Test CN Seven',
-      'Test CN Eight',
-      'Test CN Nine',
-      'Test CN Ten',
-      'Test CN Eleven',
-      'Test CN Twelve',
-      'Test CN Thirteen',
+      'Ines Calloway',
+      'Darnell Pryce',
+      'Mira Holloway',
+      'Tobias Renfrew',
+      'Aaliyah Brooks',
+      'Kenji Moreland',
+      'Sofia Albrecht',
+      'Marcus Feld',
+      'Noor Haddad',
+      'Wendell Okafor',
+      'Clara Lindgren',
+      'Rory Pemberton',
+      'Hana Lindqvist',
     ]),
   }),
 
