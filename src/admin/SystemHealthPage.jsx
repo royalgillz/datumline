@@ -61,9 +61,31 @@ function usePanel(boot) {
   return { ...state, reload };
 }
 
+const DEMO_CLOCK_PATH = '/api/admin/demo-clock';
+const DEMO_STEPS = Object.freeze([
+  { minutes: 15, label: '+15 min' },
+  { minutes: 60, label: '+1 hour' },
+]);
+
+/** The demo clock's server time, or null where the server has none (its routes answer 404). */
+function useDemoClock(boot) {
+  const [nowIso, setNowIso] = useState(null);
+  useEffect(() => {
+    let current = true;
+    boot.get(DEMO_CLOCK_PATH).then(
+      (body) => current && setNowIso(body?.data?.nowIso ?? null),
+      () => current && setNowIso(null),
+    );
+    return () => {
+      current = false;
+    };
+  }, [boot]);
+  return [nowIso, setNowIso];
+}
+
 /**
  * The `admin.health` page; the placeholder in the shell preview (no boot).
- * @spec UI-ADMIN-HEALTH-001, UI-ADMIN-HEALTH-002, UI-ADMIN-HEALTH-003, UI-ADMIN-HEALTH-004, UI-ADMIN-HEALTH-005, UI-ADMIN-HEALTH-006, UI-ADMIN-HEALTH-007, UI-DS-BRAND-021, UI-DS-TZ-005, NOTIF-HEALTH-005, NOTIF-LINK-007
+ * @spec UI-ADMIN-HEALTH-001, UI-ADMIN-HEALTH-002, UI-ADMIN-HEALTH-003, UI-ADMIN-HEALTH-004, UI-ADMIN-HEALTH-005, UI-ADMIN-HEALTH-006, UI-ADMIN-HEALTH-007, UI-ADMIN-HEALTH-009, UI-DS-BRAND-021, UI-DS-TZ-005, NOTIF-HEALTH-005, NOTIF-LINK-007
  */
 export function SystemHealthPage(props) {
   const { boot } = useShellBoot();
@@ -100,6 +122,7 @@ function SystemHealth({ job }) {
   const toast = useOptionalToast();
   const send = useAdminWrite();
   const { panel, error, reload } = usePanel(boot);
+  const [demoNowIso, setDemoNowIso] = useDemoClock(boot);
   const timeZone = displayTimeZone({}, snapshot?.bootstrap);
   const jobs = panel?.jobs ?? NONE;
   const focused = jobs.some((j) => j.name === job) ? job : null;
@@ -122,6 +145,14 @@ function SystemHealth({ job }) {
       toast?.({ variant: 'success', title: `${name} queued` });
       reload();
     } else toast?.({ variant: 'error', title: result.message ?? `${name} was not queued.` });
+  }
+
+  async function advanceDemoClock(minutes) {
+    const result = await send({ path: `${DEMO_CLOCK_PATH}/actions/advance`, body: { minutes } });
+    if (result.kind === 'success') {
+      setDemoNowIso(result.record?.nowIso ?? demoNowIso);
+      reload();
+    } else toast?.({ variant: 'error', title: result.message ?? 'The demo clock did not move.' });
   }
 
   const time = (iso) => <DateTime iso={iso} timeZone={timeZone} />;
@@ -184,6 +215,18 @@ function SystemHealth({ job }) {
             ]}
           />
         </Section>
+        {demoNowIso ? (
+          <Section id="health-demo-clock" title="Demo clock">
+            <Pairs rows={[['Server time', time(demoNowIso)]]} />
+            <div className="flex flex-wrap gap-2">
+              {DEMO_STEPS.map((step) => (
+                <Button key={step.minutes} variant="secondary" size={32} onClick={() => advanceDemoClock(step.minutes)}>
+                  {step.label}
+                </Button>
+              ))}
+            </div>
+          </Section>
+        ) : null}
         <Section id="health-jobs" title="Jobs">
           {(panel.jobWarnings ?? NONE).map((warning, i) => (
             <Banner key={i} variant="warning">

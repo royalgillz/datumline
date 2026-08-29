@@ -21,6 +21,7 @@ import { auditRoutes } from '../routes/audit.js';
 import { routes as bootstrapRoutes } from '../routes/bootstrap.js';
 import { routes as eventsRoutes } from '../routes/events.js';
 import { adminRoutes as healthAdminRoutes, publicRoutes as healthPublicRoutes } from '../routes/health.js';
+import { routes as demoClockRoutes } from '../routes/demo-clock.js';
 import { routes as jobsRoutes } from '../routes/jobs.js';
 
 /** The IAM functions the data component uses (DATA-SEAM-012). */
@@ -81,6 +82,7 @@ export function register(platform) {
   platform.routes(healthAdminRoutes, { public: false });
   platform.routes(eventsRoutes, { public: false });
   platform.routes(jobsRoutes, { public: false });
+  platform.routes(demoClockRoutes, { public: false });
   // @spec DATA-ROUTE-001: GET /api/bootstrap, behind the session.
   platform.routes(bootstrapRoutes, { public: false });
   // @spec DATA-AUDIT-019, DATA-AUDIT-020: GET /api/audit-events, behind the session, scoped by IAM's canSee.

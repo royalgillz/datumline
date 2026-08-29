@@ -504,6 +504,8 @@ export function createLiveHub({ changeLog, bus, canSee, clock, timings, appVersi
     /** Sends every commit appended to the change log since the last delivery (called after the writer's release). */
     deliver: () => flush(),
     connectionCount: () => subscribers.size,
+    /** Sends a heartbeat on every open stream now (after the demo clock moves). */
+    heartbeat: () => tick(),
     closeAll,
     publishSystem,
     publishSession,

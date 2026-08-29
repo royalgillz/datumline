@@ -6,9 +6,9 @@
 // honored under DATA-JOB-014's conditions inside loadConfig), the logger on
 // that clock, and the production components. It closes the server on SIGINT
 // and SIGTERM.
-// @spec DATA-SEAM-001, DATA-SEAM-002, DATA-SEAM-008, DATA-BUILD-001
+// @spec DATA-SEAM-001, DATA-SEAM-002, DATA-SEAM-008, DATA-BUILD-001, DATA-JOB-042
 
-import { createClock } from './clock.js';
+import { createClock, createManualClock } from './clock.js';
 import { PRODUCTION_COMPONENTS } from './components/index.js';
 import { loadConfig } from './config.js';
 import { createLogger } from './logger.js';
@@ -20,7 +20,8 @@ let logger = createLogger({ clock: createClock({}) });
 
 async function main() {
   const config = loadConfig(process.env);
-  const clock = createClock({ offsetMs: config.clockOffsetMs, frozenIso: config.clockFrozenIso });
+  // In a demo the frozen clock is the demo clock, which an Administrator moves forward (DATA-JOB-042).
+  const clock = config.demoClock ? createManualClock(config.clockFrozenIso) : createClock({ offsetMs: config.clockOffsetMs, frozenIso: config.clockFrozenIso });
   // DATA-SEAM-002: log lines carry the server clock's time.
   logger = createLogger({ clock });
   const server = await createServer({ config, components: PRODUCTION_COMPONENTS, clock, logger });

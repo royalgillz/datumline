@@ -54,7 +54,7 @@ import { formatClockOffset, formatStoreSize } from '../../../src/admin/SystemHea
 import { APP_VERSION } from '../../../src/ui/brand.js';
 import { formatDateTime } from '../../../src/ui/format.js';
 import { JOB_OUTCOME_LABELS, NOTIFICATION_LEDGER_REASON_LABELS } from '../../../src/ui/labels.js';
-import { reply } from '../../helpers/server/boot-fake-api.js';
+import { reply, replyError } from '../../helpers/server/boot-fake-api.js';
 import { resetBrowserState, setViewportWidth } from '../helpers/shell.jsx';
 import { ADMIN_BOOTSTRAP, FIND, closeAdminScreen, mainRegion, openAdminScreen, rowContaining, sectionOf, squash } from '../../helpers/ui/admin-fixtures.js';
 
@@ -336,5 +336,49 @@ describe('the clock offset and store size readings', () => {
 
     await openHealth();
     await waitFor(() => expect(squash(section(/^Server/).textContent)).toContain('178 KB'), FIND);
+  });
+});
+
+describe('the demo clock section', () => {
+  const DEMO_PATH = '/api/admin/demo-clock';
+  const ADVANCE_PATH = '/api/admin/demo-clock/actions/advance';
+  const FROZEN = '2026-10-08T16:00:00.000Z';
+  const LATER = '2026-10-08T16:15:00.000Z';
+
+  async function openWithDemo(demoReply) {
+    const page = await openAdminScreen({
+      hash: '#/admin/health',
+      bootstrap: bootstrapInOrgZone(),
+      handlers: {
+        [`GET ${HEALTH_PATH}`]: reply(200, panel()),
+        [`GET ${DEMO_PATH}`]: demoReply,
+        [`POST ${ADVANCE_PATH}`]: reply(200, { data: { nowIso: LATER }, effects: { created: [], changed: [] }, meta: { storeEpoch: 'E1', storeRev: 2, auditEventIds: [], idempotentReplay: false } }),
+      },
+    });
+    await waitFor(() => expect(page.fake.requestsTo('GET', DEMO_PATH).length).toBeGreaterThan(0), FIND);
+    await waitFor(() => expect(jobRow('sla.scan')).not.toBeNull(), FIND);
+    return page;
+  }
+
+  // @spec UI-ADMIN-HEALTH-009
+  it('shows the server time in the organization zone and moves it forward 15 minutes with one advance action', async () => {
+    const page = await openWithDemo(reply(200, { data: { nowIso: FROZEN, startedAtIso: FROZEN } }));
+    await waitFor(() => expect(section(/^Demo clock/)).not.toBeNull(), FIND);
+    const demo = section(/^Demo clock/);
+    expect(demo.querySelector(`time[datetime="${FROZEN}"]`)).not.toBeNull();
+    expect(squash(demo.textContent)).toContain(squash(formatDateTime(FROZEN, { timeZone: ORG_ZONE, variant: 'datetime' })));
+
+    await page.user.click(within(demo).getByRole('button', { name: '+15 min' }));
+    await waitFor(() => expect(page.writes(ADVANCE_PATH)).toHaveLength(1), FIND);
+    expect(page.writes(ADVANCE_PATH)[0].body).toEqual({ minutes: 15 });
+    expect(page.writes(ADVANCE_PATH)[0].headers['idempotency-key']).toMatch(/^[0-9a-f-]{36}$/);
+    await waitFor(() => expect(section(/^Demo clock/).querySelector(`time[datetime="${LATER}"]`)).not.toBeNull(), FIND);
+    expect(within(section(/^Demo clock/)).getByRole('button', { name: '+1 hour' })).toBeTruthy();
+  });
+
+  // @spec UI-ADMIN-HEALTH-009
+  it('shows no Demo clock section when the server has no demo clock', async () => {
+    await openWithDemo(replyError(404, 'NOT_FOUND', 'This page does not exist.'));
+    expect(section(/^Demo clock/)).toBeNull();
   });
 });

@@ -25,7 +25,7 @@ import { assertAvailable, holdsSystemHealth, requireAdministrator } from '../hea
 const NO_EFFECTS = Object.freeze({ created: Object.freeze([]), changed: Object.freeze([]) });
 const idempotencyByRepo = new WeakMap();
 
-function idempotencyFor(services) {
+export function idempotencyFor(services) {
   if (services.idempotency) return services.idempotency;
   if (services.actionEntry?.idempotency) return services.actionEntry.idempotency;
   let idem = idempotencyByRepo.get(services.repo);
@@ -36,15 +36,15 @@ function idempotencyFor(services) {
   return idem;
 }
 
-function requestIdOf(req, res) {
+export function requestIdOf(req, res) {
   return req.requestId ?? req.id ?? res.locals?.requestId ?? res.get?.('X-Request-Id') ?? null;
 }
 
-function pathOf(req) {
+export function pathOf(req) {
   return String(req.originalUrl ?? req.url).split('?')[0];
 }
 
-function validationError(fields) {
+export function validationError(fields) {
   return new AppError({ code: 'VALIDATION_FAILED', status: 422, message: 'Check the highlighted fields and try again.', fields });
 }
 
@@ -83,20 +83,20 @@ function forbidden(action) {
  * written either way.
  */
 // @spec IAM-PIPE-020, IAM-PIPE-025, DATA-ROUTE-003
-function rebuildRunActor(tx, services, sessionActor, txActor) {
+export function rebuildRunActor(tx, services, sessionActor, txActor, action = 'jobs.run') {
   const userById = iamFn(services, 'iam.userById');
   const buildActor = iamFn(services, 'iam.buildActor');
   if (!userById || !buildActor) return sessionActor;
   const user = userById(tx, sessionActor.userId);
   if (!user || (user.status !== undefined && user.status !== 'active')) throw deactivated();
   const actor = buildActor(user, { sessionId: sessionActor.sessionId ?? null, provider: sessionActor.provider ?? null });
-  if (!holdsSystemHealth(actor)) throw forbidden('jobs.run');
+  if (!holdsSystemHealth(actor)) throw forbidden(action);
   for (const key of Object.keys(txActor)) delete txActor[key];
   Object.assign(txActor, actor);
   return actor;
 }
 
-function projectFn(services) {
+export function projectFn(services) {
   try {
     const project = services.use?.('iam.project');
     if (typeof project === 'function') return project;

@@ -292,3 +292,18 @@ describe('the server reads time only through its clock', () => {
     }
   });
 });
+
+describe('the demo clock switch', () => {
+  const FROZEN = '2026-10-08T16:00:00.000Z';
+  const configWith = (env) => loadConfig({ DL_DATA_PATH: UNUSED_DATA_PATH, DL_ALLOW_CLOCK_OFFSET: '1', DL_CLOCK_FROZEN_ISO: FROZEN, ...env });
+
+  // @spec DATA-JOB-042
+  it('is on only with demo mode, a loopback host and an honored frozen instant', () => {
+    expect(configWith({ DL_DEMO_MODE: '1' }).demoClock).toBe(true);
+    expect(configWith({ DL_DEMO_MODE: '1', DL_HOST: 'localhost' }).demoClock).toBe(true);
+    expect(configWith({}).demoClock).toBe(false);
+    expect(configWith({ DL_DEMO_MODE: '1', DL_HOST: '0.0.0.0' }).demoClock).toBe(false);
+    expect(configWith({ DL_DEMO_MODE: '1', DL_CLOCK_FROZEN_ISO: undefined }).demoClock).toBe(false);
+    expect(loadConfig({ DL_DATA_PATH: UNUSED_DATA_PATH, DL_DEMO_MODE: '1', DL_CLOCK_FROZEN_ISO: FROZEN, NODE_ENV: 'development' }).demoClock).toBe(false);
+  });
+});

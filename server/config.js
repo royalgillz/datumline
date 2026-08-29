@@ -11,6 +11,7 @@
 import { readFileSync } from 'node:fs';
 import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { isLoopbackHost } from './iam/config.js';
 
 /** The repository root: the parent of server/. */
 export const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -120,7 +121,7 @@ function readClock(env, nodeEnv) {
  * Builds the frozen server configuration from an environment object.
  * @param {Record<string, string | undefined>} env
  */
-// @spec DATA-BUILD-001, DATA-API-027, DATA-API-028, DATA-JOB-014, DATA-JOB-015, DATA-SEAM-001, DATA-SEAM-003, DATA-START-001
+// @spec DATA-BUILD-001, DATA-API-027, DATA-API-028, DATA-JOB-014, DATA-JOB-015, DATA-JOB-042, DATA-SEAM-001, DATA-SEAM-003, DATA-START-001
 export function loadConfig(env = {}) {
   const source = env ?? {};
   const dataPath = assertStorePathAllowed(
@@ -134,6 +135,8 @@ export function loadConfig(env = {}) {
   const jobsEnabled = String(source.DL_JOBS ?? '').trim().toLowerCase() !== 'off';
   const allowedOrigins = Object.freeze(readOrigins(source));
   const { clockOffsetMs, clockFrozenIso } = readClock(source, nodeEnv);
+  // The demo clock: demo mode on a loopback-bound server with a frozen instant honored (DATA-JOB-042).
+  const demoClock = clockFrozenIso !== null && String(source.DL_DEMO_MODE ?? '').trim() === '1' && isLoopbackHost(host);
 
   return Object.freeze({
     host,
@@ -146,6 +149,7 @@ export function loadConfig(env = {}) {
     allowedOrigins,
     clockOffsetMs,
     clockFrozenIso,
+    demoClock,
     appVersion: readAppVersion(),
     nodeEnv,
   });

@@ -30,6 +30,7 @@ export const AUDIT_ENTITY_TYPES = Object.freeze([
   'report_definition',
   'export',
   'job',
+  'demo_clock',
   'store',
 ]);
 
@@ -128,6 +129,7 @@ export const AUDIT_ACTION_CODES = Object.freeze([
   'export.generated',
   // DATA (data-platform design: jobs, seed, restore, migrate)
   'job.run_requested',
+  'demo_clock.advanced',
   'store.seeded',
   'store.restored',
   'store.migrated',

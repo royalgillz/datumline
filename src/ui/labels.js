@@ -702,6 +702,7 @@ export const AUDIT_ENTITY_LABELS = Object.freeze({
   report_definition: 'Report',
   export: 'Export',
   job: 'Job',
+  demo_clock: 'Demo clock',
   store: 'Data store',
 });
 
@@ -823,6 +824,7 @@ export const AUDIT_ACTION_LABELS = Object.freeze({
   'report_definition.restored': 'Report restored',
   'export.generated': 'Export generated',
   'job.run_requested': 'Job run requested',
+  'demo_clock.advanced': 'Demo clock moved forward',
   'store.seeded': 'Data store seeded',
   'store.restored': 'Data store restored',
   'store.migrated': 'Data store migrated',
