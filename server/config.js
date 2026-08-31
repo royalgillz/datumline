@@ -121,7 +121,7 @@ function readClock(env, nodeEnv) {
  * Builds the frozen server configuration from an environment object.
  * @param {Record<string, string | undefined>} env
  */
-// @spec DATA-BUILD-001, DATA-API-027, DATA-API-028, DATA-JOB-014, DATA-JOB-015, DATA-JOB-042, DATA-SEAM-001, DATA-SEAM-003, DATA-START-001
+// @spec DATA-BUILD-001, DATA-API-027, DATA-API-028, DATA-JOB-014, DATA-JOB-015, DATA-JOB-042, DATA-DEPLOY-001, DATA-DEPLOY-003, DATA-DEPLOY-004, DATA-SEAM-001, DATA-SEAM-003, DATA-START-001
 export function loadConfig(env = {}) {
   const source = env ?? {};
   const dataPath = assertStorePathAllowed(
@@ -136,6 +136,14 @@ export function loadConfig(env = {}) {
   const allowedOrigins = Object.freeze(readOrigins(source));
   const { clockOffsetMs, clockFrozenIso } = readClock(source, nodeEnv);
   // The demo clock: demo mode on a loopback-bound server with a frozen instant honored (DATA-JOB-042).
+  // Deployment (DATA-DEPLOY-001, DATA-DEPLOY-003, DATA-DEPLOY-004).
+  const staticText = source.DL_STATIC_DIR !== undefined && String(source.DL_STATIC_DIR).trim() !== '' ? String(source.DL_STATIC_DIR).trim() : null;
+  const staticDir = staticText ? resolve(REPO_ROOT, staticText) : nodeEnv === 'production' ? join(REPO_ROOT, 'dist-web') : null;
+  const trustText = source.DL_TRUST_PROXY !== undefined ? String(source.DL_TRUST_PROXY).trim() : '';
+  if (trustText !== '' && !/^[1-5]$/.test(trustText)) {
+    throw new Error(`DL_TRUST_PROXY must be the number of proxy hops in front of the server, a whole number from 1 to 5, but it is "${trustText}".`);
+  }
+  const trustProxy = trustText === '' ? 0 : Number(trustText);
   const demoClock = clockFrozenIso !== null && String(source.DL_DEMO_MODE ?? '').trim() === '1' && isLoopbackHost(host);
 
   return Object.freeze({
@@ -150,6 +158,8 @@ export function loadConfig(env = {}) {
     clockOffsetMs,
     clockFrozenIso,
     demoClock,
+    staticDir,
+    trustProxy,
     appVersion: readAppVersion(),
     nodeEnv,
   });

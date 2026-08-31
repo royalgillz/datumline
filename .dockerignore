@@ -1,0 +1,11 @@
+node_modules
+dist-web
+test-results
+.e2e-store
+playwright-report
+coverage
+server/store
+.env
+.git
+docs
+tests

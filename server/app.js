@@ -134,6 +134,8 @@ export function createApp({
   const app = express();
   app.disable('x-powered-by');
   app.set('etag', false);
+  // Behind a TLS proxy: the client address and protocol from that many X-Forwarded-* hops (DATA-DEPLOY-003).
+  app.set('trust proxy', config.trustProxy > 0 ? config.trustProxy : false);
 
   app.use(requestContext({ clock: clock ?? undefined }));
   app.use((req, res, next) => {
@@ -147,6 +149,9 @@ export function createApp({
     });
     next();
   });
+
+  // The built client, before the store check so the sign-in page loads in unavailable mode too.
+  if (config.staticDir) app.use(builtClient(config.staticDir));
 
   if (unavailable) {
     // Unavailable mode: health answers, everything else is 503 (DATA-START-011, DATA-START-012).
@@ -204,6 +209,26 @@ function pathWithoutQuery(url) {
  * strings can hold search terms such as an MRN, so they are never logged.
  * @spec IAM-MRN-026
  */
+/**
+ * Serves the built client outside /api/ (DATA-DEPLOY-001): `/` is index.html, sent
+ * no-cache; hashed files under assets/ are cached for a year (DATA-DEPLOY-002).
+ */
+// @spec DATA-DEPLOY-001, DATA-DEPLOY-002
+function builtClient(dir) {
+  const serve = express.static(dir, {
+    index: 'index.html',
+    etag: true,
+    setHeaders(res, filePath) {
+      const assets = /[\\/]assets[\\/]/.test(filePath);
+      res.setHeader('Cache-Control', assets ? 'public, max-age=31536000, immutable' : 'no-cache');
+    },
+  });
+  return (req, res, next) => {
+    if ((req.method !== 'GET' && req.method !== 'HEAD') || req.path === '/api' || req.path.startsWith('/api/')) return next();
+    return serve(req, res, next);
+  };
+}
+
 function logRequest(logger, req, res) {
   const path = pathWithoutQuery(req.originalUrl ?? req.url);
   logger?.info?.(`${req.method} ${path} ${res.statusCode}`, {
