@@ -141,7 +141,7 @@ describe('isLeadOf and the shared program', () => {
     const viewer = user('qa_lead', ['HAVEN']);
     const worker = user('qas', ['HAVEN']);
     expect(isLeadOf(viewer, worker, 'haven')).toBe(false);
-    expect(isLeadOf(viewer, worker, 'LUC')).toBe(false);
+    expect(isLeadOf(viewer, worker, 'HAV')).toBe(false);
     expect(isLeadOf(viewer, worker, 'HAVEN2')).toBe(false);
   });
 

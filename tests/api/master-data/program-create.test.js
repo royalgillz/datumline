@@ -517,7 +517,7 @@ describe('POST /api/programs: program code rules', () => {
   it.each([
     ['A', 'one character'],
     ['ABCDEFGHIJKLMNOPQ', '17 characters'],
-    ['LU-CID', 'a hyphen'],
+    ['HA-VEN', 'a hyphen'],
   ])('rejects programCode %j (%s) with 422 at programCode and writes nothing', async (programCode) => {
     const server = await start();
     const storeRev = server.repo.storeRev();
