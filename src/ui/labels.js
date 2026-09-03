@@ -424,6 +424,7 @@ export const WORK_CLOSED_REASON_LABELS = Object.freeze({
 export const SIGNED_OUT_REASON_LABELS = Object.freeze({
   deactivated: 'Your account was deactivated',
   signed_out: 'You were signed out',
+  idle_expired: 'You were signed out after a period of inactivity',
 });
 
 /** The My Work groups, one per UI-WORK `WORK_GROUP_KEYS` key (`src/work/workGroups.js`). */

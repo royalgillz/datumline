@@ -35,7 +35,7 @@
 //     get(key) -> the intent, or undefined once discarded (decision G38);
 //   background reads carry X-Datumline-Background: 1 (area B1).
 //
-// Not covered here: the idle_expired branch of DATA-LOAD-034 (decision G45);
+// Not covered here: the idle_expired branch of DATA-LOAD-034 (tests/unit/data/reauth.test.js);
 // the forced-navigation dialog with typed text of IAM-CLIENT-031 (slice 4,
 // decision G6); what the shell renders (tests/unit/shell/session-events.test.jsx).
 //

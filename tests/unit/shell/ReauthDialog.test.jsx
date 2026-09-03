@@ -59,6 +59,7 @@ const PASSWORD = 'CorrectHorse2026!';
 const EXPIRED_MESSAGE = 'Your session has expired. Sign in again to continue.';
 const MISSING_MESSAGE = 'Sign in to continue.';
 const DEACTIVATED_MESSAGE = 'Your account was deactivated.';
+const IDLE_MESSAGE = 'You were signed out after 15 minutes of inactivity.';
 const CHECKING = 'Checking your access';
 const SOMEONE_ELSE = 'Sign in as someone else';
 
@@ -94,7 +95,7 @@ function scriptSession(fake, { signedInAs = AUTH_ME_QAS } = {}) {
   const session = { me: signedInAs, expired: false, reason: 'expired', meAfterLogin: null, holdMe: null, signedIn: true };
 
   const unauthenticated = () => {
-    const message = { expired: EXPIRED_MESSAGE, missing: MISSING_MESSAGE, deactivated: DEACTIVATED_MESSAGE }[session.reason];
+    const message = { expired: EXPIRED_MESSAGE, missing: MISSING_MESSAGE, deactivated: DEACTIVATED_MESSAGE, idle_expired: IDLE_MESSAGE }[session.reason];
     return replyError(401, 'UNAUTHENTICATED', message, { reason: session.reason });
   };
   const live = (responder) => (request) => {
@@ -147,7 +148,7 @@ function createSessionApi(options) {
   const fake = createFakeApi({
     unmatched: () =>
       session && (session.expired || !session.signedIn)
-        ? replyError(401, 'UNAUTHENTICATED', session.reason === 'deactivated' ? DEACTIVATED_MESSAGE : EXPIRED_MESSAGE, { reason: session.reason })
+        ? replyError(401, 'UNAUTHENTICATED', { deactivated: DEACTIVATED_MESSAGE, idle_expired: IDLE_MESSAGE }[session.reason] ?? EXPIRED_MESSAGE, { reason: session.reason })
         : hang(),
   });
   session = scriptSession(fake, options);
@@ -361,6 +362,19 @@ describe('a deactivated account', () => {
     expect(screen.getByText(/deactivated|access was revoked/i)).toBeInTheDocument();
     expect(screen.queryByRole('dialog')).toBeNull();
     expect(screen.queryByRole('heading', { level: 1, name: 'Notifications', hidden: true })).toBeNull();
+    expect(screen.queryByText(AUTH_ME_QAS.data.user.name, { exact: false })).toBeNull();
+  });
+});
+
+describe('an idle sign-out', () => {
+  // @spec UI-NAV-SESSION-016, IAM-IDLE-013
+  it("clears the page and shows the sign-in screen with the server's message, with no re-authentication dialog", async () => {
+    const { session } = await openSignedIn();
+    await expireAndNavigate(session, 'idle_expired');
+
+    expect(await screen.findByLabelText('Work email', { selector: 'input' }, FIND)).toBeInTheDocument();
+    expect(screen.getByText(IDLE_MESSAGE)).toBeInTheDocument();
+    expect(screen.queryByRole('dialog')).toBeNull();
     expect(screen.queryByText(AUTH_ME_QAS.data.user.name, { exact: false })).toBeNull();
   });
 });

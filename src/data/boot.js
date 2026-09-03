@@ -23,7 +23,6 @@
 // saveStatus), notifications (null until the first workspace load of a user,
 // which starts it), signOut({ confirmDiscard }) (DATA's pending-intent rule)
 // and setSignedOutGate(gate) (the shell's gate before a signed_out clear, G64).
-// The idle_expired branch of the 401 handling is deferred (decision G45).
 
 import { useSyncExternalStore } from 'react';
 
@@ -38,6 +37,7 @@ import { createStatusStore, INITIAL_LOAD_STATUS, serverNowMs } from './status.js
 
 const AUTH_CHANNEL = 'datumline-auth';
 const SIGNED_OUT_MESSAGE = 'signed-out';
+const SESSION_PATHS = new Set(['/api/auth/me', '/api/auth/login', '/api/auth/activity']);
 const STILL_LOADING_MS = 10000;
 const HEALTH_DELAYS_MS = [5000, 10000, 20000, 30000];
 const ORGANIZATION_MISSING = 'Organization settings are missing';
@@ -98,8 +98,8 @@ function pathnameOf(path) {
 // @spec DATA-LIVE-021, DATA-LIVE-022, DATA-LIVE-026, DATA-LIVE-027, DATA-LIVE-037, SLA-CLOCK-001
 // @spec IAM-CLIENT-001, IAM-CLIENT-002, IAM-CLIENT-003, IAM-CLIENT-007, IAM-CLIENT-027, IAM-CLIENT-028, IAM-CLIENT-029
 // @spec IAM-CLIENT-008, IAM-CLIENT-011, IAM-CLIENT-012, IAM-CLIENT-019, IAM-CLIENT-020, IAM-CLIENT-021, IAM-CLIENT-022
-// @spec IAM-CLIENT-025, IAM-CLIENT-031
-// @spec UI-NAV-SESSION-001, UI-NAV-SESSION-002, UI-NAV-SESSION-005, UI-NAV-SESSION-015
+// @spec IAM-CLIENT-025, IAM-CLIENT-031, IAM-IDLE-013, IAM-IDLE-014
+// @spec UI-NAV-SESSION-001, UI-NAV-SESSION-002, UI-NAV-SESSION-005, UI-NAV-SESSION-015, UI-NAV-SESSION-016
 // @spec UI-NAV-SESSION-009, UI-NAV-SESSION-010, UI-NAV-SESSION-011, UI-NAV-SESSION-012, UI-DS-BRAND-002, UI-DS-BRAND-007
 export function createBoot({ fetch, BroadcastChannel, EventSource, locks, reload, timeouts }) {
   const api = createApiClient({ fetch, timeouts });
@@ -125,6 +125,8 @@ export function createBoot({ fetch, BroadcastChannel, EventSource, locks, reload
     systemState: null,
     accessUpdatedAtIso: null,
     signedOutReason: null,
+    signedOutMessage: null,
+    idle: null,
   };
   let snapshot = build();
   let disposed = false;
@@ -152,6 +154,10 @@ export function createBoot({ fetch, BroadcastChannel, EventSource, locks, reload
   const channel = BroadcastChannel ? new BroadcastChannel(AUTH_CHANNEL) : null;
   if (channel) {
     channel.onmessage = (event) => {
+      if (event.data?.type === 'idle') {
+        takeIdleDeadline(event.data.expiresAtIso);
+        return;
+      }
       if (event.data !== SIGNED_OUT_MESSAGE) return;
       if (signedOutGate && core.user) gateSignedOut({ signedOutReason: null });
       else clearToSignedOut();
@@ -236,6 +242,20 @@ export function createBoot({ fetch, BroadcastChannel, EventSource, locks, reload
     set({ userSwitched: Object.freeze({ id: other?.id ?? null, name: other?.name ?? '', role: other?.role ?? null }) });
   }
 
+  /** The idle deadline of a SessionInfo: null while the timeout is off (IAM-IDLE-014). */
+  function takeSession(session) {
+    const timeoutMinutes = session?.idleTimeoutMinutes ?? null;
+    const expiresAtIso = session?.idleExpiresAtIso ?? null;
+    const idle = timeoutMinutes && expiresAtIso ? { timeoutMinutes, expiresAtIso } : null;
+    if (idle?.expiresAtIso !== core.idle?.expiresAtIso || idle?.timeoutMinutes !== core.idle?.timeoutMinutes) set({ idle });
+  }
+
+  /** Another tab's activity moved the shared session's deadline: only ever later (IAM-IDLE-014). */
+  function takeIdleDeadline(expiresAtIso) {
+    if (!core.idle || typeof expiresAtIso !== 'string' || !(Date.parse(expiresAtIso) > Date.parse(core.idle.expiresAtIso))) return;
+    set({ idle: { ...core.idle, expiresAtIso } });
+  }
+
   /** 401 UNAUTHENTICATED while the workspace is held: branch on details.reason (IAM-CLIENT-011). */
   // @spec DATA-LOAD-040, DATA-LOAD-041
   function unauthenticated(error) {
@@ -243,11 +263,15 @@ export function createBoot({ fetch, BroadcastChannel, EventSource, locks, reload
       clearToSignedOut({ signedOutReason: 'deactivated' });
       return;
     }
-    // shortcut: idle_expired (decision G45, IAM-IDLE-013) takes the expired path until the idle sign-out is built.
     abandonLoad();
     stopTimers();
     // The user is leaving, in this tab or another: never ask them to sign in again (the server ends the session before it answers logout).
     if (logoutInFlight || signingOutBehindGate) return;
+    // Clearing the screen is the purpose of the idle timeout: no re-authentication, no kept edits (IAM-IDLE-013).
+    if (error.details?.reason === 'idle_expired') {
+      clearToSignedOut({ signedOutReason: 'idle_expired', signedOutMessage: error.message });
+      return;
+    }
     set({ state: 'session_expired', failure: failureOf(error), stillLoading: false });
   }
 
@@ -259,6 +283,7 @@ export function createBoot({ fetch, BroadcastChannel, EventSource, locks, reload
     try {
       const result = method === 'GET' ? await api.get(path, options) : await api.post(path, body, options);
       const sessionUser = pathnameOf(path) === '/api/auth/me' ? result?.data?.user : null;
+      if (SESSION_PATHS.has(pathnameOf(path))) takeSession(result?.data?.session);
       if (core.user && sessionUser && sessionUser.id !== core.user.id) switchUser(sessionUser);
       checkEpoch(result?.meta?.storeEpoch);
       return result;
@@ -556,7 +581,7 @@ export function createBoot({ fetch, BroadcastChannel, EventSource, locks, reload
 
   async function bootFor(user) {
     api.setExpectedUser(user.id);
-    set({ user, signedOutReason: null, accessUpdatedAtIso: null });
+    set({ user, signedOutReason: null, signedOutMessage: null, accessUpdatedAtIso: null });
     await loadWorkspace();
   }
 
@@ -580,7 +605,7 @@ export function createBoot({ fetch, BroadcastChannel, EventSource, locks, reload
     await bootFor(me.data.user);
   }
 
-  function clearToSignedOut({ signedOutReason = null } = {}) {
+  function clearToSignedOut({ signedOutReason = null, signedOutMessage = null } = {}) {
     abandonLoad();
     stopTimers();
     dropUserData();
@@ -598,6 +623,8 @@ export function createBoot({ fetch, BroadcastChannel, EventSource, locks, reload
         systemState: null,
         accessUpdatedAtIso: null,
         signedOutReason,
+        signedOutMessage,
+        idle: null,
       },
       INITIAL_LOAD_STATUS,
     );
@@ -657,6 +684,7 @@ export function createBoot({ fetch, BroadcastChannel, EventSource, locks, reload
       }
       if (core.state !== 'revalidating') return;
       const user = me.data.user;
+      takeSession(me.data.session);
       if (user.id !== core.user.id) {
         dropUserData();
         await bootFor(user);
@@ -670,6 +698,18 @@ export function createBoot({ fetch, BroadcastChannel, EventSource, locks, reload
       await Promise.allSettled([...keys].map((key) => cache.fetchQuery(key, { fresh: true })));
       notifications?.refetch();
       if (core.state === 'revalidating') set({ state: 'ready', failure: null });
+    },
+
+    /**
+     * POST /api/auth/activity: moves the shared idle deadline and tells the
+     * other tabs. Nothing is sent while the timeout is off.
+     * @spec IAM-IDLE-008, IAM-IDLE-010, IAM-IDLE-014
+     */
+    async recordActivity() {
+      if (!core.idle || core.state === 'signed_out') return;
+      const body = await send('POST', '/api/auth/activity', {});
+      takeSession(body?.data?.session);
+      if (core.idle) channel?.postMessage({ type: 'idle', expiresAtIso: core.idle.expiresAtIso });
     },
 
     async retry() {

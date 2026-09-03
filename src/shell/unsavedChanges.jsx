@@ -298,6 +298,14 @@ export function UnsavedChangesProvider({ children }) {
           return { id, label: formLabel, text: String((text ?? preservedText)?.() ?? '') };
         });
       },
+      /** Every dirty form's label and its own save action (null when it has none), for the inactivity dialog (IAM-IDLE-011). */
+      dirtySaves() {
+        return dirtyForms().map(({ id, entry }) => ({
+          id,
+          label: entry.current.label,
+          save: typeof entry.current.save === 'function' ? () => entry.current.save() : null,
+        }));
+      },
       /** Discard every registered form's input unshown: no prompt and no beforeunload for them. */
       discardAll() {
         for (const id of forms.current.keys()) discarded.current.add(id);

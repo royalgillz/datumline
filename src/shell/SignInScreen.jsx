@@ -78,8 +78,8 @@ function PasswordInput({ value, onChange, inputRef }) {
  * The sign-in screen: identity and value lines on a --surface card, the form
  * (Work email, Password with Show, Sign in, a polite error region), the demo
  * role chips, the support line and the environment line. `reason` is the
- * boot's signedOutReason: "Your account was deactivated" or "You were signed
- * out" above the form. `initialEmail` fills Work email after a password
+ * boot's signedOutReason: "Your account was deactivated", "You were signed
+ * out" or, after the inactivity timeout, the server's `message`, above the form. `initialEmail` fills Work email after a password
  * setup in this tab. On success the boot moves on to Booting; App lands
  * the user on `next` or My Work.
  * @spec UI-NAV-SIGNIN-001, UI-NAV-SIGNIN-003, UI-NAV-SIGNIN-004, UI-NAV-SIGNIN-005, UI-NAV-SIGNIN-006
@@ -91,7 +91,7 @@ function PasswordInput({ value, onChange, inputRef }) {
  * @spec UI-DS-BRAND-017, UI-DS-A11Y-020, UI-NAV-SESSION-006, UI-NAV-SESSION-007, UI-NAV-SIGNIN-023, UI-DS-BRAND-026, UI-DS-A11Y-024
  * @spec UI-NAV-SIGNIN-024, UI-NAV-SIGNIN-025, UI-DS-A11Y-018
  */
-export function SignInScreen({ boot, reason = null, initialEmail = null }) {
+export function SignInScreen({ boot, reason = null, message = null, initialEmail = null }) {
   const { branding, environmentName } = useSession();
   const config = useAuthConfig(boot);
   const demoUsers = Array.isArray(config?.demoUsers) ? config.demoUsers : [];
@@ -151,7 +151,8 @@ export function SignInScreen({ boot, reason = null, initialEmail = null }) {
         <div className="flex flex-col gap-4">
           {reason ? (
             <Banner variant="warning">
-              <p>{label(SIGNED_OUT_REASON_LABELS, reason)}</p>
+              {/* An idle sign-out shows the server's own message (IAM-IDLE-013). */}
+              <p>{reason === 'idle_expired' && message ? message : label(SIGNED_OUT_REASON_LABELS, reason)}</p>
             </Banner>
           ) : null}
           <form noValidate onSubmit={submit} className="flex flex-col gap-4 rounded-lg border border-border px-4 py-4">

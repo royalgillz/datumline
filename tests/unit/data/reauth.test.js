@@ -36,7 +36,7 @@
 //   EventSource (also offered as options.EventSource); jsdom has no Web Locks,
 //   so the tab holds one stream of its own.
 //
-// Not covered here: the idle_expired branch of IAM-CLIENT-011 and 012
+// The idle_expired branch of IAM-CLIENT-011 and 012 is covered under 'the idle timeout' below
 // (decision G45, deferred with IAM-IDLE-013); the dialog and the page under it
 // (tests/unit/shell/ReauthDialog.test.jsx).
 //
@@ -54,6 +54,7 @@ import {
   AUTH_ME_QAS,
   bootOptions,
   bootstrapWith,
+  createBroadcastHub,
   createFakeApi,
   deferred,
   expectedUserOf,
@@ -526,5 +527,95 @@ describe('revalidating finds a different user', () => {
     expect(boot.getSnapshot().bootstrap.user.id).toBe(QA_LEAD_ID);
     expect(boot.getSnapshot().userSwitched).toBeNull();
     expect(atPublish.map((entry) => entry.state)).toEqual(['revalidating', 'booting', 'ready']);
+  });
+});
+
+describe('the idle timeout', () => {
+  const IDLE_MESSAGE = 'You were signed out after 15 minutes of inactivity.';
+  const IDLE_AT = '2026-10-08T16:15:00.000Z';
+  const LATER = '2026-10-08T16:20:00.000Z';
+  const EARLIER = '2026-10-08T16:10:00.000Z';
+  const AUTH_CHANNEL = 'datumline-auth';
+  const meWithIdle = (idleExpiresAtIso = IDLE_AT) =>
+    reply(200, { data: { ...AUTH_ME_QAS.data, session: { ...AUTH_ME_QAS.data.session, idleTimeoutMinutes: 15, idleExpiresAtIso } } });
+
+  async function readyIdleBoot(hub = createBroadcastHub()) {
+    scriptSignedInQas(fake);
+    fake.on('POST', '/api/work-items/queries/myWork', reply(200, MY_WORK_BODY));
+    fake.on('GET', '/api/auth/me', meWithIdle());
+    boot = createBoot({ ...bootOptions({ fake, hub }), EventSource: FakeEventSource });
+    track(boot.start());
+    await settle();
+    expect(boot.getSnapshot().state).toBe('ready');
+    return hub;
+  }
+
+  // @spec IAM-IDLE-013, IAM-CLIENT-011, DATA-LOAD-034, UI-NAV-SESSION-016
+  it('with reason idle_expired clears the user and every loaded entry and enters signed_out with the server message, never session_expired', async () => {
+    await readyBoot();
+    await openRecordView();
+    const seen = trackSnapshots(boot);
+
+    await expireWith('idle_expired', IDLE_MESSAGE);
+
+    const snapshot = boot.getSnapshot();
+    expect(snapshot).toMatchObject({ state: 'signed_out', user: null, bootstrap: null, signedOutReason: 'idle_expired', signedOutMessage: IDLE_MESSAGE });
+    expect(seen.states()).not.toContain('session_expired');
+    expect(boot.cache.queryStatus(RECORD_KEY)?.lastLoadedAtIso ?? null).toBeNull();
+    expect(boot.getSnapshot().saveStatus.intents).toEqual({});
+  });
+
+  // @spec IAM-CLIENT-012, IAM-IDLE-013
+  it('on a stream reconnect whose GET /api/auth/me answers 401 idle_expired, clears everything and enters signed_out', async () => {
+    await readyBoot();
+    const stream = streamOf();
+    stream.open();
+    await settle();
+    fake.on('GET', '/api/auth/me', replyError(401, 'UNAUTHENTICATED', IDLE_MESSAGE, { reason: 'idle_expired' }));
+
+    stream.failReconnect();
+    await settle();
+
+    expect(boot.getSnapshot()).toMatchObject({ state: 'signed_out', user: null, signedOutReason: 'idle_expired', signedOutMessage: IDLE_MESSAGE });
+  });
+
+  // @spec IAM-IDLE-014
+  it('reads the idle deadline from GET /api/auth/me, and none while the timeout is off', async () => {
+    await readyIdleBoot();
+    expect(boot.getSnapshot().idle).toEqual({ timeoutMinutes: 15, expiresAtIso: IDLE_AT });
+    boot.dispose?.();
+
+    fake = createFakeApi();
+    await readyBoot();
+    expect(boot.getSnapshot().idle).toBeNull();
+  });
+
+  // @spec IAM-IDLE-008, IAM-IDLE-010, IAM-IDLE-014
+  it('sends POST /api/auth/activity for recordActivity, takes the new deadline and posts it to the other tabs', async () => {
+    const hub = await readyIdleBoot();
+    fake.on('POST', '/api/auth/activity', reply(200, { data: { session: { ...AUTH_ME_QAS.data.session, idleTimeoutMinutes: 15, idleExpiresAtIso: LATER } } }));
+
+    await act(async () => {
+      await boot.recordActivity();
+    });
+
+    expect(fake.requestsTo('POST', '/api/auth/activity')).toHaveLength(1);
+    expect(boot.getSnapshot().idle).toEqual({ timeoutMinutes: 15, expiresAtIso: LATER });
+    expect(hub.posted).toContainEqual({ name: AUTH_CHANNEL, data: { type: 'idle', expiresAtIso: LATER } });
+  });
+
+  // @spec IAM-IDLE-014
+  it("takes a later deadline from another tab's message and keeps its own over an earlier one", async () => {
+    const hub = await readyIdleBoot();
+    const otherTab = new hub.BroadcastChannel(AUTH_CHANNEL);
+
+    otherTab.postMessage({ type: 'idle', expiresAtIso: LATER });
+    await settle();
+    expect(boot.getSnapshot().idle.expiresAtIso).toBe(LATER);
+
+    otherTab.postMessage({ type: 'idle', expiresAtIso: EARLIER });
+    await settle();
+    expect(boot.getSnapshot().idle.expiresAtIso).toBe(LATER);
+    otherTab.close();
   });
 });

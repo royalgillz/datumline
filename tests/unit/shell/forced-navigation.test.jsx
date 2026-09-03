@@ -568,22 +568,31 @@ describe('moves that discard dirty forms unshown', () => {
 
   // @spec UI-NAV-FORCED-009
   it.each([
-    ['a deactivated session event', async () => emit('session', { reason: 'deactivated' })],
+    ['a deactivated session event', async () => emit('session', { reason: 'deactivated' }), DEACTIVATED_TEXT],
     [
       'a 401 deactivated from a page read',
       async (session, user) => {
         session.check = replyError(401, 'UNAUTHENTICATED', DEACTIVATED_MESSAGE, { reason: 'deactivated' });
         await user.click(screen.getByRole('button', { name: 'Check server' }));
       },
+      DEACTIVATED_TEXT,
     ],
-  ])('discards every dirty form without the dialog or the typed text after %s', async (_name, deactivate) => {
+    [
+      'a 401 idle_expired from a page read',
+      async (session, user) => {
+        session.check = replyError(401, 'UNAUTHENTICATED', 'You were signed out after 15 minutes of inactivity.', { reason: 'idle_expired' });
+        await user.click(screen.getByRole('button', { name: 'Check server' }));
+      },
+      'You were signed out after 15 minutes of inactivity.',
+    ],
+  ])('discards every dirty form without the dialog or the typed text after %s', async (_name, deactivate, bannerText) => {
     const { session, user } = await openSignedIn();
     await typeInto(user, FORM_A, TYPED_A);
     await typeInto(user, FORM_B, TYPED_B);
 
     await deactivate(session, user);
 
-    expect(await screen.findByText(DEACTIVATED_TEXT, { exact: false }, FIND)).toBeInTheDocument();
+    expect(await screen.findByText(bannerText, { exact: false }, FIND)).toBeInTheDocument();
     expect(signInEmailField()).not.toBeNull();
     expectDiscardedUnshown();
   });

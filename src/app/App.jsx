@@ -26,6 +26,7 @@ import {
 import { guardRoute, openRecordOf } from '../shell/guards.js';
 import { ShellMessage } from '../shell/pages/ShellMessage.jsx';
 import { ReauthDialog } from '../shell/ReauthDialog.jsx';
+import { InactivityDialog } from '../shell/InactivityDialog.jsx';
 import { clearRecent } from '../shell/recent.js';
 import { HashRouterProvider, Link, linkBackHash, useRouter } from '../shell/router.jsx';
 import { RoutedPage } from '../shell/RoutedPage.jsx';
@@ -470,6 +471,15 @@ function BootedApp() {
             onSomeoneElse={signInAsSomeoneElse}
           />
         ) : null}
+        {snapshot.idle && !REAUTH_STATES.has(state) && !switchedInShell ? (
+          <InactivityDialog
+            boot={boot}
+            idle={snapshot.idle}
+            serverOffsetMs={snapshot.liveStatus?.serverOffsetMs ?? 0}
+            registry={registry}
+            onSignOut={signOutFlow}
+          />
+        ) : null}
       </ToastProvider>
     );
   }
@@ -483,7 +493,9 @@ function BootedApp() {
     switch (state) {
       case 'signed_out':
         // The session guard: no session shows sign-in and keeps the hash as `next`.
-        screen = <SignInScreen boot={boot} reason={snapshot.signedOutReason} initialEmail={setupEmail} />;
+        screen = (
+          <SignInScreen boot={boot} reason={snapshot.signedOutReason} message={snapshot.signedOutMessage} initialEmail={setupEmail} />
+        );
         break;
       case 'booting':
         screen = <WorkspaceLoading stillLoading={snapshot.stillLoading} onRetry={() => boot.retry()} onSignOut={signOutFlow} />;
