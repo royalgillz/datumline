@@ -65,8 +65,8 @@ describe('navigation declaration', () => {
   // @spec UI-NAV-MENU-001
   it('declares every item once as { key, label, icon, route, capability, group } with optional capability maps', () => {
     const list = items();
-    // 18 from slice 3: Workflow map and Weekly brief (UI-NAV-MENU-026); 19 from sub-slice 10a: Settings (UI-NAV-MENU-009).
-    expect(list.length).toBe(19);
+    // 18 from slice 3: Workflow map and Weekly brief (UI-NAV-MENU-026); 19 from sub-slice 10a: Settings (UI-NAV-MENU-009); 20 with AI agreement (AI-UI-001).
+    expect(list.length).toBe(20);
     const groupKeys = groups().map((g) => g.key);
 
     for (const item of list) {
@@ -105,7 +105,7 @@ describe('navigation declaration', () => {
     expect(groups().map((g) => g.label)).toEqual(GROUP_LABELS);
   });
 
-  // @spec UI-NAV-MENU-022, UI-NAV-MENU-026
+  // @spec UI-NAV-MENU-022, UI-NAV-MENU-026, AI-UI-001
   it('declares the items in the order of the per-role lists', () => {
     expect(items().map((i) => i.label)).toEqual([
       'My Work',
@@ -119,6 +119,7 @@ describe('navigation declaration', () => {
       'Weekly brief',
       'Reports',
       'SLA compliance',
+      'AI agreement',
       'Audit history',
       'Programs',
       'Settings',

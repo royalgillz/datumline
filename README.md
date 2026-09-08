@@ -10,6 +10,7 @@ This is a pilot build. It runs on one machine and every name, call and record in
 - **Coaching and recurrence.** Findings route to coaching, and repeated findings for the same care navigator open a recurrence case.
 - **My Work and notifications.** Each role sees its own queue, live updates and reminders before a deadline passes.
 - **Insights.** An overview with drill-down, a workflow map, a weekly brief, SLA compliance and a report builder, each scoped to the programs a user may see.
+- **AI agreement.** Closed manual audits are the reference that AI ratings are checked against: exact agreement, agreement within one point and the mean difference, per rubric, with the largest disagreements. A built-in offline scorer runs by default over synthetic transcripts; a hosted model scorer turns on only when a key and model are configured. AI ratings never change an evaluation.
 - **Administration.** Users, programs, rubrics, calendars, breach categories and system health, all audited.
 
 ## Roles

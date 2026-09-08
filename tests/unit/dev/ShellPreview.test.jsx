@@ -393,6 +393,8 @@ describe('placeholder pages', () => {
       'reports',
       'report',
       'reports.builder',
+      // The AI scoring design registers the AI agreement page (AI-UI-001).
+      'insights.aiAgreement',
     ]);
     for (const route of routes.filter((r) => !r.public)) {
       const page = PAGE_COMPONENTS instanceof Map ? PAGE_COMPONENTS.get(route.id) : PAGE_COMPONENTS[route.id];

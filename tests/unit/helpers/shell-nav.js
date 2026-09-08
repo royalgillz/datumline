@@ -20,7 +20,7 @@ export const EXPECTED_MENUS = {
   qa_lead: [
     ['Work', ['My Work', 'Pipeline']],
     ['Records', ['Evaluations', 'Care Navigators', 'Recurrence cases']],
-    ['Insights', ['Overview', 'Workflow map', 'Weekly brief', 'Reports', 'SLA compliance']],
+    ['Insights', ['Overview', 'Workflow map', 'Weekly brief', 'Reports', 'SLA compliance', 'AI agreement']],
     ['Configuration', ['SLA settings', 'Breach categories']],
   ],
   ops_personnel: [
@@ -37,13 +37,13 @@ export const EXPECTED_MENUS = {
   program_director: [
     ['Work', ['My Work', 'Pipeline']],
     ['Records', ['Evaluations', 'Care Navigators', 'Recurrence cases']],
-    ['Insights', ['Overview', 'Workflow map', 'Weekly brief', 'Reports', 'SLA compliance']],
+    ['Insights', ['Overview', 'Workflow map', 'Weekly brief', 'Reports', 'SLA compliance', 'AI agreement']],
     ['Configuration', ['SLA settings', 'SLA governance', 'Breach categories']],
   ],
   administrator: [
     ['Work', ['My Work', 'Pipeline']],
     ['Records', ['Evaluations', 'Care Navigators', 'Recurrence cases', 'Users']],
-    ['Insights', ['Overview', 'Workflow map', 'Weekly brief', 'Reports', 'SLA compliance', 'Audit history']],
+    ['Insights', ['Overview', 'Workflow map', 'Weekly brief', 'Reports', 'SLA compliance', 'AI agreement', 'Audit history']],
     [
       'Configuration',
       ['Programs', 'Settings', 'SLA settings', 'SLA governance', 'Breach categories', 'Recently deleted', 'System health'],
@@ -65,6 +65,7 @@ export const ITEM_ROUTES = {
   'Weekly brief': '#/insights/brief',
   Reports: '#/reports',
   'SLA compliance': '#/sla/compliance',
+  'AI agreement': '#/insights/ai-agreement',
   'Audit history': '#/audit',
   'SLA settings': '#/sla/settings',
   'SLA governance': '#/governance',

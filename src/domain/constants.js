@@ -76,6 +76,10 @@ export const CALENDAR_TIMEZONES = Object.freeze([
   'UTC',
 ]);
 
+/** The AI scorer kinds the agreement query names (AI scoring design, Scorer Interface). */
+// @spec AI-SCORE-001
+export const SCORER_KINDS = Object.freeze(['built_in', 'hosted']);
+
 /** The default calendar timezone (SLA design, Program Business Calendar: `timezone`). */
 export const DEFAULT_TIMEZONE = 'America/New_York';
 

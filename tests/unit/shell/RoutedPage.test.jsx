@@ -86,6 +86,8 @@ const BOOT_DATA_SCREENS = new Set([
   'reports',
   'report',
   'reports.builder',
+  // The AI scoring design registers the AI agreement page (AI-UI-001); with no boot it shows the placeholder.
+  'insights.aiAgreement',
 ]);
 
 /** True for a route a build slice has registered its own screen for. */
@@ -112,7 +114,7 @@ describe('page lookup', () => {
   // @spec UI-NAV-ROUTE-004, UI-NAV-ROUTE-006, UI-NAV-ROUTE-007, UI-NAV-ROUTE-008, UI-NAV-ROUTE-009, UI-NAV-ROUTE-010, UI-NAV-ROUTE-011, UI-NAV-ROUTE-012, UI-NAV-ROUTE-013, UI-NAV-ROUTE-014, UI-NAV-ROUTE-015, UI-NAV-ROUTE-016, UI-NAV-ROUTE-017, UI-NAV-ROUTE-018, UI-NAV-ROUTE-019, UI-NAV-ROUTE-020, UI-NAV-ROUTE-021, UI-NAV-ROUTE-022, UI-NAV-ROUTE-023, UI-NAV-ROUTE-024, UI-NAV-ROUTE-025, UI-NAV-ROUTE-026, UI-NAV-ROUTE-027, UI-NAV-ROUTE-028, UI-NAV-ROUTE-031, UI-NAV-ROUTE-039, UI-NAV-GUARD-011
   it('maps every route without a registered screen to PlaceholderPage, and the slice-3 routes to their screens', () => {
     expect(Object.keys(PAGE_COMPONENTS).sort()).toEqual(
-      ['careNavigator', 'careNavigators', 'deleted', 'evaluation', 'evaluations', 'evaluations.new', 'insights', 'insights.brief', 'insights.drill', 'insights.flow', 'notifications', 'pipeline', 'recurrence', 'recurrenceCase', 'search', 'sla.compliance', 'work', 'sla.settings', 'governance', 'governance.slaConfigurationRequest', 'governance.breachCategoryChangeSet', 'breachCategories', 'programs', 'program', 'settings', 'users', 'user', 'audit', 'admin.health', 'evaluation.print', 'setPassword', 'reports', 'report', 'reports.builder'].sort(),
+      ['careNavigator', 'careNavigators', 'deleted', 'evaluation', 'evaluations', 'evaluations.new', 'insights', 'insights.brief', 'insights.drill', 'insights.flow', 'notifications', 'pipeline', 'recurrence', 'recurrenceCase', 'search', 'sla.compliance', 'work', 'sla.settings', 'governance', 'governance.slaConfigurationRequest', 'governance.breachCategoryChangeSet', 'breachCategories', 'programs', 'program', 'settings', 'users', 'user', 'audit', 'admin.health', 'evaluation.print', 'setPassword', 'reports', 'report', 'reports.builder', 'insights.aiAgreement'].sort(),
     );
     expect(PAGE_COMPONENTS.notifications).toBe(NotificationsPage);
     expect(PAGE_COMPONENTS.search).toBe(SearchPage);

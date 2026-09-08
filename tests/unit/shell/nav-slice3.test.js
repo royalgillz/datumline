@@ -28,7 +28,9 @@ const ROLE_KEYS = ['qas', 'qa_lead', 'ops_personnel', 'ops_lead', 'program_direc
 const LEAD_LISTS = {
   work: ['Work', ['My Work', 'Pipeline']],
   records: ['Records', ['Evaluations', 'Care Navigators', 'Recurrence cases']],
-  insights: ['Insights', ['Overview', 'Workflow map', 'Weekly brief', 'Reports', 'SLA compliance']],
+  insights: ['Insights', ['Overview', 'Workflow map', 'Weekly brief', 'Reports', 'SLA compliance', 'AI agreement']],
+  // The Operational Lead holds reports.read without ai.agreement.read (AI-CAP-001).
+  opsInsights: ['Insights', ['Overview', 'Workflow map', 'Weekly brief', 'Reports', 'SLA compliance']],
 };
 
 /** UI-NAV-MENU-004 to UI-NAV-MENU-009, with the slice-3 Insights items. */
@@ -44,7 +46,7 @@ const EXPECTED_MENUS = {
     ['Records', ['My coaching']],
     ['Insights', ['My performance']],
   ],
-  ops_lead: [LEAD_LISTS.work, LEAD_LISTS.records, LEAD_LISTS.insights, ['Configuration', ['SLA settings', 'Breach categories']]],
+  ops_lead: [LEAD_LISTS.work, LEAD_LISTS.records, LEAD_LISTS.opsInsights, ['Configuration', ['SLA settings', 'Breach categories']]],
   program_director: [
     LEAD_LISTS.work,
     LEAD_LISTS.records,
@@ -54,7 +56,7 @@ const EXPECTED_MENUS = {
   administrator: [
     ['Work', ['My Work', 'Pipeline']],
     ['Records', ['Evaluations', 'Care Navigators', 'Recurrence cases', 'Users']],
-    ['Insights', ['Overview', 'Workflow map', 'Weekly brief', 'Reports', 'SLA compliance', 'Audit history']],
+    ['Insights', ['Overview', 'Workflow map', 'Weekly brief', 'Reports', 'SLA compliance', 'AI agreement', 'Audit history']],
     ['Configuration', ['Programs', 'Settings', 'SLA settings', 'SLA governance', 'Breach categories', 'Recently deleted', 'System health']],
   ],
 };
@@ -72,6 +74,7 @@ const ITEM_ROUTES = {
   'Weekly brief': '#/insights/brief',
   Reports: '#/reports',
   'SLA compliance': '#/sla/compliance',
+  'AI agreement': '#/insights/ai-agreement',
   'Audit history': '#/audit',
   'SLA settings': '#/sla/settings',
   'SLA governance': '#/governance',
@@ -171,6 +174,29 @@ describe('Workflow map and Weekly brief items', () => {
     for (const role of ROLE_KEYS.filter((r) => holds(r, 'reports.read'))) {
       const insights = Object.fromEntries(menuOf(capabilitiesFor(role))).Insights;
       expect(insights.slice(0, 3), role).toEqual(['Overview', 'Workflow map', 'Weekly brief']);
+    }
+  });
+});
+
+describe('AI agreement item and route', () => {
+  // @spec AI-UI-001
+  it('declares the AI agreement item for ai.agreement.read after SLA compliance, opening its own route', () => {
+    const item = itemByKey('insightsAiAgreement');
+    expect(item.label).toBe('AI agreement');
+    expect(item.route).toBe('#/insights/ai-agreement');
+    expect([].concat(item.capability)).toEqual(['ai.agreement.read']);
+    expect(item.group).toBe('insights');
+    expect(item.icon).toBeTruthy();
+    const keys = items().map((i) => i.key);
+    expect(keys.indexOf('insightsAiAgreement')).toBe(keys.indexOf('slaCompliance') + 1);
+    const match = matchRoute(item.route);
+    expect(match.routeId).toBe('insights.aiAgreement');
+    const route = routeById('insights.aiAgreement');
+    expect(route.navKey).toBe('insightsAiAgreement');
+    expect([].concat(route.capability)).toEqual(['ai.agreement.read']);
+    expect(route.title({}, null)).toBe('AI agreement');
+    for (const role of ROLE_KEYS) {
+      expect(visibleLabels(capabilitiesFor(role)).includes('AI agreement'), role).toBe(holds(role, 'ai.agreement.read'));
     }
   });
 });

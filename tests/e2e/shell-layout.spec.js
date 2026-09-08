@@ -510,7 +510,7 @@ test.describe('sidebar groups on a long navigation', () => {
       await openShell(page, { role, path: '#/work' });
       await expect(sidebarNav(page).locator('button[aria-expanded]'), role).toHaveCount(0);
       expect(await navFits(page), role).toBe(true);
-      if (role === 'administrator') await expect(sidebarNav(page).getByRole('link')).toHaveCount(19);
+      if (role === 'administrator') await expect(sidebarNav(page).getByRole('link')).toHaveCount(20);
     }
   });
 
@@ -520,7 +520,7 @@ test.describe('sidebar groups on a long navigation', () => {
     await openShell(page, { role: 'administrator', path: '#/work' });
     await collapseButton(page).click();
     await expect(sidebarNav(page).locator('button[aria-expanded]')).toHaveCount(0);
-    await expect(sidebarNav(page).getByRole('link')).toHaveCount(19);
+    await expect(sidebarNav(page).getByRole('link')).toHaveCount(20);
     await expandButton(page).click();
   });
 
@@ -532,6 +532,6 @@ test.describe('sidebar groups on a long navigation', () => {
     const drawer = page.getByRole('dialog');
     await expect(drawer).toBeVisible();
     await expect(drawer.locator('button[aria-expanded]')).toHaveCount(0);
-    await expect(drawer.getByRole('navigation').getByRole('link')).toHaveCount(19);
+    await expect(drawer.getByRole('navigation').getByRole('link')).toHaveCount(20);
   });
 });

@@ -54,6 +54,8 @@ const DESIGN_MATRIX = [
   ['insights.own', 'Y . Y . . .'],
   ['reports.read', '. Y . Y Y Y'],
   ['data.export', '. Y . Y Y Y'],
+  // @spec AI-CAP-001
+  ['ai.agreement.read', '. Y . . Y Y'],
   ['careNavigator.directory.read', '. Y . Y Y Y'],
   ['careNavigator.profile.read', '. Y Y Y Y Y'],
   ['audit.read.all', '. . . . . Y'],

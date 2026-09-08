@@ -11,6 +11,8 @@
 //     views;
 //   - `careNavigatorContext`: the evaluation page's Care Navigator context
 //     strip for one evaluation;
+//   - `aiAgreement` (`POST /api/reports/queries/aiAgreement`): AI ratings against the
+//     validated manual ratings of closed evaluations (AI scoring design);
 //   - `run` (`POST /api/reports/queries/run`): a published report version, or
 //     the Administrator's builder preview of a working draft.
 // It also registers the `reportDefinitions` collection (`RPD-<ULID>`, the
@@ -30,6 +32,8 @@
 // Test data only: this module holds no record and no PHI.
 import { DEFAULT_TIMEZONE } from '../../src/domain/constants.js';
 import { reportDefinitionSchema } from '../../src/domain/schemas/reports.js';
+import { aiAgreementQuery } from '../services/ai/agreement.js';
+import { scorerFromEnv } from '../services/ai/scorer.js';
 import { listEvaluationRows } from '../services/evaluations/list.js';
 import { createResultCache } from '../services/reports/cache.js';
 import { careNavigatorContextQuery, careNavigatorOverviewQuery, careNavigatorProfileQuery } from '../services/reports/careNavigators.js';
@@ -96,10 +100,11 @@ function registerDefinitions(platform) {
 
 /**
  * @param {ReturnType<typeof import('../registry.js').createRegistry>} platform
- * @param {{ exportLimitRows?: number }} [options] the export row limit (a test seam; default EXPORT_LIMIT_ROWS)
+ * @param {{ exportLimitRows?: number, scorer?: object }} [options] the export row limit (a test seam; default EXPORT_LIMIT_ROWS) and the AI scorer (default: chosen from DL_AI_API_KEY and DL_AI_MODEL)
  */
+// @spec AI-SELECT-001, AI-SELECT-002, AI-SELECT-003, AI-API-001
 // @spec RPT-API-001, RPT-API-002, RPT-API-003, RPT-API-004, RPT-API-005, RPT-API-006, RPT-API-007, RPT-API-010, RPT-API-011, RPT-API-014, RPT-CALC-001, RPT-CALC-003
-export function register(platform, { exportLimitRows } = {}) {
+export function register(platform, { exportLimitRows, scorer = scorerFromEnv(process.env) } = {}) {
   const iam = { canSee: platform.use('iam.canSee'), project: platform.use('iam.project'), buildActor: platform.use('iam.buildActor') };
   registerDefinitions(platform);
   let services = null;
@@ -147,6 +152,7 @@ export function register(platform, { exportLimitRows } = {}) {
   platform.query({ collection: 'reports', name: 'careNavigatorProfile', handler: (view, context) => careNavigatorProfileQuery(contextOf(view, context)) });
   platform.query({ collection: 'reports', name: 'careNavigatorContext', handler: (view, context) => careNavigatorContextQuery(contextOf(view, context)) });
   platform.query({ collection: 'reports', name: 'run', handler: (view, context) => runQuery(contextOf(view, context), { buildActor: iam.buildActor }) });
+  platform.query({ collection: 'reports', name: 'aiAgreement', handler: (view, context) => aiAgreementQuery(contextOf(view, context), scorer) });
 
   // EVAL's list pipeline is looked up at call time: an assembly without EVAL uses its exported function.
   const listEvaluations = (...args) => (platform.provided?.('eval.listEvaluations') ?? listEvaluationRows)(...args);

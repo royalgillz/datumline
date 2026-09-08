@@ -284,8 +284,8 @@ test.describe('keyboard access', () => {
     await page.setViewportSize({ width: 1280, height: 800 });
     await gotoPreview(page, { role: 'qa_lead', path: '#/work' });
 
-    // Enter on a sidebar link navigates.
-    await sidebar(page).getByRole('link', { name: 'Evaluations', exact: true }).focus();
+    // Enter on a sidebar link navigates; the link's group is opened first when the navigation is too long to show every group.
+    await (await revealNavLink(sidebar(page), 'Evaluations')).focus();
     await page.keyboard.press('Enter');
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Evaluations');
 

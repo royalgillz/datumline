@@ -14,6 +14,7 @@ import {
   ClipboardCheck,
   Contact,
   FileBarChart,
+  GitCompare,
   Repeat,
   Scale,
   Settings,
@@ -93,6 +94,8 @@ export const NAV_ITEMS = Object.freeze(
       capability: 'reports.read',
       group: 'insights',
     },
+    // @spec AI-UI-001
+    { key: 'insightsAiAgreement', label: 'AI agreement', icon: GitCompare, route: '#/insights/ai-agreement', capability: 'ai.agreement.read', group: 'insights' },
     { key: 'audit', label: 'Audit history', icon: History, route: '#/audit', capability: 'audit.read.all', group: 'insights' },
     {
       key: 'programs',

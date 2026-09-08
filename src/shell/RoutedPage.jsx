@@ -22,6 +22,7 @@ import { MyWork } from '../work/MyWork.jsx';
 import { PipelinePage } from '../work/PipelineBoard.jsx';
 import { RecentlyDeleted } from '../work/RecentlyDeleted.jsx';
 import { RecurrenceCasesPage } from '../work/RecurrenceCasesPage.jsx';
+import { AiAgreementPage } from '../insights/AiAgreementPage.jsx';
 import { CareNavigatorDirectoryPage } from '../insights/CareNavigatorDirectoryPage.jsx';
 import { CareNavigatorProfilePage } from '../insights/CareNavigatorProfilePage.jsx';
 import { DrillPage } from '../insights/DrillPage.jsx';
@@ -77,6 +78,7 @@ export const PAGE_COMPONENTS = Object.freeze({
   report: ReportPage,
   'reports.builder': ReportBuilderPage,
   'sla.compliance': SlaCompliancePage,
+  'insights.aiAgreement': AiAgreementPage,
   'sla.settings': SlaSettingsPage,
   governance: GovernanceInbox,
   'governance.slaConfigurationRequest': SlaConfigurationRequestPage,

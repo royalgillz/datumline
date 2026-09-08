@@ -20,6 +20,7 @@ This build is a pilot with synthetic data. Do not load real patient information.
 | `DL_AUTH_ALLOW_LOCAL` | yes, `1` | Turns on email and password sign-in on a server that is not bound to loopback. |
 | `DL_TRUST_PROXY` | behind a proxy | The number of proxies in front of the server (usually `1`), so client addresses come from `X-Forwarded-For`. |
 | `DL_IDLE_TIMEOUT_MINUTES` | no | Signs a user out after that many minutes without activity, with a warning two minutes before. |
+| `DL_AI_API_KEY` and `DL_AI_MODEL` | no, both or neither | Turn on the hosted scorer for the AI agreement page, with the model the key may use. Unset, the built-in offline scorer runs. Setting only one stops the server at start-up. |
 | `DL_DATA_PATH` | set by the image | `/data/data.json`. Credentials, sessions and backups sit beside it. |
 
 The image sets `NODE_ENV=production`, which makes session cookies `Secure`: sign-in works only over HTTPS. Demo mode needs a server bound to loopback, so it stays off in the container; leave `DL_DEMO_MODE`, `DL_ALLOW_CLOCK_OFFSET` and the `DL_CLOCK_*` variables unset.

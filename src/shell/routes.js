@@ -201,6 +201,16 @@ export const ROUTES = Object.freeze(
       capability: 'reports.read',
       title: () => 'SLA compliance',
     },
+    // @spec AI-UI-001
+    {
+      id: 'insights.aiAgreement',
+      pattern: '#/insights/ai-agreement',
+      slice: 11,
+      screen: 'AI agreement',
+      navKey: 'insightsAiAgreement',
+      capability: 'ai.agreement.read',
+      title: () => 'AI agreement',
+    },
     {
       id: 'sla.settings',
       pattern: '#/sla/settings',

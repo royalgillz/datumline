@@ -33,6 +33,7 @@ export const CAPABILITIES = Object.freeze([
   'insights.own',
   'reports.read',
   'data.export',
+  'ai.agreement.read',
   'careNavigator.directory.read',
   'careNavigator.profile.read',
   'audit.read.all',
@@ -64,6 +65,8 @@ export const CAPABILITY_MATRIX = Object.freeze({
   'insights.own': Object.freeze(['qas', 'ops_personnel']),
   'reports.read': Object.freeze(['qa_lead', 'ops_lead', 'program_director', 'administrator']),
   'data.export': Object.freeze(['qa_lead', 'ops_lead', 'program_director', 'administrator']),
+  // @spec AI-CAP-001
+  'ai.agreement.read': Object.freeze(['qa_lead', 'program_director', 'administrator']),
   'careNavigator.directory.read': Object.freeze(['qa_lead', 'ops_lead', 'program_director', 'administrator']),
   'careNavigator.profile.read': Object.freeze([
     'qa_lead',

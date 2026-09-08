@@ -142,6 +142,10 @@ export const careNavigatorProfileQueryRequest = withPeriod({ careNavigatorId: z.
 /** `POST /api/reports/queries/careNavigatorOverview` (served in sub-slice 3e). */
 export const careNavigatorOverviewQueryRequest = withPeriod(scopeShape);
 
+/** `POST /api/reports/queries/aiAgreement`: the Insights period and program inputs (AI scoring design, Query). */
+// @spec AI-API-001
+export const aiAgreementQueryRequest = withPeriod(scopeShape);
+
 /** `POST /api/reports/queries/careNavigatorContext`: the Care Navigator context of one evaluation. */
 export const careNavigatorContextQueryRequest = z.strictObject({ evaluationId: z.string().min(1) });
 

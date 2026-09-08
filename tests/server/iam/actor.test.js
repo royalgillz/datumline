@@ -53,6 +53,7 @@ const QA_LEAD_CAPABILITIES = [
   'governance.read',
   'reports.read',
   'data.export',
+  'ai.agreement.read',
   'careNavigator.directory.read',
   'careNavigator.profile.read',
   'notifications.read',
@@ -76,6 +77,7 @@ const ADMINISTRATOR_CAPABILITIES = [
   'governance.approve',
   'reports.read',
   'data.export',
+  'ai.agreement.read',
   'careNavigator.directory.read',
   'careNavigator.profile.read',
   'audit.read.all',
@@ -103,7 +105,7 @@ describe('buildActor shape', () => {
   });
 
   // @spec IAM-ACTOR-001, IAM-ROLE-008
-  it('builds the QA Lead seed Actor with exactly the twelve QA Lead capabilities', () => {
+  it('builds the QA Lead seed Actor with exactly the thirteen QA Lead capabilities', () => {
     const actor = buildActor(USERS.qaLead, { sessionId: null, provider: 'seed' });
     expect(actor).toStrictEqual({
       userId: USERS.qaLead.id,
@@ -123,7 +125,7 @@ describe('buildActor shape', () => {
     const admin = buildActor(USERS.admin, { sessionId: null, provider: 'seed' });
     const ops = buildActor(USERS.opsAssigned, { sessionId: null, provider: 'seed' });
     expect(admin.capabilities).toEqual(new Set(ADMINISTRATOR_CAPABILITIES));
-    expect(admin.capabilities.size).toBe(17);
+    expect(admin.capabilities.size).toBe(18);
     expect(ops.capabilities).toEqual(new Set(OPS_PERSONNEL_CAPABILITIES));
     expect(ops.capabilities.size).toBe(5);
   });

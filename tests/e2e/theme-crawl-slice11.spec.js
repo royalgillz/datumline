@@ -52,7 +52,7 @@ const PRODUCT = 'Datumline';
 const THEMES = Object.freeze(['light', 'dark']);
 
 /** The route IDs this crawl visits; every src/insights page route must be among them. */
-const CRAWLED_ROUTES = Object.freeze(['insights', 'insights.drill', 'insights.flow', 'insights.brief', 'sla.compliance', 'careNavigators', 'careNavigator', 'reports', 'report', 'reports.builder']);
+const CRAWLED_ROUTES = Object.freeze(['insights', 'insights.drill', 'insights.flow', 'insights.brief', 'sla.compliance', 'careNavigators', 'careNavigator', 'reports', 'report', 'reports.builder', 'insights.aiAgreement']);
 
 /** Every colour custom property declared in src/ui/tokens.css (both theme blocks declare the same names). */
 function colourTokenNames() {
@@ -200,6 +200,7 @@ test.describe('dark-theme crawl through the gate-open test build', () => {
         { hash: firstHref.drill, title: 'Figure drill-down' },
         { hash: '#/insights/flow', title: 'Workflow map', charts: true },
         { hash: '#/insights/brief', title: 'Weekly brief' },
+        { hash: '#/insights/ai-agreement', title: 'AI agreement' },
         { hash: '#/sla/compliance', title: 'SLA compliance', charts: true },
         { hash: '#/care-navigators' },
         { hash: firstHref.careNavigator, charts: true },

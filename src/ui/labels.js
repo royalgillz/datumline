@@ -1125,3 +1125,10 @@ export function importColumnLabel(kind, column) {
 export function poolLabel(role) {
   return `${label(ROLE_LABELS, role)} pool`;
 }
+
+/** The AI scorer kinds, keyed by SCORER_KINDS (AI scoring design, Scorer Interface): neutral words, never a vendor name. */
+// @spec AI-UI-003
+export const SCORER_LABELS = Object.freeze({
+  built_in: 'Built-in scorer',
+  hosted: 'Hosted scorer',
+});
