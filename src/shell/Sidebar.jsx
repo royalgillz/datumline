@@ -317,8 +317,10 @@ export function SidebarDrawer({ open, onOpenChange, returnFocusRef }) {
         branding?.endorsementLine ? (
           // Caption size, aligned with the product name: an empty 32 px
           // column under the tile and the title's 12 px gap, as in the
-          // sidebar header.
-          <span className="flex gap-3">
+          // sidebar header. The row also takes the close button's column (32 px
+          // plus the header's 16 px gap), which is free below the title row, so
+          // the line stays on one line at 390 px.
+          <span className="-mr-12 flex gap-3">
             <span aria-hidden="true" className="w-8 shrink-0" />
             <span className="min-w-0 text-caption">{branding.endorsementLine}</span>
           </span>
