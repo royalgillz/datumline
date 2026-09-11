@@ -19,7 +19,7 @@ import { navKeyFor, routeById } from './routes.js';
  * The brand header: the mono mark tile, then "Datumline" and the
  * organization's endorsement line as live text while expanded; the tile only
  * while collapsed. Never shows the app version.
- * @spec UI-DS-BRAND-005, UI-DS-BRAND-015, UI-DS-BRAND-016, UI-DS-BRAND-022, MDATA-ORG-012
+ * @spec UI-DS-BRAND-005, UI-DS-BRAND-015, UI-DS-BRAND-016, UI-DS-BRAND-022, UI-DS-BRAND-027, MDATA-ORG-012
  */
 export function SidebarHeader({ collapsed = false, className }) {
   const { branding } = useSession();
@@ -30,7 +30,7 @@ export function SidebarHeader({ collapsed = false, className }) {
       {collapsed ? null : (
         <div className="flex min-w-0 flex-col">
           <span className="truncate text-h3 text-text">{PRODUCT_NAME}</span>
-          {endorsement ? <span className="truncate text-caption text-muted">{endorsement}</span> : null}
+          {endorsement ? <span className="line-clamp-2 text-caption text-muted">{endorsement}</span> : null}
         </div>
       )}
     </div>

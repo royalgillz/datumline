@@ -219,6 +219,20 @@ test.describe('sidebar collapse', () => {
 });
 
 test.describe('sidebar header', () => {
+  // @spec UI-DS-BRAND-027
+  test('shows the default endorsement line in full, on at most two lines', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await openShell(page, { role: 'qa_lead' });
+    const endorsement = page.getByText('CARE NETWORK · CALL QUALITY', { exact: true }).first();
+    await expect(endorsement).toBeVisible();
+    const box = await endorsement.evaluate((el) => ({
+      cut: el.scrollWidth > el.clientWidth || el.scrollHeight > el.clientHeight,
+      lines: Math.round(el.getBoundingClientRect().height / parseFloat(getComputedStyle(el).lineHeight)),
+    }));
+    expect(box.cut, 'no part of the line is cut off').toBe(false);
+    expect(box.lines).toBeLessThanOrEqual(2);
+  });
+
   // @spec UI-DS-BRAND-015, UI-DS-BRAND-005
   test('shows the 24 px mono mark in a 32 px tile, "Datumline" at h3 weight and the endorsement line muted', async ({
     page,
