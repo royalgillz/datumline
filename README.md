@@ -1,8 +1,12 @@
 # Datumline
 
+[![Tests](https://github.com/royalgillz/datumline/actions/workflows/test.yml/badge.svg)](https://github.com/royalgillz/datumline/actions/workflows/test.yml) [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+
 Datumline is a role-based quality-assurance workflow for care-navigation calls. A QA specialist scores a call against the program's rubric, a QA lead reviews the score, operations staff coach the care navigator, and every step runs against a service-level clock with a full audit history.
 
 This is a pilot build. It runs on one machine and every name, call and record in it is synthetic test data. It holds no patient information.
+
+![A QA Lead moves from My Work to the Pipeline board, opens an evaluation in the side panel and on its own page, then checks Insights and AI agreement](.github/screens/tour.gif)
 
 ## What it does
 
@@ -12,6 +16,17 @@ This is a pilot build. It runs on one machine and every name, call and record in
 - **Insights.** An overview with drill-down, a workflow map, a weekly brief, SLA compliance and a report builder, each scoped to the programs a user may see.
 - **AI agreement.** Closed manual audits are the reference that AI ratings are checked against: exact agreement, agreement within one point and the mean difference, per rubric, with the largest disagreements. A built-in offline scorer runs by default over synthetic transcripts; a hosted model scorer turns on only when a key and model are configured. AI ratings never change an evaluation.
 - **Administration.** Users, programs, rubrics, calendars, breach categories and system health, all audited.
+
+## Screens
+
+| | |
+|---|---|
+| ![My Work for the QA Lead: overdue and due-soon items, each with its SLA clock](.github/screens/my-work.png) | ![The Pipeline board: evaluations by stage with score, classification and SLA state](.github/screens/pipeline.png) |
+| **My Work.** Each role's own queue, ordered by deadline. | **Pipeline.** Every open evaluation by stage, with its clock. |
+| ![An evaluation under QA Lead review: stage track, score bands, rubric results and the review decision](.github/screens/evaluation.png) | ![Insights overview for the Program Director: score, classification and SLA figures for the last 30 days](.github/screens/insights.png) |
+| **Evaluation.** Rubric results, stage history and the review decision. | **Insights.** Scores, classification and SLA compliance by period. |
+| ![AI agreement: built-in scorer ratings compared with QA Lead validated ratings, overall and per rubric](.github/screens/ai-agreement.png) | |
+| **AI agreement.** AI ratings checked against closed manual audits. | |
 
 ## Roles
 
@@ -38,7 +53,7 @@ Sign in with one of the test accounts listed in `START-HERE.txt`. Running the ap
 npm run test:unit      # browser code (Vitest, jsdom)
 npm run test:server    # server code
 npm run test:api       # HTTP API against a real server
-npm run test:e2e       # Playwright, every role, light and dark
+npm run test:e2e       # Playwright, every role (about two hours with two workers)
 ```
 
 ## Deploy
@@ -48,3 +63,7 @@ npm run test:e2e       # Playwright, every role, light and dark
 ## Data
 
 Every person, program and call in this repository is invented for testing. Do not load real patient or member information into a pilot store.
+
+## License
+
+MIT. See `LICENSE`.
