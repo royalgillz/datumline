@@ -336,12 +336,14 @@ export function hashOf(user) {
 /** Every `[path, key, value]` in a JSON value, depth first. */
 export function walkJson(value, at = '$') {
   const out = [];
+  // One push per entry: spreading a full store's entries overflows the call stack.
+  const append = (entries) => entries.forEach((entry) => out.push(entry));
   if (Array.isArray(value)) {
-    value.forEach((item, i) => out.push(...walkJson(item, `${at}[${i}]`)));
+    value.forEach((item, i) => append(walkJson(item, `${at}[${i}]`)));
   } else if (value && typeof value === 'object') {
     for (const [key, child] of Object.entries(value)) {
       out.push([`${at}.${key}`, key, child]);
-      out.push(...walkJson(child, `${at}.${key}`));
+      append(walkJson(child, `${at}.${key}`));
     }
   }
   return out;

@@ -345,7 +345,8 @@ describe('timings under NODE_ENV=test', () => {
   });
 
   // @spec DATA-SEAM-005
-  it('applies the rename retry delay override', async () => {
+  // Renames are retried on Windows only (DATA-WRITE-012).
+  it.runIf(process.platform === 'win32')('applies the rename retry delay override', async () => {
     const probe = renameProbe();
     const { temp, api } = await startDirect({ nodeEnv: 'test', fs: probe.fs });
     probe.arm(temp.dataPath);
@@ -400,7 +401,8 @@ describe('timings outside NODE_ENV=test', () => {
   });
 
   // @spec DATA-SEAM-005
-  it('ignores the rename retry delay override in development', async () => {
+  // Renames are retried on Windows only (DATA-WRITE-012).
+  it.runIf(process.platform === 'win32')('ignores the rename retry delay override in development', async () => {
     const probe = renameProbe();
     const { temp, api } = await startDirect({ nodeEnv: 'development', fs: probe.fs });
     probe.arm(temp.dataPath);

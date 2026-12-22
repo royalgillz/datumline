@@ -21,4 +21,7 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      # The server project tests the shared Playwright browser server.
+      - if: matrix.project == 'server'
+        run: npx playwright install --with-deps --only-shell chromium
       - run: npx vitest run --project ${{ matrix.project }}
